@@ -32,12 +32,13 @@ the numbers and draws one figure. It is printed in full at the end.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 
-<span class="n">TABLE</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;Downloads/master_orb.csv&quot;</span>
+<span class="n">TABLE</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASTER_ORBIT_TABLE</span>
 <span class="n">LIBRARIES</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/lmgc90_ejecta&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">&quot;*/trajectories.json&quot;</span><span class="p">))</span>  <span class="c1"># every run</span>
 <span class="n">FIGURE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/lmgc90_ejecta/compare_with_catalogue.png&quot;</span><span class="p">)</span>
 </code></pre></div>
@@ -52,7 +53,7 @@ the numbers and draws one figure. It is printed in full at the end.</p>
 <tbody>
 <tr>
 <td><code>TABLE</code></td>
-<td>The master orbit table.</td>
+<td>The master orbit table, where the Hera system file says it is.</td>
 </tr>
 <tr>
 <td><code>LIBRARIES</code></td>
@@ -64,6 +65,8 @@ the numbers and draws one figure. It is printed in full at the end.</p>
 </tr>
 </tbody>
 </table></div>
+<p>Names that start with <code>hera.</code> come from the <a href="tutorial.html#the-hera-system-file">Hera system file</a>,
+<code>data/hera_system.py</code>: change a number there and every script follows.</p>
 <p>Only the particles still in orbit at the end of a library are compared, so propagate long
 enough: <code>HOURS = 168</code> on the LMGC90 page leaves time for most stones to come down and for the
 others to settle into orbits.</p>
@@ -209,12 +212,13 @@ throw north or south tilts the orbit but does not turn it over by itself. On the
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 
-<span class="n">TABLE</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;Downloads/master_orb.csv&quot;</span>
+<span class="n">TABLE</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASTER_ORBIT_TABLE</span>
 <span class="n">LIBRARIES</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/lmgc90_ejecta&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">&quot;*/trajectories.json&quot;</span><span class="p">))</span>  <span class="c1"># every run</span>
 <span class="n">FIGURE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/lmgc90_ejecta/compare_with_catalogue.png&quot;</span><span class="p">)</span>
 
@@ -276,5 +280,5 @@ throw north or south tilts the orbit but does not turn it over by itself. On the
     <span class="p">)</span>
     <span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">FIGURE</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;tight&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;wrote&quot;</span><span class="p">,</span> <span class="n">FIGURE</span><span class="p">)</span>
-</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-master-orbits.html"><span>← Previous</span>Tutorial: propagate the master orbit table</a><a href="particle-simulation.html"><span>Next →</span>How the particle simulation works</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/src/basco/__init__.py">Source 36774dc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-the-catalogue">Step 2. The catalogue</a><a class="toc-h2" href="#step-3-the-same-for-the-simulated-particles">Step 3. The same for the simulated particles</a><a class="toc-h2" href="#step-4-the-numbers-and-the-figure">Step 4. The numbers and the figure</a><a class="toc-h2" href="#step-5-run-it">Step 5. Run it</a><a class="toc-h2" href="#what-it-takes-to-go-retrograde">What it takes to go retrograde</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-compare-with-catalogue.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-master-orbits.html"><span>← Previous</span>Tutorial: propagate the master orbit table</a><a href="particle-simulation.html"><span>Next →</span>How the particle simulation works</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/src/basco/__init__.py">Source bec6995</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-the-catalogue">Step 2. The catalogue</a><a class="toc-h2" href="#step-3-the-same-for-the-simulated-particles">Step 3. The same for the simulated particles</a><a class="toc-h2" href="#step-4-the-numbers-and-the-figure">Step 4. The numbers and the figure</a><a class="toc-h2" href="#step-5-run-it">Step 5. Run it</a><a class="toc-h2" href="#what-it-takes-to-go-retrograde">What it takes to go retrograde</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-compare-with-catalogue.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

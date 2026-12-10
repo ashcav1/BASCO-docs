@@ -39,14 +39,15 @@ middle of its 30°.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 
-<span class="n">TABLE</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;Downloads/master_orb.csv&quot;</span>
+<span class="n">TABLE</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASTER_ORBIT_TABLE</span>
 <span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/master_orbits&quot;</span><span class="p">)</span>
-<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data/shapes/hera_v001&quot;</span><span class="p">)</span>
-<span class="n">MASSES</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># (Didymos, Dimorphos) [kg]; None: the Hera paper&#39;s (example 10: the Hera case)</span>
+<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">SHAPES</span>  <span class="c1"># the Hera shape models</span>
+<span class="n">MASSES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASSES_KG</span>  <span class="c1"># (Didymos, Dimorphos) [kg], the Hera case; None: the Hera paper&#39;s</span>
 <span class="n">TIER</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>  <span class="c1"># only the objects of this tier (&quot;1&quot;, &quot;2&quot; or &quot;3&quot;); &quot;&quot; for every object</span>
 <span class="n">SKIP</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># objects to leave out, by ndo_id</span>
 <span class="n">DAYS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span>
@@ -56,15 +57,15 @@ middle of its 30°.</p>
 <span class="c1"># Where Dimorphos is: its position from Didymos [m], J2000, at one epoch [s TDB from J2000].</span>
 <span class="n">DIMORPHOS_EPOCH_S</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
 <span class="n">DIMORPHOS_FROM_DIDYMOS_M</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
-<span class="n">PERIOD_H</span> <span class="o">=</span> <span class="mf">11.3674</span>  <span class="c1"># Dimorphos&#39;s orbit period</span>
-<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="mf">310.006</span><span class="p">,</span> <span class="o">-</span><span class="mf">80.614</span>  <span class="c1"># the orbit pole, ecliptic (JPL s542)</span>
+<span class="n">PERIOD_H</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span>  <span class="c1"># Dimorphos&#39;s orbit period</span>
+<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LATITUDE_DEG</span>
 
 <span class="c1"># Didymos from the Sun [au], ecliptic axes, at the first and last dates of the table (JPL</span>
 <span class="c1"># Horizons); in between, along the straight line.</span>
 <span class="n">SUN_EPOCHS_S</span> <span class="o">=</span> <span class="p">[</span><span class="mf">846590400.0</span><span class="p">,</span> <span class="mf">848491200.0</span><span class="p">]</span>  <span class="c1"># 2026-10-30 and 2026-11-21, 00:00 TDB</span>
 <span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">[</span><span class="mf">0.9951210982501343</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7148556626715582</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06924104773689892</span><span class="p">],</span>
-    <span class="p">[</span><span class="mf">1.071752829772572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3270962848214453</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06684357705748473</span><span class="p">],</span>
+    <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">[</span><span class="s2">&quot;2026-10-30&quot;</span><span class="p">],</span>
+    <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">[</span><span class="s2">&quot;2026-11-21&quot;</span><span class="p">],</span>
 <span class="p">]</span>
 <span class="n">OBLIQUITY_DEG</span> <span class="o">=</span> <span class="mf">23.4392911</span>  <span class="c1"># the tilt of the ecliptic to the J2000 equator (IAU 1976)</span>
 
@@ -82,7 +83,7 @@ middle of its 30°.</p>
 <tbody>
 <tr>
 <td><code>TABLE</code></td>
-<td>The master orbit table. The columns read are <code>ndo_id</code>, <code>tier</code>, <code>sol_et_tdb_s</code>, <code>x_m</code>, <code>y_m</code>, <code>z_m</code>, <code>vx_m_s</code>, <code>vy_m_s</code>, <code>vz_m_s</code>, <code>s_m2_kg</code>, <code>c_r</code> and <code>diam_m</code>.</td>
+<td>The master orbit table, where the Hera system file says it is. The columns read are <code>ndo_id</code>, <code>tier</code>, <code>sol_et_tdb_s</code>, <code>x_m</code>, <code>y_m</code>, <code>z_m</code>, <code>vx_m_s</code>, <code>vy_m_s</code>, <code>vz_m_s</code>, <code>s_m2_kg</code>, <code>c_r</code> and <code>diam_m</code>.</td>
 </tr>
 <tr>
 <td><code>OUTPUT</code></td>
@@ -90,7 +91,7 @@ middle of its 30°.</p>
 </tr>
 <tr>
 <td><code>SHAPES</code>, <code>MASSES</code></td>
-<td>The bodies: Hera's shape models, and with <code>MASSES = None</code> the masses of the Hera paper. For the masses of the Hera case of example 10, copy its two GM lines and give <code>masses=(GM_DIDYMOS / G, GM_DIMORPHOS / G)</code>.</td>
+<td>The bodies: Hera's shape models and the masses of the Hera case of example 10. <code>MASSES = None</code> takes the masses of the Hera paper instead.</td>
 </tr>
 <tr>
 <td><code>TIER</code>, <code>SKIP</code></td>
@@ -114,15 +115,15 @@ middle of its 30°.</p>
 </tr>
 <tr>
 <td><code>PERIOD_H</code></td>
-<td>Dimorphos's orbit period, the same as BASCO's binary.</td>
+<td>Dimorphos's orbit period, the same as BASCO's binary's.</td>
 </tr>
 <tr>
 <td><code>POLE_LONGITUDE_DEG</code>, <code>POLE_LATITUDE_DEG</code></td>
-<td>The pole of the orbit, ecliptic, from JPL solution s542 (Naidu and Chesley, 2023), as in example 11.</td>
+<td>The pole of the orbit, ecliptic: JPL solution s542 (Naidu and Chesley, 2023).</td>
 </tr>
 <tr>
 <td><code>SUN_EPOCHS_S</code>, <code>DIDYMOS_FROM_SUN_AU</code></td>
-<td>Didymos from the Sun in ecliptic axes, from <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, at 00:00 TDB on 2026-10-30 and 2026-11-21, which bracket the table's epochs; in between, the script goes along the straight line. For another table, get the two dates' vectors as in <a href="tutorial.html#step-4-the-environment-and-the-sun">tutorial step 4</a>.</td>
+<td>Didymos from the Sun in ecliptic axes, from <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, at 00:00 TDB on 2026-10-30 and 2026-11-21, which bracket the table's epochs; in between, the script goes along the straight line. For another table, add the vectors of two other dates to <code>DIDYMOS_FROM_SUN_AU</code> in the Hera system file, got as in <a href="tutorial.html#step-4-the-environment-and-the-sun">tutorial step 4</a>.</td>
 </tr>
 <tr>
 <td><code>OBLIQUITY_DEG</code></td>
@@ -130,6 +131,8 @@ middle of its 30°.</p>
 </tr>
 </tbody>
 </table></div>
+<p>Names that start with <code>hera.</code> come from the <a href="tutorial.html#the-hera-system-file">Hera system file</a>,
+<code>data/hera_system.py</code>: change a number there and every script follows.</p>
 <p>Epochs are in seconds TDB from J2000 (2000-01-01 12:00 TDB), as in the table's
 <code>sol_et_tdb_s</code> and in SPICE.</p>
 <h2 id="step-2-where-dimorphos-is">Step 2. Where Dimorphos is</h2>
@@ -158,7 +161,7 @@ the more an error in the period adds up.</p>
 <span class="n">d0</span> <span class="o">=</span> <span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span>  <span class="c1"># in the orbit plane, length 1</span>
 
 <span class="c1"># BASCO&#39;s orbit axes at its start: e1 toward Dimorphos, n the orbit pole, e2 = n x e1.</span>
-<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">MASSES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">MASSES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">PERIOD_H</span><span class="p">)</span>
 <span class="n">didymos</span><span class="p">,</span> <span class="n">dimorphos</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">kinematics</span><span class="p">()</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">position</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">position</span>
 <span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">velocity</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span>
@@ -345,14 +348,15 @@ much the outcomes move says how much they depend on where Dimorphos is.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 
-<span class="n">TABLE</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;Downloads/master_orb.csv&quot;</span>
+<span class="n">TABLE</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASTER_ORBIT_TABLE</span>
 <span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/master_orbits&quot;</span><span class="p">)</span>
-<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data/shapes/hera_v001&quot;</span><span class="p">)</span>
-<span class="n">MASSES</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># (Didymos, Dimorphos) [kg]; None: the Hera paper&#39;s (example 10: the Hera case)</span>
+<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">SHAPES</span>  <span class="c1"># the Hera shape models</span>
+<span class="n">MASSES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASSES_KG</span>  <span class="c1"># (Didymos, Dimorphos) [kg], the Hera case; None: the Hera paper&#39;s</span>
 <span class="n">TIER</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>  <span class="c1"># only the objects of this tier (&quot;1&quot;, &quot;2&quot; or &quot;3&quot;); &quot;&quot; for every object</span>
 <span class="n">SKIP</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># objects to leave out, by ndo_id</span>
 <span class="n">DAYS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span>
@@ -362,15 +366,15 @@ much the outcomes move says how much they depend on where Dimorphos is.</p>
 <span class="c1"># Where Dimorphos is: its position from Didymos [m], J2000, at one epoch [s TDB from J2000].</span>
 <span class="n">DIMORPHOS_EPOCH_S</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
 <span class="n">DIMORPHOS_FROM_DIDYMOS_M</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
-<span class="n">PERIOD_H</span> <span class="o">=</span> <span class="mf">11.3674</span>  <span class="c1"># Dimorphos&#39;s orbit period</span>
-<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="mf">310.006</span><span class="p">,</span> <span class="o">-</span><span class="mf">80.614</span>  <span class="c1"># the orbit pole, ecliptic (JPL s542)</span>
+<span class="n">PERIOD_H</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span>  <span class="c1"># Dimorphos&#39;s orbit period</span>
+<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LATITUDE_DEG</span>
 
 <span class="c1"># Didymos from the Sun [au], ecliptic axes, at the first and last dates of the table (JPL</span>
 <span class="c1"># Horizons); in between, along the straight line.</span>
 <span class="n">SUN_EPOCHS_S</span> <span class="o">=</span> <span class="p">[</span><span class="mf">846590400.0</span><span class="p">,</span> <span class="mf">848491200.0</span><span class="p">]</span>  <span class="c1"># 2026-10-30 and 2026-11-21, 00:00 TDB</span>
 <span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">[</span><span class="mf">0.9951210982501343</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7148556626715582</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06924104773689892</span><span class="p">],</span>
-    <span class="p">[</span><span class="mf">1.071752829772572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3270962848214453</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06684357705748473</span><span class="p">],</span>
+    <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">[</span><span class="s2">&quot;2026-10-30&quot;</span><span class="p">],</span>
+    <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">[</span><span class="s2">&quot;2026-11-21&quot;</span><span class="p">],</span>
 <span class="p">]</span>
 <span class="n">OBLIQUITY_DEG</span> <span class="o">=</span> <span class="mf">23.4392911</span>  <span class="c1"># the tilt of the ecliptic to the J2000 equator (IAU 1976)</span>
 
@@ -386,7 +390,7 @@ much the outcomes move says how much they depend on where Dimorphos is.</p>
 <span class="n">d0</span> <span class="o">=</span> <span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span>  <span class="c1"># in the orbit plane, length 1</span>
 
 <span class="c1"># BASCO&#39;s orbit axes at its start: e1 toward Dimorphos, n the orbit pole, e2 = n x e1.</span>
-<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">MASSES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">MASSES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">PERIOD_H</span><span class="p">)</span>
 <span class="n">didymos</span><span class="p">,</span> <span class="n">dimorphos</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">kinematics</span><span class="p">()</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">position</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">position</span>
 <span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">velocity</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span>
@@ -449,5 +453,5 @@ much the outcomes move says how much they depend on where Dimorphos is.</p>
         <span class="n">folder</span><span class="o">=</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;sun_</span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">03.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Sun at </span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg:&quot;</span><span class="p">,</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
-</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-lmgc90-ejecta.html"><span>← Previous</span>Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-compare-with-catalogue.html"><span>Next →</span>Tutorial: compare ejecta with the catalogue</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/src/basco/__init__.py">Source 36774dc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-where-dimorphos-is">Step 2. Where Dimorphos is</a><a class="toc-h2" href="#step-3-the-axes">Step 3. The axes</a><a class="toc-h2" href="#step-4-each-object-placed-and-grouped">Step 4. Each object, placed and grouped</a><a class="toc-h2" href="#step-5-one-library-per-group">Step 5. One library per group</a><a class="toc-h2" href="#step-6-run-it">Step 6. Run it</a><a class="toc-h2" href="#step-7-look-at-them">Step 7. Look at them</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#how-much-the-push-of-sunlight-matters">How much the push of sunlight matters</a><a class="toc-h3" href="#the-distance-from-the-sun">The distance from the Sun</a><a class="toc-h3" href="#one-effect-at-a-time">One effect at a time</a><a class="toc-h3" href="#the-shadow">The shadow</a><a class="toc-h3" href="#longer-and-all-of-them">Longer, and all of them</a><a class="toc-h3" href="#the-grouping">The grouping</a><a class="toc-h3" href="#where-dimorphos-is">Where Dimorphos is</a><a class="toc-h2" href="#what-this-does-not-match">What this does not match</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-master-orbits.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-lmgc90-ejecta.html"><span>← Previous</span>Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-compare-with-catalogue.html"><span>Next →</span>Tutorial: compare ejecta with the catalogue</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/src/basco/__init__.py">Source bec6995</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-where-dimorphos-is">Step 2. Where Dimorphos is</a><a class="toc-h2" href="#step-3-the-axes">Step 3. The axes</a><a class="toc-h2" href="#step-4-each-object-placed-and-grouped">Step 4. Each object, placed and grouped</a><a class="toc-h2" href="#step-5-one-library-per-group">Step 5. One library per group</a><a class="toc-h2" href="#step-6-run-it">Step 6. Run it</a><a class="toc-h2" href="#step-7-look-at-them">Step 7. Look at them</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#how-much-the-push-of-sunlight-matters">How much the push of sunlight matters</a><a class="toc-h3" href="#the-distance-from-the-sun">The distance from the Sun</a><a class="toc-h3" href="#one-effect-at-a-time">One effect at a time</a><a class="toc-h3" href="#the-shadow">The shadow</a><a class="toc-h3" href="#longer-and-all-of-them">Longer, and all of them</a><a class="toc-h3" href="#the-grouping">The grouping</a><a class="toc-h3" href="#where-dimorphos-is">Where Dimorphos is</a><a class="toc-h2" href="#what-this-does-not-match">What this does not match</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-master-orbits.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

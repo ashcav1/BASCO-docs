@@ -11,7 +11,7 @@ gravity fields of Didymos and Dimorphos. BASCO has that analysis as short script
 python<span class="w"> </span>examples/covariance/hera/one_case.py
 </code></pre></div>
 
-<p><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/one_case.py">one_case.py</a> is the whole analysis:</p>
+<p><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/one_case.py">one_case.py</a> is the whole analysis:</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">basco.covariance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco.covariance.hera</span><span class="w"> </span><span class="kn">import</span> <span class="n">paper</span> <span class="k">as</span> <span class="n">hera</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco.covariance.hera.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">paper_analysis</span>
@@ -36,7 +36,7 @@ of Didymos about the barycentre are observed every 15 minutes; both masses, the 
 state, the barycentre's position and velocity, and the inertia integrals of degrees 2 to 4 of
 both bodies are estimated; the a priori information is the paper's Kaula rule.
 <a href="hera.html">The Hera results</a> lists the numbers and compares them with the paper's Table 2.</p>
-<p><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/paper_case.py">paper_case.py</a> is the same for the full-tumbling
+<p><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/paper_case.py">paper_case.py</a> is the same for the full-tumbling
 case, saved with all report tables and the standard figures.</p>
 <h2 id="choose-a-rotation-state">Choose a rotation state</h2>
 <p><code>CASE</code> selects one of the paper's four initial rotation states of Dimorphos:</p>
@@ -66,11 +66,11 @@ case, saved with all report tables and the standard figures.</p>
 </tr>
 </tbody>
 </table></div>
-<p><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/all_cases.py">all_cases.py</a> runs the four one after the other
+<p><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/all_cases.py">all_cases.py</a> runs the four one after the other
 and prints Table 2 for all of them. <code>tools/evidence/hera_all_cases.py</code> does the same in
 parallel processes and takes options (<code>--orbits</code>, <code>--jobs</code>, <code>--figures</code>).</p>
 <h2 id="change-masses-shapes-and-the-initial-orbit">Change masses, shapes and the initial orbit</h2>
-<p><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/custom_system.py">custom_system.py</a> keeps the paper's
+<p><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/custom_system.py">custom_system.py</a> keeps the paper's
 observations, estimated parameters and a priori information, and lets you set the binary:</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">basco.covariance.hera</span><span class="w"> </span><span class="kn">import</span> <span class="n">paper</span> <span class="k">as</span> <span class="n">hera</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco.covariance.hera.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">HERA_PAPER_DATA</span><span class="p">,</span> <span class="n">hera_like_binary</span><span class="p">,</span> <span class="n">make_analysis</span>
@@ -158,23 +158,23 @@ you give them.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/degree_trades.py">degree_trades.py</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/degree_trades.py">degree_trades.py</a></td>
 <td>Which degrees are estimated and whether the Kaula rule is used, all from one design matrix</td>
 </tr>
 <tr>
-<td><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/consider_and_histories.py">consider_and_histories.py</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/consider_and_histories.py">consider_and_histories.py</a></td>
 <td>Higher degrees estimated, considered or fixed, and the covariance as observations accumulate</td>
 </tr>
 <tr>
-<td><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/multi_arc.py">multi_arc.py</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/multi_arc.py">multi_arc.py</a></td>
 <td>Independent arcs and a daily gap in the observations</td>
 </tr>
 <tr>
-<td><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/kaula_priors.py">kaula_priors.py</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/kaula_priors.py">kaula_priors.py</a></td>
 <td>The paper's Kaula rules fitted again from its shape ensembles</td>
 </tr>
 <tr>
-<td><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/covariance/hera/kaula_from_a_shape.py">kaula_from_a_shape.py</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/covariance/hera/kaula_from_a_shape.py">kaula_from_a_shape.py</a></td>
 <td>A Kaula rule for a shape of your own</td>
 </tr>
 </tbody>
@@ -183,5 +183,5 @@ you give them.</p>
 propagation; see <a href="reuse-and-trades.html">Reuse and trades</a>. Changing the binary, the order
 of the gravity or the step size does.</p>
 <p>To change the observations themselves, build the <code>CovarianceAnalysis</code> yourself:
-<code>make_analysis</code> in <code>src/basco/covariance/hera/analysis.py</code> is short enough to copy from.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="covariance-tutorial.html"><span>← Previous</span>How the covariance analysis works</a><a href="workflow.html"><span>Next →</span>Analysis setup</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/src/basco/__init__.py">Source 36774dc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#run-one-paper-case">Run one paper case</a><a class="toc-h2" href="#choose-a-rotation-state">Choose a rotation state</a><a class="toc-h2" href="#change-masses-shapes-and-the-initial-orbit">Change masses, shapes and the initial orbit</a><a class="toc-h2" href="#change-the-covariance-assumptions">Change the covariance assumptions</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/hera-start.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<code>make_analysis</code> in <code>src/basco/covariance/hera/analysis.py</code> is short enough to copy from.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="covariance-tutorial.html"><span>← Previous</span>How the covariance analysis works</a><a href="workflow.html"><span>Next →</span>Analysis setup</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/src/basco/__init__.py">Source bec6995</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#run-one-paper-case">Run one paper case</a><a class="toc-h2" href="#choose-a-rotation-state">Choose a rotation state</a><a class="toc-h2" href="#change-masses-shapes-and-the-initial-orbit">Change masses, shapes and the initial orbit</a><a class="toc-h2" href="#change-the-covariance-assumptions">Change the covariance assumptions</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/hera-start.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

@@ -60,6 +60,20 @@ viewer is what they gave.</p>
 <p><code>source tools/activate</code> switches on BASCO's Python for this terminal; do it once in every new
 terminal. On a new computer, or after changing the C++ code in <code>native/</code> or the dependencies,
 run <code>python3 tools/dev.py setup</code> first (<a href="quickstart.html">Installation and first scripts</a>).</p>
+<h2 id="the-hera-system-file">The Hera system file</h2>
+<p>The numbers of the Didymos system that the scripts use are in one file, <code>data/hera_system.py</code>:
+the shape models, the masses of the Hera case, the orbit period and its pole, the bulk density,
+where the Sun is on given dates, and where the master orbit table is. Every script imports it</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
+</code></pre></div>
+
+<p>and uses its names, such as <code>hera.ORBIT_PERIOD_H</code> or <code>hera.SHAPES</code>. Change a number there and
+every script that uses it follows. The file also holds the Hera team's measurements of the two
+bodies, their orbit and the debris, each with its uncertainty and source; its last section,
+<em>What BASCO's runs use</em>, picks the ones the scripts take.</p>
+<p>The file holds restricted Hera data, so it stays on your computer: it is not in git, and it is
+not part of this site. <code>python3 tools/dev.py setup</code> puts <code>data/</code> on Python's import path, so
+<code>import hera_system</code> works from any folder.</p>
 <h2 id="step-2-make-a-file-for-the-script">Step 2. Make a file for the script</h2>
 <div class="codehilite"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>my_scripts
 </code></pre></div>
@@ -78,13 +92,14 @@ does and how to run it, then the imports and the settings:</p>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 </code></pre></div>
 
 <div class="codehilite"><pre><span></span><code><span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/first_libraries&quot;</span><span class="p">)</span>
-<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data/shapes/dart_v003&quot;</span><span class="p">)</span>  <span class="c1"># the DART shape models of Didymos and Dimorphos</span>
+<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span>  <span class="c1"># the DART shape models of Didymos and Dimorphos</span>
 <span class="n">HOURS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">4</span>
 
 <span class="c1"># The launches: v1, angle above the horizontal, direction over it (0 north, 90 east), height.</span>
@@ -94,11 +109,11 @@ does and how to run it, then the imports and the settings:</p>
 <span class="n">HEIGHT_M</span> <span class="o">=</span> <span class="mf">0.3</span>
 
 <span class="c1"># The particles: spheres. Area over mass of a sphere: 3 / (4 rho r).</span>
-<span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">2760</span>
+<span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">BULK_DENSITY_KG_M3</span>
 
 <span class="c1"># The Sun on 2026-12-15: Didymos from the Sun [au] (JPL Horizons), orbit pole [deg] (JPL s542).</span>
-<span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.031604849384576</span><span class="p">,</span> <span class="mf">0.1301155805185464</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05657245258909370</span><span class="p">]</span>
-<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="mf">310.006</span><span class="p">,</span> <span class="o">-</span><span class="mf">80.614</span>
+<span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">[</span><span class="s2">&quot;2026-12-15&quot;</span><span class="p">]</span>
+<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LATITUDE_DEG</span>
 <span class="n">SUN_LONGITUDE_DEG</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># from Dimorphos at the start, in the direction of its orbit</span>
 </code></pre></div>
 
@@ -162,8 +177,8 @@ particles: they are shown in table.csv and in the viewer, and the propagation do
 them. Step 12 shows other ways to make a table.</p>
 <h2 id="step-4-the-environment-and-the-sun">Step 4. The environment, and the Sun</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1"># ---- Two environments, the same but for the Sun.</span>
-<span class="n">without_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
-<span class="n">with_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
+<span class="n">without_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">)</span>
+<span class="n">with_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">)</span>
 <span class="n">sun_direction</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">)</span>
 <span class="n">latitude</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">subsolar_latitude</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">,</span> <span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span><span class="p">)</span>
 <span class="n">distance_au</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">)</span>
@@ -172,9 +187,9 @@ them. Step 12 shows other ways to make a table.</p>
 </code></pre></div>
 
 <ul>
-<li><code>bp.didymos_environment(state="AC2", shapes=SHAPES, period_h=11.3674)</code>: the binary after the
-  DART impact, with the shape models in <code>SHAPES</code> and the orbit period 11.3674 h. The two
-  environments are the same but for the Sun.</li>
+<li><code>bp.didymos_environment(state="AC2", shapes=SHAPES, period_h=hera.ORBIT_PERIOD_H)</code>: the
+  binary after the DART impact, with the shape models in <code>SHAPES</code> and the orbit period of the
+  Hera system file. The two environments are the same but for the Sun.</li>
 <li><code>bp.subsolar_latitude</code>: the Sun's latitude above the binary's orbit plane, from the direction
   of the Sun (ecliptic axes) and the pole of the orbit. Here −8.16°: the Sun is south of the
   orbit plane.</li>
@@ -193,9 +208,9 @@ them. Step 12 shows other ways to make a table.</p>
 <blockquote>
 <p><strong>The Sun for another date.</strong> In <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a> choose
 Ephemeris type <em>Vector table</em>, Target body <code>DES=2065803;</code> (Didymos), Coordinate center
-<code>500@10</code> (the Sun), Reference plane <em>ecliptic x-y plane</em>, output units au. The X, Y, Z of your
-date go into <code>DIDYMOS_FROM_SUN_AU</code>. The pole (310.006°, −80.614°, ecliptic) is from JPL
-solution s542 (Naidu and Chesley, 2023). Where Dimorphos is in its orbit on a date is not
+<code>500@10</code> (the Sun), Reference plane <em>ecliptic x-y plane</em>, output units au. Add the X, Y, Z of
+your date to <code>DIDYMOS_FROM_SUN_AU</code> in the Hera system file, under the date, and write that
+date in the script. The pole of the orbit there is JPL solution s542 (Naidu and Chesley, 2023). Where Dimorphos is in its orbit on a date is not
 known to better than tens of degrees, so <code>SUN_LONGITUDE_DEG</code> is a setting: try a few values.</p>
 </blockquote>
 <h2 id="step-5-propagate-one-library-per-site-and-case">Step 5. Propagate, one library per site and case</h2>
@@ -324,14 +339,14 @@ settings. The label, the site's name and columns that only describe the runs (su
 diameter and mass) are not inputs; new ones are written into the library that is read. Set
 <code>HOURS</code> back to 24.</p>
 <p>Now try smaller particles, of radius 1 mm instead of 1 cm: change
-<code>RADIUS_M, DENSITY_KG_M3 = 0.01, 2760</code> to <code>0.001, 2760</code>. The libraries in
+<code>RADIUS_M</code> from 0.01 to 0.001. The libraries in
 <code>results/first_libraries</code> are of particles of radius 1 cm, so it stops again, and says why:</p>
 <div class="codehilite"><pre><span></span><code>FileExistsError: results/first_libraries/near_side/no_sun holds a library propagated from other inputs (area_to_mass_m2_kg 0.0271739 -&gt; 0.271739). Nothing was overwritten. Give propagate another folder, or delete that one to propagate again.
 </code></pre></div>
 
 <p>Give the new case folders of its own. Change <code>OUTPUT</code> as well:</p>
 <div class="codehilite"><pre><span></span><code><span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/first_libraries_1mm&quot;</span><span class="p">)</span>
-<span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span> <span class="mi">2760</span>
+<span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">BULK_DENSITY_KG_M3</span>
 </code></pre></div>
 
 <div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/first_libraries.py
@@ -459,9 +474,10 @@ propagate into a folder of its own, and the viewer shows it.</p>
 <p><strong>1. The bodies and their forces: the environment.</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span>
     <span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span>                         <span class="c1"># the paper&#39;s initial states AC0, AC1, AC2 or AC3</span>
-    <span class="n">shapes</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data/shapes/dart_v003&quot;</span><span class="p">),</span>  <span class="c1"># a folder with didymos.obj and dimorphos.obj, in metres</span>
-    <span class="n">masses</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>                         <span class="c1"># (Didymos, Dimorphos) in kg; None: the paper&#39;s</span>
-    <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">,</span>                    <span class="c1"># the orbit period the initial state is solved for</span>
+    <span class="n">shapes</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span><span class="p">,</span>             <span class="c1"># or hera.SHAPES: didymos.obj and dimorphos.obj, in m</span>
+    <span class="n">masses</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>                         <span class="c1"># (Didymos, Dimorphos) in kg; None: the paper&#39;s;</span>
+                                         <span class="c1"># hera.MASSES_KG: the Hera case</span>
+    <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">,</span>        <span class="c1"># the orbit period the initial state is solved for</span>
     <span class="n">gravity</span><span class="o">=</span><span class="s2">&quot;polyhedral&quot;</span><span class="p">,</span>                <span class="c1"># or &quot;hou&quot;: the gravity of each body on a particle</span>
 <span class="p">)</span>
 <span class="n">environment</span><span class="o">.</span><span class="n">add_sun</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">SolarForces</span><span class="p">(</span><span class="n">sun</span><span class="p">),</span> <span class="n">shadow</span><span class="o">=</span><span class="s2">&quot;sphere&quot;</span><span class="p">)</span>  <span class="c1"># only for the Sun (step 4)</span>
@@ -543,7 +559,7 @@ saved before the viewer existed gets its <code>viewer.json</code> with <code>bp.
 <p>More: <a href="write-your-own-libraries.html">Write your own libraries</a> (fingerprints, checkpoints, the
 Sun), <a href="trajectory-viewer.html">Trajectory viewer</a> (every control of the page), <a href="particle-simulation.html">How the particle
 simulation works</a> (the mathematics, file by file), and
-<a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/particles/11_didymos_equator_launches_with_the_sun.py">11_didymos_equator_launches_with_the_sun.py</a>,
+<a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/examples/particles/11_didymos_equator_launches_with_the_sun.py">11_didymos_equator_launches_with_the_sun.py</a>,
 a full study of 492 launches at four sites over seven days.</p>
 <p>Two more tutorials build libraries from tables of your own: <a href="tutorial-lmgc90-ejecta.html">libraries from the LMGC90 impact
 runs</a>, one per impact, from the stones it throws out of the bed;
@@ -578,17 +594,19 @@ sizes and distances from the Sun:</p>
 <span class="sd">Run:  python my_scripts/srp_numbers.py   (from the BASCO folder, after source tools/activate)</span>
 <span class="sd">&quot;&quot;&quot;</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 
 <span class="n">RADII_M</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0001</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>  <span class="c1"># 0.1 mm to 1 m</span>
-<span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mi">2760</span>
+<span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">BULK_DENSITY_KG_M3</span>  <span class="c1"># the system&#39;s bulk density</span>
 <span class="n">REFLECTIVITY</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># C_R: 1 absorbs all the light, 2 reflects it all straight back</span>
 <span class="n">DISTANCES_AU</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.01</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">2.28</span><span class="p">]</span>  <span class="c1"># from the Sun: Didymos&#39;s perihelion, between, its aphelion</span>
 <span class="n">PRESSURE_1AU</span> <span class="o">=</span> <span class="mf">4.56e-6</span>  <span class="c1"># N/m^2 at 1 au (IERS Technical Note 21), as BASCO uses</span>
 
-<span class="c1"># The binary&#39;s GM, and the net pull on the Dimorphos equator where it faces Didymos.</span>
+<span class="c1"># The binary&#39;s GM, and the net pull on the Dimorphos equator where it faces Didymos. With the</span>
+<span class="c1"># Hera paper&#39;s masses; for the Hera case: masses=hera.MASSES_KG, shapes=hera.SHAPES.</span>
 <span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">)</span>
 <span class="n">GM</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">G</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">environment</span><span class="o">.</span><span class="n">masses</span><span class="p">)</span>
 <span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">environment</span><span class="o">.</span><span class="n">longitude_facing_other</span><span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">))</span>
@@ -709,12 +727,13 @@ times as far as a day. Particles in orbit after a day may leave later.</p>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 
 <span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/first_libraries&quot;</span><span class="p">)</span>
-<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data/shapes/dart_v003&quot;</span><span class="p">)</span>  <span class="c1"># the DART shape models of Didymos and Dimorphos</span>
+<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span>  <span class="c1"># the DART shape models of Didymos and Dimorphos</span>
 <span class="n">HOURS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">4</span>
 
 <span class="c1"># The launches: v1, angle above the horizontal, direction over it (0 north, 90 east), height.</span>
@@ -724,11 +743,11 @@ times as far as a day. Particles in orbit after a day may leave later.</p>
 <span class="n">HEIGHT_M</span> <span class="o">=</span> <span class="mf">0.3</span>
 
 <span class="c1"># The particles: spheres. Area over mass of a sphere: 3 / (4 rho r).</span>
-<span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">2760</span>
+<span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">BULK_DENSITY_KG_M3</span>
 
 <span class="c1"># The Sun on 2026-12-15: Didymos from the Sun [au] (JPL Horizons), orbit pole [deg] (JPL s542).</span>
-<span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.031604849384576</span><span class="p">,</span> <span class="mf">0.1301155805185464</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05657245258909370</span><span class="p">]</span>
-<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="mf">310.006</span><span class="p">,</span> <span class="o">-</span><span class="mf">80.614</span>
+<span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">[</span><span class="s2">&quot;2026-12-15&quot;</span><span class="p">]</span>
+<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LATITUDE_DEG</span>
 <span class="n">SUN_LONGITUDE_DEG</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># from Dimorphos at the start, in the direction of its orbit</span>
 
 <span class="c1"># ---- The table of launches (one row per run).</span>
@@ -743,8 +762,8 @@ times as far as a day. Particles in orbit after a day may leave later.</p>
 <span class="p">)</span>
 
 <span class="c1"># ---- Two environments, the same but for the Sun.</span>
-<span class="n">without_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
-<span class="n">with_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
+<span class="n">without_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">)</span>
+<span class="n">with_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">)</span>
 <span class="n">sun_direction</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">)</span>
 <span class="n">latitude</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">subsolar_latitude</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">,</span> <span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span><span class="p">)</span>
 <span class="n">distance_au</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">)</span>
@@ -809,5 +828,5 @@ times as far as a day. Particles in orbit after a day may leave later.</p>
 <span class="n">table</span> <span class="o">=</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">table</span><span class="p">()</span>
 <span class="n">escaped</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">&quot;outcome&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;escape&quot;</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;v1 of the particles that escape (cm/s):&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">&quot;speed_cm_s&quot;</span><span class="p">][</span><span class="n">escaped</span><span class="p">]))</span>
-</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="quickstart.html"><span>← Previous</span>Installation and first scripts</a><a href="tutorial-lmgc90-ejecta.html"><span>Next →</span>Tutorial: libraries from the LMGC90 impact runs</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/src/basco/__init__.py">Source 36774dc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-open-a-terminal-in-the-basco-folder">Step 1. Open a terminal in the BASCO folder</a><a class="toc-h2" href="#step-2-make-a-file-for-the-script">Step 2. Make a file for the script</a><a class="toc-h2" href="#step-3-the-table-of-launches">Step 3. The table of launches</a><a class="toc-h2" href="#step-4-the-environment-and-the-sun">Step 4. The environment, and the Sun</a><a class="toc-h2" href="#step-5-propagate-one-library-per-site-and-case">Step 5. Propagate, one library per site and case</a><a class="toc-h2" href="#step-6-run-it-again">Step 6. Run it again</a><a class="toc-h2" href="#step-7-change-a-setting">Step 7. Change a setting</a><a class="toc-h2" href="#step-8-what-the-sun-changed">Step 8. What the Sun changed</a><a class="toc-h2" href="#step-9-the-trajectory-viewer-the-page-the-script-wrote">Step 9. The trajectory viewer: the page the script wrote</a><a class="toc-h2" href="#step-10-the-trajectory-viewer-on-this-site">Step 10. The trajectory viewer on this site</a><a class="toc-h2" href="#step-11-read-a-library-in-another-script">Step 11. Read a library in another script</a><a class="toc-h2" href="#step-12-any-library-of-your-own">Step 12. Any library of your own</a><a class="toc-h2" href="#try-changing-this-radiation-pressure">Try changing this: radiation pressure</a><a class="toc-h3" href="#first-the-numbers">First, the numbers</a><a class="toc-h3" href="#the-size-of-the-particle">The size of the particle</a><a class="toc-h3" href="#the-density-and-so-the-mass">The density, and so the mass</a><a class="toc-h3" href="#the-reflectivity">The reflectivity</a><a class="toc-h3" href="#the-distance-from-the-sun">The distance from the Sun</a><a class="toc-h3" href="#where-the-sun-is">Where the Sun is</a><a class="toc-h3" href="#the-shadow">The shadow</a><a class="toc-h3" href="#one-effect-at-a-time">One effect at a time</a><a class="toc-h3" href="#longer">Longer</a><a class="toc-h2" href="#the-two-scripts-in-full">The two scripts in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="quickstart.html"><span>← Previous</span>Installation and first scripts</a><a href="tutorial-lmgc90-ejecta.html"><span>Next →</span>Tutorial: libraries from the LMGC90 impact runs</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/bec69958c444cc94acfd5a9dc76ff4b7832ae9b8/src/basco/__init__.py">Source bec6995</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-open-a-terminal-in-the-basco-folder">Step 1. Open a terminal in the BASCO folder</a><a class="toc-h2" href="#the-hera-system-file">The Hera system file</a><a class="toc-h2" href="#step-2-make-a-file-for-the-script">Step 2. Make a file for the script</a><a class="toc-h2" href="#step-3-the-table-of-launches">Step 3. The table of launches</a><a class="toc-h2" href="#step-4-the-environment-and-the-sun">Step 4. The environment, and the Sun</a><a class="toc-h2" href="#step-5-propagate-one-library-per-site-and-case">Step 5. Propagate, one library per site and case</a><a class="toc-h2" href="#step-6-run-it-again">Step 6. Run it again</a><a class="toc-h2" href="#step-7-change-a-setting">Step 7. Change a setting</a><a class="toc-h2" href="#step-8-what-the-sun-changed">Step 8. What the Sun changed</a><a class="toc-h2" href="#step-9-the-trajectory-viewer-the-page-the-script-wrote">Step 9. The trajectory viewer: the page the script wrote</a><a class="toc-h2" href="#step-10-the-trajectory-viewer-on-this-site">Step 10. The trajectory viewer on this site</a><a class="toc-h2" href="#step-11-read-a-library-in-another-script">Step 11. Read a library in another script</a><a class="toc-h2" href="#step-12-any-library-of-your-own">Step 12. Any library of your own</a><a class="toc-h2" href="#try-changing-this-radiation-pressure">Try changing this: radiation pressure</a><a class="toc-h3" href="#first-the-numbers">First, the numbers</a><a class="toc-h3" href="#the-size-of-the-particle">The size of the particle</a><a class="toc-h3" href="#the-density-and-so-the-mass">The density, and so the mass</a><a class="toc-h3" href="#the-reflectivity">The reflectivity</a><a class="toc-h3" href="#the-distance-from-the-sun">The distance from the Sun</a><a class="toc-h3" href="#where-the-sun-is">Where the Sun is</a><a class="toc-h3" href="#the-shadow">The shadow</a><a class="toc-h3" href="#one-effect-at-a-time">One effect at a time</a><a class="toc-h3" href="#longer">Longer</a><a class="toc-h2" href="#the-two-scripts-in-full">The two scripts in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
