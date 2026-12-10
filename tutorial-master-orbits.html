@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial: propagate the master orbit table · BASCO</title><meta name="description" content="The objects of the master orbit table, each from its own orbit solution, placed around BASCO&#x27;s binary as they were around the real one and propagated with the Sun."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Tutorial: propagate the master orbit table"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html" aria-current="page">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Getting started</span><span>/</span><span>Tutorial: propagate the master orbit table</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-master-orbits.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Tutorial: propagate the master orbit table</h1><p><strong>The goal.</strong> The master orbit table (<code>master_orb.csv</code>) has one row per object: its position
+and velocity at the epoch of its orbit solution, in J2000 axes from the barycentre of the
+binary, with its area over mass, reflectivity and diameter. This page propagates those objects
+in BASCO, with the Sun, and puts them in the trajectory viewer.</p>
+<p>The table's states and orbital elements are in equatorial J2000 axes; its last columns,
+<code>i_dimo_deg</code> and <code>node_dimo_deg</code>, are the inclination and node relative to Dimorphos's orbit
+plane, and the inclinations go all the way into retrograde (over 90°). The catalogue's authors
+warn that some objects are in it twice, as duplicates not yet linked.</p>
+<p>It follows the <a href="tutorial.html">tutorial</a>: read that first for libraries, the Sun and the viewer.
+Everything here is one script, <code>my_scripts/master_orbits.py</code>, printed in full at the end.</p>
+<p><strong>The one idea.</strong> BASCO starts every particle of a library at the same moment, with Dimorphos
+at one place in its orbit and the Sun at one place in the sky. The objects of the table each
+have their own epoch, with Dimorphos somewhere else in its orbit. So each object is turned
+about the pole of the orbit until Dimorphos is where BASCO's start has it: the object then sits
+where it was relative to the two bodies. The Sun cannot be matched by the same turn, since it
+stays put while Dimorphos goes around; so the objects are grouped by the Sun's longitude from
+Dimorphos at their epoch, 30° a group, and each group is one library with the Sun in the
+middle of its 30°.</p>
+<h2 id="step-1-the-settings">Step 1. The settings</h2>
+<p>In the BASCO folder, after <code>source tools/activate</code>, create <code>my_scripts/master_orbits.py</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;The objects of the master orbit table, propagated from their orbit solutions around the</span>
+<span class="sd">binary, with the Sun.</span>
+
+<span class="sd">Each row of the table is one object&#39;s state (position and velocity, J2000 axes, from the</span>
+<span class="sd">barycentre of the binary) at its own epoch. BASCO starts every particle of a library at the same</span>
+<span class="sd">moment, so each object is turned about the orbit pole until Dimorphos is where BASCO&#39;s start has</span>
+<span class="sd">it: the object then sits where it was relative to the binary. The Sun stays where it is while</span>
+<span class="sd">Dimorphos goes around, so the objects are grouped by the Sun&#39;s longitude from Dimorphos at their</span>
+<span class="sd">epoch, and each group is one library.</span>
+
+<span class="sd">Run:  python my_scripts/master_orbits.py   (from the BASCO folder, after source tools/activate)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">TABLE</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;Downloads/master_orb.csv&quot;</span>
+<span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/master_orbits&quot;</span><span class="p">)</span>
+<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data/shapes/hera_v001&quot;</span><span class="p">)</span>
+<span class="n">MASSES</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># (Didymos, Dimorphos) [kg]; None: the Hera paper&#39;s (example 10: the Hera case)</span>
+<span class="n">TIER</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>  <span class="c1"># only the objects of this tier (&quot;1&quot;, &quot;2&quot; or &quot;3&quot;); &quot;&quot; for every object</span>
+<span class="n">SKIP</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># objects to leave out, by ndo_id</span>
+<span class="n">DAYS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span>
+<span class="n">SUN_GROUPS</span> <span class="o">=</span> <span class="mi">12</span>  <span class="c1"># libraries: 12 groups of 30 degrees of the Sun&#39;s longitude from Dimorphos</span>
+<span class="n">AREA_TO_MASS_SCALE</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># times each object&#39;s fitted area over mass (0: no push of sunlight)</span>
+
+<span class="c1"># Where Dimorphos is: its position from Didymos [m], J2000, at one epoch [s TDB from J2000].</span>
+<span class="n">DIMORPHOS_EPOCH_S</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
+<span class="n">DIMORPHOS_FROM_DIDYMOS_M</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
+<span class="n">PERIOD_H</span> <span class="o">=</span> <span class="mf">11.3674</span>  <span class="c1"># Dimorphos&#39;s orbit period</span>
+<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="mf">310.006</span><span class="p">,</span> <span class="o">-</span><span class="mf">80.614</span>  <span class="c1"># the orbit pole, ecliptic (JPL s542)</span>
+
+<span class="c1"># Didymos from the Sun [au], ecliptic axes, at the first and last dates of the table (JPL</span>
+<span class="c1"># Horizons); in between, along the straight line.</span>
+<span class="n">SUN_EPOCHS_S</span> <span class="o">=</span> <span class="p">[</span><span class="mf">846590400.0</span><span class="p">,</span> <span class="mf">848491200.0</span><span class="p">]</span>  <span class="c1"># 2026-10-30 and 2026-11-21, 00:00 TDB</span>
+<span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">[</span><span class="mf">0.9951210982501343</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7148556626715582</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06924104773689892</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">1.071752829772572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3270962848214453</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06684357705748473</span><span class="p">],</span>
+<span class="p">]</span>
+<span class="n">OBLIQUITY_DEG</span> <span class="o">=</span> <span class="mf">23.4392911</span>  <span class="c1"># the tilt of the ecliptic to the J2000 equator (IAU 1976)</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">DIMORPHOS_FROM_DIDYMOS_M</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Paste Dimorphos&#39;s position and its epoch first (step 2 of the page).&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TABLE</code></td>
+<td>The master orbit table. The columns read are <code>ndo_id</code>, <code>tier</code>, <code>sol_et_tdb_s</code>, <code>x_m</code>, <code>y_m</code>, <code>z_m</code>, <code>vx_m_s</code>, <code>vy_m_s</code>, <code>vz_m_s</code>, <code>s_m2_kg</code>, <code>c_r</code> and <code>diam_m</code>.</td>
+</tr>
+<tr>
+<td><code>OUTPUT</code></td>
+<td>One folder per group of objects goes in here: <code>results/master_orbits/sun_015</code>, and so on.</td>
+</tr>
+<tr>
+<td><code>SHAPES</code>, <code>MASSES</code></td>
+<td>The bodies: Hera's shape models, and with <code>MASSES = None</code> the masses of the Hera paper. For the masses of the Hera case of example 10, copy its two GM lines and give <code>masses=(GM_DIDYMOS / G, GM_DIMORPHOS / G)</code>.</td>
+</tr>
+<tr>
+<td><code>TIER</code>, <code>SKIP</code></td>
+<td>Which objects: those of one tier, or all with <code>""</code>; and any to leave out, by <code>ndo_id</code>.</td>
+</tr>
+<tr>
+<td><code>DAYS</code>, <code>WORKERS</code></td>
+<td>How long each object is propagated, from its own epoch, and how many batches at once.</td>
+</tr>
+<tr>
+<td><code>SUN_GROUPS</code></td>
+<td>How many groups, and so libraries: 12 is 30° each.</td>
+</tr>
+<tr>
+<td><code>AREA_TO_MASS_SCALE</code></td>
+<td>Times each object's fitted area over mass: 1 as fitted, 0 for no push of sunlight.</td>
+</tr>
+<tr>
+<td><code>DIMORPHOS_EPOCH_S</code>, <code>DIMORPHOS_FROM_DIDYMOS_M</code></td>
+<td>Where Dimorphos is at one epoch: step 2.</td>
+</tr>
+<tr>
+<td><code>PERIOD_H</code></td>
+<td>Dimorphos's orbit period, the same as BASCO's binary.</td>
+</tr>
+<tr>
+<td><code>POLE_LONGITUDE_DEG</code>, <code>POLE_LATITUDE_DEG</code></td>
+<td>The pole of the orbit, ecliptic, from JPL solution s542 (Naidu and Chesley, 2023), as in example 11.</td>
+</tr>
+<tr>
+<td><code>SUN_EPOCHS_S</code>, <code>DIDYMOS_FROM_SUN_AU</code></td>
+<td>Didymos from the Sun in ecliptic axes, from <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, at 00:00 TDB on 2026-10-30 and 2026-11-21, which bracket the table's epochs; in between, the script goes along the straight line. For another table, get the two dates' vectors as in <a href="tutorial.html#step-4-the-environment-and-the-sun">tutorial step 4</a>.</td>
+</tr>
+<tr>
+<td><code>OBLIQUITY_DEG</code></td>
+<td>The angle between the J2000 equator and the ecliptic, 84381.448″.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Epochs are in seconds TDB from J2000 (2000-01-01 12:00 TDB), as in the table's
+<code>sol_et_tdb_s</code> and in SPICE.</p>
+<h2 id="step-2-where-dimorphos-is">Step 2. Where Dimorphos is</h2>
+<p>The script needs Dimorphos's position from Didymos at one epoch, in J2000 axes. It takes every
+other epoch from there with the orbit period. The SPICE kernels the table was fitted with (the
+meta-kernel is named in its <code>mk</code> column) give it. With <code>spiceypy</code>, in any Python that has it:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">spiceypy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">spice</span>
+
+<span class="n">spice</span><span class="o">.</span><span class="n">furnsh</span><span class="p">(</span><span class="s2">&quot;the_meta_kernel.tm&quot;</span><span class="p">)</span>  <span class="c1"># the meta-kernel of the table&#39;s mk column</span>
+<span class="n">epoch</span> <span class="o">=</span> <span class="n">spice</span><span class="o">.</span><span class="n">str2et</span><span class="p">(</span><span class="s2">&quot;2026-11-08 00:00 TDB&quot;</span><span class="p">)</span>  <span class="c1"># any epoch among the table&#39;s</span>
+<span class="n">position</span><span class="p">,</span> <span class="n">light_time</span> <span class="o">=</span> <span class="n">spice</span><span class="o">.</span><span class="n">spkpos</span><span class="p">(</span><span class="s2">&quot;DIMORPHOS&quot;</span><span class="p">,</span> <span class="n">epoch</span><span class="p">,</span> <span class="s2">&quot;J2000&quot;</span><span class="p">,</span> <span class="s2">&quot;NONE&quot;</span><span class="p">,</span> <span class="s2">&quot;DIDYMOS&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">epoch</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">position</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">))</span>  <span class="c1"># SPICE gives km; the script wants m</span>
+</code></pre></div>
+
+<p>Use the names the kernels give the two bodies. Paste the two printed things into
+<code>DIMORPHOS_EPOCH_S</code> and <code>DIMORPHOS_FROM_DIDYMOS_M</code>. Until they are there, the script stops and
+says so. Pick an epoch in the middle of the table's: the further an object's epoch is from it,
+the more an error in the period adds up.</p>
+<h2 id="step-3-the-axes">Step 3. The axes</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 3. The axes. J2000 vectors are turned into ecliptic axes, where the pole p is given.</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">OBLIQUITY_DEG</span><span class="p">)</span>
+<span class="n">J2000_TO_ECLIPTIC</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">e</span><span class="p">)],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">e</span><span class="p">)]])</span>
+<span class="n">b</span><span class="p">,</span> <span class="n">l</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">POLE_LATITUDE_DEG</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">POLE_LONGITUDE_DEG</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">l</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">l</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">b</span><span class="p">)])</span>
+<span class="n">d0</span> <span class="o">=</span> <span class="n">J2000_TO_ECLIPTIC</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DIMORPHOS_FROM_DIDYMOS_M</span><span class="p">)</span>
+<span class="n">d0</span> <span class="o">=</span> <span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span>  <span class="c1"># in the orbit plane, length 1</span>
+
+<span class="c1"># BASCO&#39;s orbit axes at its start: e1 toward Dimorphos, n the orbit pole, e2 = n x e1.</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">MASSES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
+<span class="n">didymos</span><span class="p">,</span> <span class="n">dimorphos</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">kinematics</span><span class="p">()</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">position</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">position</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">velocity</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span>
+<span class="n">n</span><span class="p">,</span> <span class="n">e1</span> <span class="o">=</span> <span class="n">n</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">r</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="n">BASCO_AXES</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">e1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">e1</span><span class="p">),</span> <span class="n">n</span><span class="p">])</span>
+</code></pre></div>
+
+<ul>
+<li><code>J2000_TO_ECLIPTIC</code> turns a J2000 vector into ecliptic axes, the axes of the pole and of
+  Horizons: a turn by the obliquity ε about the x axis, which both share.</li>
+<li><code>p</code> is the pole: (cos b cos l, cos b sin l, sin b) for ecliptic longitude l and latitude b.</li>
+<li><code>d0</code> is Dimorphos's direction at the epoch of step 2, put in the orbit plane (its part along
+  p taken away) and made one long.</li>
+<li>BASCO's binary has its own axes at its start, as <code>FixedSun.from_orbit</code> uses them: e1 from
+  Didymos toward Dimorphos, n the pole of the orbit (r × v), e2 = n × e1. <code>BASCO_AXES</code> holds
+  them as columns.</li>
+</ul>
+<h2 id="step-4-each-object-placed-and-grouped">Step 4. Each object, placed and grouped</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 4. Each object: Dimorphos&#39;s direction d at its epoch, then the object&#39;s state in</span>
+<span class="c1"># the axes (d, p x d, p), which are put on BASCO&#39;s (e1, e2, n).</span>
+<span class="n">groups</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># group -&gt; rows of [name, position, velocity, extra columns]</span>
+<span class="k">with</span> <span class="n">TABLE</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">TIER</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="n">TIER</span><span class="p">)</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;ndo_id&quot;</span><span class="p">]</span> <span class="ow">in</span> <span class="n">SKIP</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">epoch</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;sol_et_tdb_s&quot;</span><span class="p">])</span>
+        <span class="n">angle</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">-</span> <span class="n">DIMORPHOS_EPOCH_S</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">PERIOD_H</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">)</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">d0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d0</span><span class="p">)</span>
+        <span class="n">axes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">d</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">p</span><span class="p">])</span>  <span class="c1"># rows: the object&#39;s orbit axes</span>
+        <span class="n">turn</span> <span class="o">=</span> <span class="n">BASCO_AXES</span> <span class="o">@</span> <span class="n">axes</span> <span class="o">@</span> <span class="n">J2000_TO_ECLIPTIC</span>  <span class="c1"># J2000 -&gt; BASCO</span>
+        <span class="n">position</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;x_m&quot;</span><span class="p">,</span> <span class="s2">&quot;y_m&quot;</span><span class="p">,</span> <span class="s2">&quot;z_m&quot;</span><span class="p">)]</span>
+        <span class="n">velocity</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;vx_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vy_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vz_m_s&quot;</span><span class="p">)]</span>
+
+        <span class="c1"># The Sun&#39;s longitude from Dimorphos at this epoch decides the object&#39;s group.</span>
+        <span class="n">fraction</span> <span class="o">=</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">-</span> <span class="n">SUN_EPOCHS_S</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="n">SUN_EPOCHS_S</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">SUN_EPOCHS_S</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">)</span>
+        <span class="n">sun</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">first</span> <span class="o">+</span> <span class="n">fraction</span> <span class="o">*</span> <span class="p">(</span><span class="n">last</span> <span class="o">-</span> <span class="n">first</span><span class="p">))</span>  <span class="c1"># from the binary to the Sun [au]</span>
+        <span class="n">longitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">sun</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">sun</span> <span class="o">@</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="mi">360</span>
+        <span class="n">group</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">longitude</span> <span class="o">//</span> <span class="p">(</span><span class="mi">360</span> <span class="o">/</span> <span class="n">SUN_GROUPS</span><span class="p">))</span>
+        <span class="n">area_to_mass</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;s_m2_kg&quot;</span><span class="p">])</span> <span class="o">*</span> <span class="n">AREA_TO_MASS_SCALE</span>
+        <span class="n">extra</span> <span class="o">=</span> <span class="p">[</span><span class="n">area_to_mass</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;c_r&quot;</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;diam_m&quot;</span><span class="p">]),</span> <span class="n">epoch</span><span class="p">]</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;ndo_id&quot;</span><span class="p">],</span> <span class="n">position</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">extra</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">for</span> <span class="n">rows</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="s2">&quot;objects in&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">),</span> <span class="s2">&quot;groups&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>For one object at epoch t:</p>
+<ul>
+<li><strong>Where Dimorphos is.</strong> It has gone round by the angle φ = 2π (t − t0) / P since the epoch t0
+  of step 2, so its direction is d = cos φ d0 + sin φ (p × d0): d0 turned by φ about the pole.</li>
+<li><strong>The object's orbit axes</strong> are d, p × d and p. The object's coordinates along them, put on
+  BASCO's e1, e2 and n, are its state in BASCO's axes. In one matrix, J2000 to BASCO:
+  <code>BASCO_AXES @ axes @ J2000_TO_ECLIPTIC</code>. Velocities turn the same way: both sets of axes are
+  fixed in space, and both have their origin at the barycentre.</li>
+<li><strong>The Sun.</strong> From the binary, the Sun is at minus Didymos's position from the Sun, here at
+  the object's epoch. Its longitude from Dimorphos, measured in the direction of the orbit, is
+  atan2(s · (p × d), s · d), and decides the object's group: 0 for 0° to 30°, 1 for 30° to
+  60°, and so on.</li>
+<li><strong>The columns.</strong> <code>s_m2_kg</code> is the area over mass and <code>c_r</code> the reflectivity: the radiation
+  pressure uses both. <code>diam_m</code> is recorded as the diameter, and <code>epoch_s</code> is the epoch of the
+  solution. In the library, time 0 of each object is its own epoch.</li>
+</ul>
+<h2 id="step-5-one-library-per-group">Step 5. One library per group</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 5. One library per group, with the Sun in the middle of the group&#39;s longitudes.</span>
+<span class="n">sun_direction</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">latitude</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">subsolar_latitude</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">,</span> <span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">group</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="n">centre</span> <span class="o">=</span> <span class="p">(</span><span class="n">group</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mi">360</span> <span class="o">/</span> <span class="n">SUN_GROUPS</span>
+    <span class="n">sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">FixedSun</span><span class="o">.</span><span class="n">from_orbit</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">centre</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">))</span>
+    <span class="n">environment</span><span class="o">.</span><span class="n">add_sun</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">SolarForces</span><span class="p">(</span><span class="n">sun</span><span class="p">),</span> <span class="n">shadow</span><span class="o">=</span><span class="s2">&quot;sphere&quot;</span><span class="p">)</span>
+    <span class="n">names</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">velocities</span><span class="p">,</span> <span class="n">extra</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">rows</span><span class="p">)</span>  <span class="c1"># the rows&#39; columns, side by side</span>
+    <span class="n">area_to_mass</span><span class="p">,</span> <span class="n">reflectivity</span><span class="p">,</span> <span class="n">diameter</span><span class="p">,</span> <span class="n">epoch</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+    <span class="n">objects</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">InitialConditions</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">positions</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">velocities</span><span class="p">),</span>
+        <span class="n">names</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">),</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">&quot;area_to_mass_m2_kg&quot;</span><span class="p">:</span> <span class="n">area_to_mass</span><span class="p">,</span>
+            <span class="s2">&quot;reflectivity&quot;</span><span class="p">:</span> <span class="n">reflectivity</span><span class="p">,</span>
+            <span class="s2">&quot;diameter_m&quot;</span><span class="p">:</span> <span class="n">diameter</span><span class="p">,</span>
+            <span class="s2">&quot;epoch_s&quot;</span><span class="p">:</span> <span class="n">epoch</span><span class="p">,</span>  <span class="c1"># the epoch of the object&#39;s solution: its time zero</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+    <span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">propagate</span><span class="p">(</span>
+        <span class="n">environment</span><span class="p">,</span>
+        <span class="n">objects</span><span class="p">,</span>  <span class="c1"># no site and no body: the table is in BASCO&#39;s inertial axes</span>
+        <span class="n">duration_s</span><span class="o">=</span><span class="n">DAYS</span> <span class="o">*</span> <span class="mi">86400</span><span class="p">,</span>
+        <span class="n">cadence_s</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">WORKERS</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Master orbits, Sun at </span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg from Dimorphos&quot;</span><span class="p">,</span>
+        <span class="n">folder</span><span class="o">=</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;sun_</span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">03.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Sun at </span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg:&quot;</span><span class="p">,</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+</code></pre></div>
+
+<p>The Sun is placed for each group with <code>FixedSun.from_orbit</code> (as in example 11): at the
+latitude above the orbit plane of the Sun's mean direction over the table's dates, and at the
+longitude in the middle of the group. Changing the Sun with <code>add_sun</code> changes the
+environment's inputs, so each group is a library of its own, in its own folder. The table has
+no site and no body: its states are already in BASCO's inertial axes. <code>cadence_s=60</code> saves a
+state every minute, enough for objects that take hours to days around the binary.</p>
+<h2 id="step-6-run-it">Step 6. Run it</h2>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/master_orbits.py
+</code></pre></div>
+
+<p>It prints how many objects are in how many groups, then one line of outcomes per group. Start
+with one tier and two days, as set: the objects that stay in orbit cost the most. When that
+works, set <code>TIER = ""</code> or <code>DAYS</code> longer; libraries already done are read, as long as their
+inputs are the same, and changed ones must go in a new <code>OUTPUT</code>.</p>
+<p>If it stops with "initial particle … is inside body …", one object sits inside a body as
+placed: put its <code>ndo_id</code> in <code>SKIP</code>, or check step 2.</p>
+<h2 id="step-7-look-at-them">Step 7. Look at them</h2>
+<p>Open the <a href="viewer.html">trajectory viewer</a>, choose <code>results/master_orbits</code> and tick the
+libraries: each group is a model of its own (the Sun differs), in a colour of its own. The table
+has one row per object, with <code>epoch_s</code>, the diameter, A/m and C_R, the outcome (impact on
+Didymos or Dimorphos, in orbit, escape), time of flight and v2. A page to keep:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">write_viewer_page</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">OUTPUT</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">&quot;sun_*&quot;</span><span class="p">)),</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;compare_3d.html&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="try-changing-this">Try changing this</h2>
+<p>Change one thing at a time, and give each case its own <code>OUTPUT</code>, for example
+<code>OUTPUT = Path(f"results/master_orbits_push_{AREA_TO_MASS_SCALE:g}")</code>. Then open <code>results</code> in
+the <a href="viewer.html">trajectory viewer</a> and tick the same group in two cases: each object is
+compared with itself, and <em>Outcome with each model</em> lists the objects whose outcome changed.
+<a href="tutorial-compare-with-catalogue.html">Compare ejecta with the catalogue</a> draws how their
+inclinations moved.</p>
+<h3 id="how-much-the-push-of-sunlight-matters">How much the push of sunlight matters</h3>
+<p><code>AREA_TO_MASS_SCALE</code>: try 0, 1 and 2. At 0 the objects feel only gravity (the binary's and the
+Sun's tide); at 2, twice the fitted push. The tutorial's
+<a href="tutorial.html#first-the-numbers">table of numbers</a> says how far the push moves a particle in
+a day for each area over mass, and where it outweighs the binary's pull (r_equal).</p>
+<h3 id="the-distance-from-the-sun">The distance from the Sun</h3>
+<p>The push goes as 1 / d². Put the Sun twice as far, a quarter of the push, with a line after the
+settings:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Didymos's own orbit goes from 1.01 au to 2.28 au from the Sun.</p>
+<h3 id="one-effect-at-a-time">One effect at a time</h3>
+<p>In step 5, <code>bp.SolarForces(sun, srp=False)</code> keeps only the Sun's tide, and
+<code>bp.SolarForces(sun, gravity=False)</code> only the push of its light.</p>
+<h3 id="the-shadow">The shadow</h3>
+<p><code>shadow="mesh"</code> in step 5 uses the shape models' own shadow instead of the Brillouin spheres':
+exact, and slower. It matters for objects that pass close behind a body.</p>
+<h3 id="longer-and-all-of-them">Longer, and all of them</h3>
+<p><code>DAYS</code>: try 7, then 30: which objects stay, which impact a body, which escape, and whether the
+retrograde ones stay retrograde. <code>TIER = ""</code> takes every object; mind the duplicates.</p>
+<h3 id="the-grouping">The grouping</h3>
+<p><code>SUN_GROUPS = 24</code> puts the Sun within 7.5° of its true longitude instead of 15°. If the
+outcomes barely change, 30° groups are fine.</p>
+<h3 id="where-dimorphos-is">Where Dimorphos is</h3>
+<p>Paste Dimorphos's position at another epoch into step 2, or change <code>PERIOD_H</code> by 0.001 h. How
+much the outcomes move says how much they depend on where Dimorphos is.</p>
+<h2 id="what-this-does-not-match">What this does not match</h2>
+<ul>
+<li><strong>Didymos's own turn.</strong> BASCO's Didymos starts at its own rotation angle, not at the one it
+  had at each object's epoch. Its shape matters only close to it.</li>
+<li><strong>Dimorphos's phase.</strong> It is carried from step 2 at the mean rate 2π / P. The orbit is nearly
+  circular, so the true position differs by a few degrees at most, plus what an error in P
+  adds over the days between the epochs.</li>
+<li><strong>The Sun.</strong> Within 15° of its true longitude (half a group), and fixed during the
+  propagation.</li>
+<li><strong>Radiation pressure from Didymos.</strong> Didymos reflects sunlight and gives off heat, and both
+  push the particles too. The catalogue's authors expect these and the Sun's push to be the
+  main forces besides gravity. BASCO does not model the push from Didymos yet.</li>
+<li><strong>The models.</strong> The table's solutions were fitted with another model of the forces (its
+  <code>dyn_model</code> column). BASCO uses the shape models for gravity, so the trajectories are BASCO's,
+  not the fit's own predictions.</li>
+</ul>
+<h2 id="the-script-in-full">The script in full</h2>
+<p><code>my_scripts/master_orbits.py</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;The objects of the master orbit table, propagated from their orbit solutions around the</span>
+<span class="sd">binary, with the Sun.</span>
+
+<span class="sd">Each row of the table is one object&#39;s state (position and velocity, J2000 axes, from the</span>
+<span class="sd">barycentre of the binary) at its own epoch. BASCO starts every particle of a library at the same</span>
+<span class="sd">moment, so each object is turned about the orbit pole until Dimorphos is where BASCO&#39;s start has</span>
+<span class="sd">it: the object then sits where it was relative to the binary. The Sun stays where it is while</span>
+<span class="sd">Dimorphos goes around, so the objects are grouped by the Sun&#39;s longitude from Dimorphos at their</span>
+<span class="sd">epoch, and each group is one library.</span>
+
+<span class="sd">Run:  python my_scripts/master_orbits.py   (from the BASCO folder, after source tools/activate)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">TABLE</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;Downloads/master_orb.csv&quot;</span>
+<span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/master_orbits&quot;</span><span class="p">)</span>
+<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;data/shapes/hera_v001&quot;</span><span class="p">)</span>
+<span class="n">MASSES</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># (Didymos, Dimorphos) [kg]; None: the Hera paper&#39;s (example 10: the Hera case)</span>
+<span class="n">TIER</span> <span class="o">=</span> <span class="s2">&quot;1&quot;</span>  <span class="c1"># only the objects of this tier (&quot;1&quot;, &quot;2&quot; or &quot;3&quot;); &quot;&quot; for every object</span>
+<span class="n">SKIP</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># objects to leave out, by ndo_id</span>
+<span class="n">DAYS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span>
+<span class="n">SUN_GROUPS</span> <span class="o">=</span> <span class="mi">12</span>  <span class="c1"># libraries: 12 groups of 30 degrees of the Sun&#39;s longitude from Dimorphos</span>
+<span class="n">AREA_TO_MASS_SCALE</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># times each object&#39;s fitted area over mass (0: no push of sunlight)</span>
+
+<span class="c1"># Where Dimorphos is: its position from Didymos [m], J2000, at one epoch [s TDB from J2000].</span>
+<span class="n">DIMORPHOS_EPOCH_S</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
+<span class="n">DIMORPHOS_FROM_DIDYMOS_M</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># paste from step 2 of the tutorial page</span>
+<span class="n">PERIOD_H</span> <span class="o">=</span> <span class="mf">11.3674</span>  <span class="c1"># Dimorphos&#39;s orbit period</span>
+<span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span> <span class="o">=</span> <span class="mf">310.006</span><span class="p">,</span> <span class="o">-</span><span class="mf">80.614</span>  <span class="c1"># the orbit pole, ecliptic (JPL s542)</span>
+
+<span class="c1"># Didymos from the Sun [au], ecliptic axes, at the first and last dates of the table (JPL</span>
+<span class="c1"># Horizons); in between, along the straight line.</span>
+<span class="n">SUN_EPOCHS_S</span> <span class="o">=</span> <span class="p">[</span><span class="mf">846590400.0</span><span class="p">,</span> <span class="mf">848491200.0</span><span class="p">]</span>  <span class="c1"># 2026-10-30 and 2026-11-21, 00:00 TDB</span>
+<span class="n">DIDYMOS_FROM_SUN_AU</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">[</span><span class="mf">0.9951210982501343</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7148556626715582</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06924104773689892</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">1.071752829772572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3270962848214453</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.06684357705748473</span><span class="p">],</span>
+<span class="p">]</span>
+<span class="n">OBLIQUITY_DEG</span> <span class="o">=</span> <span class="mf">23.4392911</span>  <span class="c1"># the tilt of the ecliptic to the J2000 equator (IAU 1976)</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">DIMORPHOS_FROM_DIDYMOS_M</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Paste Dimorphos&#39;s position and its epoch first (step 2 of the page).&quot;</span><span class="p">)</span>
+
+<span class="c1"># ---- Step 3. The axes. J2000 vectors are turned into ecliptic axes, where the pole p is given.</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">OBLIQUITY_DEG</span><span class="p">)</span>
+<span class="n">J2000_TO_ECLIPTIC</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">e</span><span class="p">)],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">e</span><span class="p">)]])</span>
+<span class="n">b</span><span class="p">,</span> <span class="n">l</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">POLE_LATITUDE_DEG</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">POLE_LONGITUDE_DEG</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">l</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">l</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">b</span><span class="p">)])</span>
+<span class="n">d0</span> <span class="o">=</span> <span class="n">J2000_TO_ECLIPTIC</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DIMORPHOS_FROM_DIDYMOS_M</span><span class="p">)</span>
+<span class="n">d0</span> <span class="o">=</span> <span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d0</span> <span class="o">-</span> <span class="p">(</span><span class="n">d0</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">)</span>  <span class="c1"># in the orbit plane, length 1</span>
+
+<span class="c1"># BASCO&#39;s orbit axes at its start: e1 toward Dimorphos, n the orbit pole, e2 = n x e1.</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">MASSES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="mf">11.3674</span><span class="p">)</span>
+<span class="n">didymos</span><span class="p">,</span> <span class="n">dimorphos</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">kinematics</span><span class="p">()</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">position</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">position</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">dimorphos</span><span class="o">.</span><span class="n">velocity</span> <span class="o">-</span> <span class="n">didymos</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span>
+<span class="n">n</span><span class="p">,</span> <span class="n">e1</span> <span class="o">=</span> <span class="n">n</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">r</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="n">BASCO_AXES</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">e1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">e1</span><span class="p">),</span> <span class="n">n</span><span class="p">])</span>
+
+<span class="c1"># ---- Step 4. Each object: Dimorphos&#39;s direction d at its epoch, then the object&#39;s state in</span>
+<span class="c1"># the axes (d, p x d, p), which are put on BASCO&#39;s (e1, e2, n).</span>
+<span class="n">groups</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># group -&gt; rows of [name, position, velocity, extra columns]</span>
+<span class="k">with</span> <span class="n">TABLE</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">TIER</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="n">TIER</span><span class="p">)</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;ndo_id&quot;</span><span class="p">]</span> <span class="ow">in</span> <span class="n">SKIP</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">epoch</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;sol_et_tdb_s&quot;</span><span class="p">])</span>
+        <span class="n">angle</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">-</span> <span class="n">DIMORPHOS_EPOCH_S</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">PERIOD_H</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">)</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">d0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d0</span><span class="p">)</span>
+        <span class="n">axes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">d</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">p</span><span class="p">])</span>  <span class="c1"># rows: the object&#39;s orbit axes</span>
+        <span class="n">turn</span> <span class="o">=</span> <span class="n">BASCO_AXES</span> <span class="o">@</span> <span class="n">axes</span> <span class="o">@</span> <span class="n">J2000_TO_ECLIPTIC</span>  <span class="c1"># J2000 -&gt; BASCO</span>
+        <span class="n">position</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;x_m&quot;</span><span class="p">,</span> <span class="s2">&quot;y_m&quot;</span><span class="p">,</span> <span class="s2">&quot;z_m&quot;</span><span class="p">)]</span>
+        <span class="n">velocity</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;vx_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vy_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vz_m_s&quot;</span><span class="p">)]</span>
+
+        <span class="c1"># The Sun&#39;s longitude from Dimorphos at this epoch decides the object&#39;s group.</span>
+        <span class="n">fraction</span> <span class="o">=</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">-</span> <span class="n">SUN_EPOCHS_S</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="n">SUN_EPOCHS_S</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">SUN_EPOCHS_S</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">)</span>
+        <span class="n">sun</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">first</span> <span class="o">+</span> <span class="n">fraction</span> <span class="o">*</span> <span class="p">(</span><span class="n">last</span> <span class="o">-</span> <span class="n">first</span><span class="p">))</span>  <span class="c1"># from the binary to the Sun [au]</span>
+        <span class="n">longitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">sun</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">sun</span> <span class="o">@</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="mi">360</span>
+        <span class="n">group</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">longitude</span> <span class="o">//</span> <span class="p">(</span><span class="mi">360</span> <span class="o">/</span> <span class="n">SUN_GROUPS</span><span class="p">))</span>
+        <span class="n">area_to_mass</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;s_m2_kg&quot;</span><span class="p">])</span> <span class="o">*</span> <span class="n">AREA_TO_MASS_SCALE</span>
+        <span class="n">extra</span> <span class="o">=</span> <span class="p">[</span><span class="n">area_to_mass</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;c_r&quot;</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;diam_m&quot;</span><span class="p">]),</span> <span class="n">epoch</span><span class="p">]</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;ndo_id&quot;</span><span class="p">],</span> <span class="n">position</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">extra</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">for</span> <span class="n">rows</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="s2">&quot;objects in&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">),</span> <span class="s2">&quot;groups&quot;</span><span class="p">)</span>
+
+<span class="c1"># ---- Step 5. One library per group, with the Sun in the middle of the group&#39;s longitudes.</span>
+<span class="n">sun_direction</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">latitude</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">subsolar_latitude</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">,</span> <span class="n">POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">POLE_LATITUDE_DEG</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">group</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="n">centre</span> <span class="o">=</span> <span class="p">(</span><span class="n">group</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mi">360</span> <span class="o">/</span> <span class="n">SUN_GROUPS</span>
+    <span class="n">sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">FixedSun</span><span class="o">.</span><span class="n">from_orbit</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">centre</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">))</span>
+    <span class="n">environment</span><span class="o">.</span><span class="n">add_sun</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">SolarForces</span><span class="p">(</span><span class="n">sun</span><span class="p">),</span> <span class="n">shadow</span><span class="o">=</span><span class="s2">&quot;sphere&quot;</span><span class="p">)</span>
+    <span class="n">names</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">velocities</span><span class="p">,</span> <span class="n">extra</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">rows</span><span class="p">)</span>  <span class="c1"># the rows&#39; columns, side by side</span>
+    <span class="n">area_to_mass</span><span class="p">,</span> <span class="n">reflectivity</span><span class="p">,</span> <span class="n">diameter</span><span class="p">,</span> <span class="n">epoch</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+    <span class="n">objects</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">InitialConditions</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">positions</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">velocities</span><span class="p">),</span>
+        <span class="n">names</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">),</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">&quot;area_to_mass_m2_kg&quot;</span><span class="p">:</span> <span class="n">area_to_mass</span><span class="p">,</span>
+            <span class="s2">&quot;reflectivity&quot;</span><span class="p">:</span> <span class="n">reflectivity</span><span class="p">,</span>
+            <span class="s2">&quot;diameter_m&quot;</span><span class="p">:</span> <span class="n">diameter</span><span class="p">,</span>
+            <span class="s2">&quot;epoch_s&quot;</span><span class="p">:</span> <span class="n">epoch</span><span class="p">,</span>  <span class="c1"># the epoch of the object&#39;s solution: its time zero</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+    <span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">propagate</span><span class="p">(</span>
+        <span class="n">environment</span><span class="p">,</span>
+        <span class="n">objects</span><span class="p">,</span>  <span class="c1"># no site and no body: the table is in BASCO&#39;s inertial axes</span>
+        <span class="n">duration_s</span><span class="o">=</span><span class="n">DAYS</span> <span class="o">*</span> <span class="mi">86400</span><span class="p">,</span>
+        <span class="n">cadence_s</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">WORKERS</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Master orbits, Sun at </span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg from Dimorphos&quot;</span><span class="p">,</span>
+        <span class="n">folder</span><span class="o">=</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;sun_</span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">03.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Sun at </span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg:&quot;</span><span class="p">,</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-lmgc90-ejecta.html"><span>← Previous</span>Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-compare-with-catalogue.html"><span>Next →</span>Tutorial: compare ejecta with the catalogue</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/src/basco/__init__.py">Source 36774dc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-where-dimorphos-is">Step 2. Where Dimorphos is</a><a class="toc-h2" href="#step-3-the-axes">Step 3. The axes</a><a class="toc-h2" href="#step-4-each-object-placed-and-grouped">Step 4. Each object, placed and grouped</a><a class="toc-h2" href="#step-5-one-library-per-group">Step 5. One library per group</a><a class="toc-h2" href="#step-6-run-it">Step 6. Run it</a><a class="toc-h2" href="#step-7-look-at-them">Step 7. Look at them</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#how-much-the-push-of-sunlight-matters">How much the push of sunlight matters</a><a class="toc-h3" href="#the-distance-from-the-sun">The distance from the Sun</a><a class="toc-h3" href="#one-effect-at-a-time">One effect at a time</a><a class="toc-h3" href="#the-shadow">The shadow</a><a class="toc-h3" href="#longer-and-all-of-them">Longer, and all of them</a><a class="toc-h3" href="#the-grouping">The grouping</a><a class="toc-h3" href="#where-dimorphos-is">Where Dimorphos is</a><a class="toc-h2" href="#what-this-does-not-match">What this does not match</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-master-orbits.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

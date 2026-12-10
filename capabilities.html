@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capabilities and limits · BASCO</title><meta name="description" content="Implemented capabilities, validation references and remaining work."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Capabilities and limits"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html" aria-current="page">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Validation and development</span><span>/</span><span>Capabilities and limits</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/capabilities.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Capabilities and limits</h1><p>BASCO computes <strong>formal local covariance for binary-asteroid masses and gravity</strong>, using the Hou/GUBAS full two-body dynamics. The tables below distinguish implemented and validated capabilities from partial interfaces and planned work.</p>
+<p><strong>Supported</strong> means implemented with recorded checks in the stated domain. <strong>Partial</strong> means some components are implemented, while the complete workflow or its validation remains open. <strong>Legacy</strong> means retained compatibility/reference functionality. <strong>Planned</strong> means unimplemented work.</p>
+<h2 id="bodies-gravity-and-integration">Bodies, gravity and integration</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope and entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rigid autonomous binary</td>
+<td>Supported</td>
+<td>Centered principal-axis body representation; <a href="api-basco-binary-models.html#basco-binary-models-BinarySystem">BinarySystem</a>, <a href="api-basco-binary-models.html#basco-binary-models-BinaryModel">BinaryModel</a></td>
+</tr>
+<tr>
+<td>Uniform ellipsoids</td>
+<td>Supported</td>
+<td>SI axes/density and nominal moments; <a href="api-basco-binary-models.html#basco-binary-models-UniformEllipsoid">UniformEllipsoid</a></td>
+</tr>
+<tr>
+<td>Explicit moment tables</td>
+<td>Supported</td>
+<td>Complete nominal moments with fixed reference/bounding radii; <a href="api-basco-binary-models.html#basco-binary-models-InertiaIntegrals">InertiaIntegrals</a></td>
+</tr>
+<tr>
+<td>Closed triangular meshes/OBJ</td>
+<td>Supported</td>
+<td>Geometry validation, centering/principal alignment, moments and distribution construction; <a href="api-basco-binary-shapes.html#basco-binary-shapes-TriangleMesh">TriangleMesh</a></td>
+</tr>
+<tr>
+<td>Seeded shape/density ensembles</td>
+<td>Supported</td>
+<td>Radial perturbations and core/shell/torus alternatives; <a href="api-basco-binary-shapes.html#basco-binary-shapes-RadialShapeSampler">RadialShapeSampler</a>, <a href="api-basco-binary-shapes.html#basco-binary-shapes-DensityVariation">DensityVariation</a></td>
+</tr>
+<tr>
+<td>Hou mutual orders 2, 4, 6</td>
+<td>Supported, primary path</td>
+<td>Order is independent of nominal input degree and selected estimated parameters; <a href="api-basco-binary-models.html#basco-binary-models-HouGravity">HouGravity</a></td>
+</tr>
+<tr>
+<td>Fixed-step RK4 augmented variational solution</td>
+<td>Supported</td>
+<td>The GUBAS state storage with consistent state/sensitivity epochs; <a href="api-basco-dynamics-variational_equations.html#basco-dynamics-variational_equations-RK4">RK4</a></td>
+</tr>
+<tr>
+<td>Exterior-domain checks</td>
+<td>Supported</td>
+<td>Available body moments and declared bounding geometry checked; this is not an impact/collision dynamics model</td>
+</tr>
+<tr>
+<td>Exact mascon, second-degree reference models</td>
+<td>Legacy/reference</td>
+<td>Implemented AD utilities retained outside the primary Hou development target</td>
+</tr>
+<tr>
+<td>Cartesian multipole gravity</td>
+<td>Deprecated legacy</td>
+<td>Old imports remain; construction warns; implementation under <code>basco.dynamics.ad.legacy</code></td>
+</tr>
+<tr>
+<td>Independent degree-5/6 estimated parameters</td>
+<td>Planned</td>
+<td>Degree-6 <strong>nominal gravity</strong> works; this does not expose independent uncertain degree-5/6 coordinates</td>
+</tr>
+<tr>
+<td>Adaptive integrators and external perturbations</td>
+<td>Supported for nominal particles</td>
+<td>Separate DOP853/RK4 one/many-particle runner with differential solar gravity, leading solar torques and cannonball SRP; binary covariance retains its documented autonomous fixed-step model; <a href="ejecta-trajectories.html">guide</a></td>
+</tr>
+<tr>
+<td>Deformation, rebound and free non-principal representation</td>
+<td>Planned</td>
+<td>Pre-contact particle surface events are separate from rigid-body impact mechanics</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="bodies-and-states.html">bodies and states</a>, <a href="derivatives.html">derivatives</a> and <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/validation/GRAVITY_MODELS.md">gravity compatibility evidence</a>.</p>
+<h2 id="parameters-and-physical-reports">Parameters and physical reports</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope and entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both masses</td>
+<td>Supported</td>
+<td>Positive mass coordinates with full effect on force, inertia and reports; <a href="api-basco-binary-parameters.html#basco-binary-parameters-EstimatedParameters">EstimatedParameters</a></td>
+</tr>
+<tr>
+<td>Degree-2 normalized moments</td>
+<td>Supported</td>
+<td>Three diagonal principal-axis moments per body</td>
+</tr>
+<tr>
+<td>Raw degree-3/4 moments</td>
+<td>Supported</td>
+<td>Complete monomial coordinates; trace null directions are retained</td>
+</tr>
+<tr>
+<td>Exterior degree-3/4 harmonic coordinates</td>
+<td>Supported</td>
+<td>Fixed reference radius; fixed trace complement; body-specific selections</td>
+</tr>
+<tr>
+<td>18 physical initial-state errors</td>
+<td>Supported</td>
+<td>SI position, velocity, spins and six local attitude errors; distinct from GUBAS state storage</td>
+</tr>
+<tr>
+<td>Explicit coordinate scales/layouts</td>
+<td>Supported</td>
+<td>Stable labels and units; scales improve numerical conditioning and add no information; <a href="api-basco-binary-parameters.html#basco-binary-parameters-ParameterLayout">ParameterLayout</a></td>
+</tr>
+<tr>
+<td>Fixed-G mass, GM, total and ratio reports</td>
+<td>Supported</td>
+<td>Uses full joint covariance; <a href="api-basco-covariance-results.html#basco-covariance-results-CovarianceResult">CovarianceResult</a></td>
+</tr>
+<tr>
+<td>Harmonics and dimensional inertia reports</td>
+<td>Supported</td>
+<td>Report conventions are recorded; paper-normalized report is separate</td>
+</tr>
+<tr>
+<td>Custom derived report</td>
+<td>Supported</td>
+<td>User value/Jacobian with declared labels/units and nullspace-aware transformation</td>
+</tr>
+<tr>
+<td>Conditioning a compatible estimated parameter subset</td>
+<td>Supported</td>
+<td>Reuses rows while treating omitted estimated parameters as fixed, not marginalized uncertainty</td>
+</tr>
+<tr>
+<td>Mesh-vertex/density/mascon estimated parameters</td>
+<td>Planned</td>
+<td>Nominal preprocessing or a reference value model does not imply estimable geometry</td>
+</tr>
+<tr>
+<td>Estimating G separately from masses</td>
+<td>Planned</td>
+<td>Current G is fixed in the model</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="parameters.html">parameters</a>, <a href="results.html">results</a> and <a href="glossary.html">the glossary</a> for conventions. A reported fixed coefficient is different from an estimated coefficient with informative data.</p>
+<h2 id="measurements-and-schedules">Measurements and schedules</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope and entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inertial relative position</td>
+<td>Supported</td>
+<td>Three components; <a href="api-basco-covariance-observations.html#basco-covariance-observations-RelativePosition">RelativePosition</a></td>
+</tr>
+<tr>
+<td>Both body-attitude covariance tangents</td>
+<td>Supported</td>
+<td>Three local directions per body; <a href="api-basco-covariance-observations.html#basco-covariance-observations-BodyAttitude">BodyAttitude</a></td>
+</tr>
+<tr>
+<td>Primary barycentric position</td>
+<td>Supported</td>
+<td>Direct mass-ratio partial plus propagated dependence; <a href="api-basco-covariance-observations.html#basco-covariance-observations-PrimaryBarycentricPosition">PrimaryBarycentricPosition</a></td>
+</tr>
+<tr>
+<td>Polynomial observation bias</td>
+<td>Supported</td>
+<td>Explicit SI offset/rate/higher polynomial terms; <a href="api-basco-covariance-nuisance.html#basco-covariance-nuisance-PolynomialBias">PolynomialBias</a></td>
+</tr>
+<tr>
+<td>Uniform positive elapsed epochs</td>
+<td>Supported</td>
+<td>First observation after one cadence; no invented off-grid final sample</td>
+</tr>
+<tr>
+<td>Blackouts, passes, windows/duty cycles</td>
+<td>Supported</td>
+<td>Masks on the base uniform grid; <a href="api-basco-covariance-schedules.html#basco-covariance-schedules-PeriodicBlackout">PeriodicBlackout</a>, <a href="api-basco-covariance-schedules.html#basco-covariance-schedules-TrackingPasses">TrackingPasses</a>, <a href="api-basco-covariance-schedules.html#basco-covariance-schedules-Windows">Windows</a></td>
+</tr>
+<tr>
+<td>Per-stream schedules/cadence masks</td>
+<td>Supported</td>
+<td><a href="api-basco-covariance-observations.html#basco-covariance-observations-ScheduledObservation">ScheduledObservation</a>, <a href="api-basco-covariance-schedules.html#basco-covariance-schedules-Every">Every</a>, schedule composition with <code>&amp;</code>, <code>|</code>, <code>~</code></td>
+</tr>
+<tr>
+<td>Custom analytic observation types</td>
+<td>Supported extension point</td>
+<td>Conform to the observation contract, with explicit value/derivative availability and tests</td>
+</tr>
+<tr>
+<td>Arbitrary custom-observable AD</td>
+<td>Planned</td>
+<td>Default AD differentiates the maintained dynamics; it does not automatically differentiate every user observation type</td>
+</tr>
+<tr>
+<td>Irregular off-grid observations</td>
+<td>Planned</td>
+<td>Schedule masks select available grid epochs</td>
+</tr>
+<tr>
+<td>State-dependent visibility</td>
+<td>Planned</td>
+<td>Occultation, field of view and phase-angle geometry are not provided</td>
+</tr>
+<tr>
+<td>Real Hera data ingestion/range/Doppler adapters</td>
+<td>Planned</td>
+<td>Current built-ins represent idealized formal measurement information</td>
+</tr>
+<tr>
+<td>General observed-attitude residual adapter</td>
+<td>Planned</td>
+<td>Built-in attitude tangents do not imply a full measured-attitude fit</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="observations.html">observations</a> and <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/validation/MULTI_ARC_SCHEDULES.md">schedule/multi-arc evidence</a>.</p>
+<h2 id="statistics-and-covariance">Statistics and covariance</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope and entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent measurement noise</td>
+<td>Supported</td>
+<td><a href="api-basco-covariance-noise.html#basco-covariance-noise-DiagonalNoise">DiagonalNoise</a></td>
+</tr>
+<tr>
+<td>Full correlated measurement noise</td>
+<td>Supported</td>
+<td>Exact scalar row order and mixed physical units matter; <a href="api-basco-covariance-noise.html#basco-covariance-noise-CorrelatedNoise">CorrelatedNoise</a></td>
+</tr>
+<tr>
+<td>Correlated Gaussian priors</td>
+<td>Supported</td>
+<td>Named coordinates, explicit units/reference/mean; <a href="api-basco-covariance-priors.html#basco-covariance-priors-APrioriCovariance">APrioriCovariance</a></td>
+</tr>
+<tr>
+<td>Mapped prior rows</td>
+<td>Supported</td>
+<td><a href="api-basco-covariance-priors.html#basco-covariance-priors-APrioriInformation">APrioriInformation</a>; independent composition with provenance</td>
+</tr>
+<tr>
+<td>Kaula prior from shape ensembles</td>
+<td>Supported</td>
+<td>Separate fit/apply degrees, zonal/nonzonal laws, optional raw-moment rows; <a href="api-basco-covariance-kaula.html#basco-covariance-kaula-KaulaRule">KaulaRule</a>, <a href="api-basco-covariance-kaula.html#basco-covariance-kaula-KaulaPrior">KaulaPrior</a></td>
+</tr>
+<tr>
+<td>Scaled joint QR/SVD covariance</td>
+<td>Supported</td>
+<td>Rank/null support recorded; <a href="api-basco-covariance-solvers.html#basco-covariance-solvers-SquareRootInformationSolver">SquareRootInformationSolver</a></td>
+</tr>
+<tr>
+<td>Local nuisance projection</td>
+<td>Supported</td>
+<td>Householder elimination, marginal physical support and local condition guard; <a href="api-basco-covariance-partitioned_solver.html#basco-covariance-partitioned_solver-PartitionedSquareRootSolver">PartitionedSquareRootSolver</a></td>
+</tr>
+<tr>
+<td>Full joint/cross covariance</td>
+<td>Supported where numerically supported</td>
+<td>Preserved for physical report transforms and local/shared blocks</td>
+</tr>
+<tr>
+<td>Rank-deficient problems</td>
+<td>Supported diagnostics</td>
+<td>Null-sensitive uncertainty is unavailable; a pseudoinverse is not finite knowledge in null directions</td>
+</tr>
+<tr>
+<td>Stable analysis identities</td>
+<td>Supported</td>
+<td>Scientific configuration/scales retained; wall-clock timing excluded from identity</td>
+</tr>
+<tr>
+<td>Reweight saved rows</td>
+<td>Supported</td>
+<td>Noise/prior changes without new propagation; provider/model compatibility is checked</td>
+</tr>
+<tr>
+<td>Batch consider covariance</td>
+<td>Supported</td>
+<td>External correlated PSD uncertainty; complete estimated/consider cross terms, direct outputs and estimated-space ranks; <a href="consider-and-histories.html">guide</a></td>
+</tr>
+<tr>
+<td>Source-factor output maps</td>
+<td>Supported</td>
+<td>Retained QR/SVD factors avoid dense covariance cancellation; <code>derived_from_factor()</code> and history helpers</td>
+</tr>
+<tr>
+<td>Mapping a covariance factor</td>
+<td>Implemented and validated</td>
+<td><code>map_factor</code> on covariance/consider/source results; particle variational solutions mapped initialization/raw factors before squaring. Original full-source null policy and latent-column basis remain; <a href="landing-covariance.html#numerical-covariance-transport">explanation</a></td>
+</tr>
+<tr>
+<td>Formal covariance bias/truncation-error prediction</td>
+<td>Planned</td>
+<td>A force-order comparison conditions each covariance on its own model; it is not a bias estimate</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="statistics.html">statistics</a> and <a href="workflow.html">workflow</a>. Priors can improve posterior support; they must not be described as improving the measurement-only information.</p>
+<h2 id="independent-arcs-and-actual-estimation">Independent arcs and actual estimation</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope and entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-level independent-arc covariance</td>
+<td>Supported</td>
+<td>Shared masses/field, separate local state and observation type nuisance per arc; <a href="api-basco-covariance-multi_arc_analysis.html#basco-covariance-multi_arc_analysis-MultiArcAnalysis">MultiArcAnalysis</a></td>
+</tr>
+<tr>
+<td>Composition of frozen arc linearizations</td>
+<td>Supported</td>
+<td>Label/unit/physical-definition checks, shared prior once, cross-arc whitening; <a href="api-basco-covariance-multi_arc.html#basco-covariance-multi_arc-MultiArcDesignMatrix">MultiArcDesignMatrix</a></td>
+</tr>
+<tr>
+<td>Linearized residual correction</td>
+<td>Supported</td>
+<td>Weighted local least-squares correction and nullspace-aware covariance; <code>MultiArcDesignMatrix.estimate</code></td>
+</tr>
+<tr>
+<td>Callback-based nonlinear batch/MAP driver</td>
+<td>Partial pipeline</td>
+<td>Implemented objective/backtracking/relinearization framework with independent recovery checks; <a href="api-basco-covariance-multi_arc.html#basco-covariance-multi_arc-MultiArcBatchLeastSquares">MultiArcBatchLeastSquares</a></td>
+</tr>
+<tr>
+<td>Ready-to-use real binary observation fit</td>
+<td>Planned</td>
+<td>Requires validated measured-value/residual adapters and physical context refresh/retraction callbacks</td>
+</tr>
+<tr>
+<td>Sequential filters/smoothers</td>
+<td>Planned</td>
+<td>No EKF, UKF, information filter or smoother is delivered</td>
+</tr>
+<tr>
+<td>Process noise/dynamical continuity constraints</td>
+<td>Planned</td>
+<td>Existing arcs are independent; no hidden process noise or continuity penalty</td>
+</tr>
+<tr>
+<td>Partial state resets/shared observation type biases</td>
+<td>Planned</td>
+<td>High-level arc state and nuisance coordinates are local; inspect lower-level composition before custom use</td>
+</tr>
+<tr>
+<td>Global binary state with per-arc particle state</td>
+<td>Planned</td>
+<td>Different from the current independent binary-state formulation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The generic nonlinear driver is implemented; a complete Hera observation-data fitting application is not. <a href="multi-arc.html">Multi-arc documentation</a> explains the independent-arc assumption and RK4/SO(3) restart sensitivity on chaotic trajectories.</p>
+<h2 id="results-plots-and-reproducibility">Results, plots and reproducibility</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope and entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomic numeric artifacts</td>
+<td>Supported</td>
+<td>JSON/NPY, hashes, no-overwrite completion; <a href="api-basco-common-artifacts.html#basco-common-artifacts-write_artifact">write_artifact</a>, <a href="api-basco-common-artifacts.html#basco-common-artifacts-read_artifact">read_artifact</a></td>
+</tr>
+<tr>
+<td>Standard analysis export/reload</td>
+<td>Supported</td>
+<td>Descriptive run folders, tables, arrays, units and checksum verification; <a href="api-basco-covariance-exports.html#basco-covariance-exports-export_analysis">export_analysis</a>, <a href="api-basco-covariance-exports.html#basco-covariance-exports-read_results">read_results</a></td>
+</tr>
+<tr>
+<td>Shared presentation model</td>
+<td>Supported</td>
+<td>Numerical tables feed all formats; <a href="api-basco-covariance-results_tables.html#basco-covariance-results_tables-make_results_tables">make_results_tables</a></td>
+</tr>
+<tr>
+<td>PNG/SVG/PDF and table formats</td>
+<td>Supported</td>
+<td>Common paper palette, grids/fonts, CSV/Markdown/LaTeX, optional external TeX; <a href="api-basco-plotting-style.html#basco-plotting-style-PlotTheme">PlotTheme</a></td>
+</tr>
+<tr>
+<td>User plot definitions</td>
+<td>Supported</td>
+<td>Replaceable figure builder consumes the shared result dataset; <a href="api-basco-plotting-style.html#basco-plotting-style-PlotDefinition">PlotDefinition</a></td>
+</tr>
+<tr>
+<td>Hera Table 2</td>
+<td>Supported reproduction</td>
+<td>Four fresh default-AD cases; all 36 printed entries and all 160 report sigmas pass</td>
+</tr>
+<tr>
+<td>Hera Figure 3</td>
+<td>Supported reproduction</td>
+<td>Archived cloud refits, with fresh seeded demonstration as a separate mode</td>
+</tr>
+<tr>
+<td>Hera Figure 5</td>
+<td>Supported reproduction</td>
+<td>Exact degree/basis/prior cases, reused completed BASCO variational solutions</td>
+</tr>
+<tr>
+<td>All original R21 analyses</td>
+<td>Partial</td>
+<td>Six same-dynamics variants checked; 13 remain unverified</td>
+</tr>
+<tr>
+<td>Covariance histories</td>
+<td>Supported selected batch scope</td>
+<td>Exact observation prefixes and fixed-information ideal-output propagation; <a href="consider-and-histories.html">guide and Hera plots</a></td>
+</tr>
+<tr>
+<td>Massless particle trajectory covariance</td>
+<td>Supported selected RF3BP scope</td>
+<td>Full rotating Hou binary; six-state covariance, correlated source factors, AD/analytic and degree-6 declared-source validation; <a href="landing-covariance.html">guide and plots</a></td>
+</tr>
+<tr>
+<td>Body-fixed release and retained binary epoch mapping</td>
+<td>Implemented and validated</td>
+<td>Either body, explicit COM offset/body-relative velocity, on-grid nominal state and original-source sensitivities without projection; <a href="landing-covariance.html#hera-informed-release">release guide</a></td>
+</tr>
+<tr>
+<td>Reload original particle covariance source</td>
+<td>Implemented and validated</td>
+<td>Completed run with original factor, consider cancellation/null support and compatible binary variational solution; <a href="api-basco-covariance-trajectory-saved_analysis.html">load_covariance_analysis</a></td>
+</tr>
+<tr>
+<td>Local cylindrical gravity and derivatives</td>
+<td>Implemented selected domain</td>
+<td>Regular one-sided finite harmonic family in a declared mass-free patch; AD/analytic; geometry does not certify shape clearance; <a href="near-field-gravity.html#local-field-and-domain">guide</a></td>
+</tr>
+<tr>
+<td>Hou-to-local coefficient uncertainty</td>
+<td>Implemented selected scope</td>
+<td>Deterministic source Jacobian, original factor/cross/consider/null maps and explicit completion assumption; fit residuals add no information; <a href="near-field-gravity.html#map-an-existing-hou-model">guide</a></td>
+</tr>
+<tr>
+<td>Direct joint local-field distribution</td>
+<td>Implemented selected scope</td>
+<td>Supplied local coefficients with correlated state/mass/coefficient factor; fixed-point and coupled encountered-field reports; <a href="near-field-gravity.html#start-with-local-coefficients">guide</a></td>
+</tr>
+<tr>
+<td>Local field in RF3BP propagation</td>
+<td>Implemented selected direct-start scope</td>
+<td>Explicit per-body fields, named raw/coefficient force maps, original source factors and guarded stages; <a href="landing-visualization.html">3D guide</a></td>
+</tr>
+<tr>
+<td>Smooth first-contact covariance</td>
+<td>Implemented selected scope</td>
+<td>Plane/sphere/mesh events, uncertain impact time, fixed tangent chart, domain/edge/grazing outcomes; conditional Didymos/Dimorphos demonstrations; <a href="landing-visualization.html">guide</a></td>
+</tr>
+<tr>
+<td>3D domains, position ellipsoids and animation</td>
+<td>Implemented</td>
+<td>Arbitrary target mesh and saved scene; static figures, MP4/GIF and offline interactive views; <a href="landing-visualization.html">guide</a></td>
+</tr>
+<tr>
+<td>Hit/miss probability or global escape</td>
+<td>Not inferred</td>
+<td>Unweighted nonlinear probes report impact/no_impact within a declared horizon/domain_exit, not probabilities</td>
+</tr>
+<tr>
+<td>Automatic exterior/local switching and arbitrary multi-face regions</td>
+<td>Planned</td>
+<td>Current direct starts do not certify a sphere crossing or a globally smooth surface chart</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="results.html">results</a>, <a href="hera.html">Hera</a>, and the <a href="examples.html">example gallery</a>.</p>
+<h2 id="derivative-and-platform-evidence">Derivative and platform evidence</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hou AD variational equations</td>
+<td>Supported, default</td>
+<td>Optional JAX CPU float64 backend; lazy imports; no silent fallback to the analytic partials</td>
+</tr>
+<tr>
+<td>Hou analytic variational equations</td>
+<td>Supported, explicit</td>
+<td>Hand-derived partials of the GUBAS code</td>
+</tr>
+<tr>
+<td>Native-versus-AD acceptance</td>
+<td>Supported</td>
+<td>Same-problem tests, snapshots and Hera comparisons</td>
+</tr>
+<tr>
+<td>Opt-in finite-difference checks</td>
+<td>Supported selected coverage</td>
+<td>Native RHS, parameter map, attitude retraction, high-degree/report/barycentric checks and AD/legacy checks</td>
+</tr>
+<tr>
+<td>Complete end-to-end covariance FD</td>
+<td>Partial</td>
+<td>Complete variational solution, covariance-propagation and prior coverage remains incomplete</td>
+</tr>
+<tr>
+<td>Bitwise refactor snapshots</td>
+<td>Supported on recorded host</td>
+<td>Native 87/87 and AD 117/117 equal the Mac Phase 1 baselines after Phase 2</td>
+</tr>
+<tr>
+<td>Locked environment on macOS arm64</td>
+<td>Validated</td>
+<td>One environment built by <code>tools/dev.py setup</code> from <code>uv.lock</code>; the compiled parts need a C++ compiler, Armadillo and OpenBLAS</td>
+</tr>
+<tr>
+<td>Linux portability</td>
+<td>Partial evidence</td>
+<td>Earlier cloud validation exists; it is not a universal release/portability certificate</td>
+</tr>
+<tr>
+<td>Windows/release wheels for all systems</td>
+<td>Planned/unvalidated</td>
+<td>No supported portable-binary promise today</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/validation/PHASE2.md">Phase 2 record</a> contains exact installed-source/runtime identities, ordinary suite outcomes and opt-in validation results. Ordinary covariance execution does not launch finite-difference probes. <a href="derivatives.html">Derivative methods</a> shows how to request checks deliberately.</p>
+<h2 id="where-future-work-is-tracked">Where future work is tracked</h2>
+<p>The authoritative scope is <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/project/REQUIREMENTS.md">requirements</a>. <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/project/IMPLEMENTATION_STATUS.md">Implementation status</a> distinguishes complete increments from remaining work; <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/project/DECISIONS.md">decisions</a> record selected scientific/API policy. Phase 2 is complete; later modularity phases and wider real estimation/filtering scope are separate work.</p>
+<h2 id="nominal-particles">Nominal particles</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Scope and entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One/many test particles with shared Hou binary</td>
+<td>Supported</td>
+<td>Explicit native/default AD, inertial SI initial states, no backreaction, covariance or observations; <a href="ejecta-trajectories.html">guide</a></td>
+</tr>
+<tr>
+<td>Selectable receiving fields</td>
+<td>Supported</td>
+<td>Exterior Hou, per-body monopole comparison, or Werner–Scheeres homogeneous polyhedron; the mutual binary field remains Hou</td>
+</tr>
+<tr>
+<td>Solar gravity and radiation pressure</td>
+<td>Supported nominal scope</td>
+<td>Explicit Sun clock/ephemeris, binary-orbit/torque toggles, per-particle area/mass and reflectivity, point-Sun shadows</td>
+</tr>
+<tr>
+<td>Release and first impact</td>
+<td>Supported selected scope</td>
+<td>Existing body-fixed release and checked triangle surfaces; independent terminal outcomes, retained states and unavailable tails; numerical limitations documented</td>
+</tr>
+<tr>
+<td>Osculating diagnostics and reference plots</td>
+<td>Supported</td>
+<td>Explicit centre/GM, non-Keplerian interpretation, parabolic/radial masks, exact saved-epoch comparisons, standard formats and saved-frame animation</td>
+</tr>
+<tr>
+<td>Polyhedral density/shape covariance</td>
+<td>Planned</td>
+<td>This nominal field has an analytic spatial gradient, not uncertain-source/shape/AD derivatives</td>
+</tr>
+</tbody>
+</table></div><nav class="page-pager" aria-label="Adjacent pages"><a href="extending.html"><span>← Previous</span>Extension interfaces</a><a href="troubleshooting.html"><span>Next →</span>Troubleshooting</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/src/basco/__init__.py">Source 36774dc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#bodies-gravity-and-integration">Bodies, gravity and integration</a><a class="toc-h2" href="#parameters-and-physical-reports">Parameters and physical reports</a><a class="toc-h2" href="#measurements-and-schedules">Measurements and schedules</a><a class="toc-h2" href="#statistics-and-covariance">Statistics and covariance</a><a class="toc-h2" href="#independent-arcs-and-actual-estimation">Independent arcs and actual estimation</a><a class="toc-h2" href="#results-plots-and-reproducibility">Results, plots and reproducibility</a><a class="toc-h2" href="#derivative-and-platform-evidence">Derivative and platform evidence</a><a class="toc-h2" href="#where-future-work-is-tracked">Where future work is tracked</a><a class="toc-h2" href="#nominal-particles">Nominal particles</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/capabilities.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

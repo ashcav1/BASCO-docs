@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Particle trajectories · BASCO</title><meta name="description" content="Propagate one or many massless particles around the rotating binary, with a choice of gravity model and optional solar forces."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Particle trajectories"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html" aria-current="page">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Examples</span><span>/</span><span>Particle trajectories</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/ejecta-trajectories.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Particle trajectories</h1><p><code>basco.particles</code> propagates massless particles around the binary: ejecta, boulders, anything
+small enough not to move the two bodies. The bodies follow the full two-body equations with
+Hou's mutual gravity. Each particle feels both bodies and, optionally, the Sun. Particles do
+not feel each other, and a particle's propagation ends when it reaches a surface; there is no
+bouncing.</p>
+<p><a href="particle-simulation.html">How the particle simulation works</a> follows one particle through
+the code, step by step. This chapter is the reference for the choices.</p>
+<h2 id="run-an-example">Run an example</h2>
+<div class="codehilite"><pre><span></span><code><span class="nb">source</span><span class="w"> </span>tools/activate
+python<span class="w"> </span>examples/particles/1_launch_from_surface.py
+</code></pre></div>
+
+<p>The <a href="examples.html#choose-your-first-example">six particle examples</a> start from a launch of
+five particles and go up to a study of several hundred from a CSV file.</p>
+<h2 id="write-a-short-runner">Write a short runner</h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">)</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="n">latitude_deg</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">longitude_deg</span><span class="o">=</span><span class="mf">180.0</span><span class="p">)</span>
+<span class="n">initial_conditions</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">read_initial_conditions</span><span class="p">(</span><span class="s2">&quot;data/milani_bed1/dimorphos.csv&quot;</span><span class="p">)</span>
+
+<span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">propagate</span><span class="p">(</span>
+    <span class="n">environment</span><span class="p">,</span> <span class="n">initial_conditions</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="n">site</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mi">24</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">8</span>
+<span class="p">)</span>
+<span class="n">trajectories</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">&quot;results/my_trajectories&quot;</span><span class="p">)</span>
+
+<span class="n">impacting</span> <span class="o">=</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">impacting</span><span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">plot_trajectories</span><span class="p">(</span><span class="n">impacting</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="s2">&quot;trajectories.png&quot;</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">plot_impact_map</span><span class="p">(</span><span class="n">impacting</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="s2">&quot;impact_map.png&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The table of initial conditions has one row per particle: position <code>x_m, y_m, z_m</code> and
+velocity <code>vx_m_s, vy_m_s, vz_m_s</code>. It is given in the frame you name when propagating:
+<code>site=site</code> (x east, y north, z up, velocities relative to the ground), <code>body="Dimorphos"</code>
+(that body's fixed frame), or neither (the inertial frame).</p>
+<h2 id="select-particle-gravity">Select particle gravity</h2>
+<p><code>didymos_environment(gravity=...)</code> chooses the gravity of each body on a particle. This never
+changes the mutual gravity that moves the two bodies.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>gravity=</code></th>
+<th>Model</th>
+<th>Where it is valid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"polyhedral"</code> (default)</td>
+<td><a href="api-basco-gravity-polyhedral.html#basco-gravity-polyhedral-PolyhedralField">PolyhedralField</a>: the constant-density polyhedron of the shape model (Werner and Scheeres)</td>
+<td>Everywhere outside the surface</td>
+</tr>
+<tr>
+<td><code>"hou"</code></td>
+<td><a href="api-basco-gravity-fields.html#basco-gravity-fields-HouParticleField">HouParticleField</a>: the series used for the binary</td>
+<td>Outside the body's Brillouin sphere only</td>
+</tr>
+<tr>
+<td><code>"hou_no_brillouin_check"</code></td>
+<td><a href="api-basco-gravity-fields.html#basco-gravity-fields-HouFieldWithoutBrillouinCheck">HouFieldWithoutBrillouinCheck</a>: the same series evaluated inside that sphere too</td>
+<td>Not guaranteed inside; for comparisons</td>
+</tr>
+<tr>
+<td><code>"point"</code></td>
+<td><a href="api-basco-gravity-fields.html#basco-gravity-fields-PointMassField">PointMassField</a></td>
+<td>Everywhere</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Brillouin sphere of a body is the smallest sphere about its centre of mass that contains
+it. A series in powers of 1/r converges only outside it, so a particle launched from the
+surface needs the polyhedral model. A higher order of the series does not change that.</p>
+<p><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/particles/6_compare_gravity_models.py">6_compare_gravity_models.py</a> propagates
+the same particles under two models.</p>
+<h2 id="add-the-sun-and-radiation-pressure">Add the Sun and radiation pressure</h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">SolarForces</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">FixedSun</span><span class="p">([</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">bp</span><span class="o">.</span><span class="n">AU_M</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">sun</span><span class="o">=</span><span class="n">sun</span><span class="p">,</span> <span class="n">shadow</span><span class="o">=</span><span class="s2">&quot;sphere&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>FixedSun</code> holds the Sun at one position relative to the barycentre, which is adequate for a
+short propagation. <code>FixedSun.from_orbit</code> places it by its latitude above the orbit plane and
+its longitude from the secondary, and <code>environment.add_sun(...)</code> switches it on in an
+environment already made: <a href="write-your-own-libraries.html#the-sun">Write your own libraries</a>. <code>TabulatedSun</code> interpolates positions you supply and refuses times outside
+its table.</p>
+<ul>
+<li>Solar gravity acts on a particle relative to the barycentre: the barycentre itself falls
+  toward the Sun, so only the difference matters. <code>perturb_binary</code> applies the same
+  difference to the binary's orbit, and <code>binary_torques</code> adds the Sun's gravity-gradient
+  torque on each body.</li>
+<li>Radiation pressure pushes a particle away from the Sun in proportion to its area-to-mass
+  ratio and its reflectivity, and falls off with the square of the distance. Give them as
+  columns <code>area_to_mass_m2_kg</code> and <code>reflectivity</code> of the table of initial conditions. A
+  ratio of zero means no radiation pressure. Columns <code>diameter_m</code> and <code>mass_kg</code> record the
+  particle size and mass assumed; they are shown, not used by the propagation.</li>
+<li><code>shadow</code> is <code>"none"</code>, <code>"sphere"</code> (a body shadows as its Brillouin sphere) or <code>"mesh"</code> (a ray
+  toward the Sun is tested against both shapes). The Sun is a point; there is no penumbra.</li>
+</ul>
+<p>Radiation pressure on the two bodies is not modelled.</p>
+<h2 id="how-a-propagation-ends">How a propagation ends</h2>
+<p>The propagator integrates with <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.DOP853.html">DOP853</a>,
+an adaptive eighth-order Runge-Kutta method, and watches the signed distance from each
+particle to each surface. When that distance changes sign during a step, the crossing is
+located inside the step and the particle is terminated there. The others continue.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>trajectories.outcome</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"impact"</code></td>
+<td>It reached a body's surface; <code>impact_body</code> names the body</td>
+</tr>
+<tr>
+<td><code>"in_orbit"</code></td>
+<td>No impact by the final time, and bound to the binary</td>
+</tr>
+<tr>
+<td><code>"escape"</code></td>
+<td>No impact by the final time, and unbound: positive two-body energy about the barycentre</td>
+</tr>
+<tr>
+<td><code>"domain_exit"</code></td>
+<td>It entered a Brillouin sphere while the gravity model was the Hou series</td>
+</tr>
+</tbody>
+</table></div>
+<p>"In orbit" and "escape" describe the state at the final time. Neither proves what happens
+later.</p>
+<p>Per particle, <code>Trajectories</code> also gives the time of flight, <code>v1</code> (the speed at the initial
+time, in the frame of the table), <code>v2</code> (the speed at impact relative to the surface), the
+impact point and, for a particle that returns to the body it started from, the distance from
+the site.</p>
+<h2 id="find-the-results">Find the results</h2>
+<p><code>trajectories.save(folder)</code> writes:</p>
+<div class="codehilite"><pre><span></span><code>my_trajectories/
+  trajectories.npz          # states, body-fixed positions, altitudes, outcomes, shapes
+  trajectories.json         # body names, masses, settings, labels
+  initial_conditions.csv    # the table that was propagated
+  table.csv                 # one row per particle: outcome, time of flight, v1, v2, impact point
+</code></pre></div>
+
+<p><code>bp.load_trajectories(folder)</code> reads them back, so figures and animations can be redrawn
+without propagating again
+(<a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/particles/4_redraw_saved_trajectories.py">4_redraw_saved_trajectories.py</a>).</p>
+<p>The figures are <code>plot_trajectories</code>, <code>plot_impact_map</code>, <code>plot_altitude</code>, <code>plot_outcomes</code>,
+<code>plot_impact_statistics</code> and <code>plot_summary</code>, and <code>animate</code> writes a movie. Particles that
+impact the body they started from are best drawn in that body's fixed frame, the others in the
+rotating frame of the binary.</p>
+<h2 id="detailed-single-propagation-tools">Detailed single-propagation tools</h2>
+<p><code>basco.validation.particle_studies</code> holds older tools for looking closely at one propagation:
+exports with checksums (<a href="api-basco-validation-particle_studies-exports.html#basco-validation-particle_studies-exports-export_particles">export_particles</a>),
+osculating orbital elements, and the comparison of two gravity models at matching epochs.
+They work on the output of <a href="api-basco-particles-propagator.html#basco-particles-propagator-propagate_particles">propagate_particles</a>,
+the propagator underneath <code>propagate</code>, which integrates one binary with a few particles and
+takes the gravity fields as objects. The figures below were made with them.</p>
+<h2 id="example-results">Example results</h2>
+<p>These figures were made on 2026-11-09 with the detailed single-propagation tools that are now
+in <code>basco.validation.particle_studies</code>. They use the reference Didymos and Dimorphos shape
+models, whose inertia integrals define the order-6 binary; the polyhedral gravity uses the
+same shapes and masses. The binary starts from the Hera case AC2. The fixed Sun, the radiation
+pressure, the initial states and the constant density are choices made for the demonstration.</p>
+<h3 id="eccentric-trajectories-over-two-hours">Eccentric trajectories over two hours</h3>
+<p><img alt="Three nominal trajectories around the reference-shape binary, with shaded Didymos and Dimorphos at the final saved epoch." src="assets/repository/docs/assets/landing/ejecta/eccentric/figures/particle_trajectories.png" /></p>
+<p><img alt="Position and velocity differences when only the receiving fields change from order-6 Hou to point masses." src="assets/repository/docs/assets/landing/ejecta/eccentric/figures/particle_reference_differences.png" /></p>
+<p>The three particles reach 7200 s without impact. At the shared saved epochs, the largest Hou-versus-monopole position difference is 1.85346 m. This compares receiving-field representations under the same binary motion and solar assumptions; it is not an observational error estimate.</p>
+<h3 id="launches-from-both-surfaces">Launches from both surfaces</h3>
+<p><img alt="Didymos-fixed launch trajectories over its actual reference mesh." src="assets/repository/docs/assets/landing/ejecta/launch-didymos/figures/particle_trajectories.png" /></p>
+<p><img alt="Dimorphos-fixed launch trajectories over its actual reference mesh." src="assets/repository/docs/assets/landing/ejecta/launch-dimorphos/figures/particle_trajectories.png" /></p>
+<p>The Didymos particles reimpact at approximately 327.897, 676.510 and 1070.908 s. The slowest Dimorphos particle reimpacts at 555.322 s; two others reach the 1200 s forecast horizon. Those completions do not establish permanent escape. The target-only views retain the physical metre scale and omit the companion from the display, while its force remains in the propagated dynamics. Paths are drawn above facets for visibility. The Didymos hops rise at most about31m and have less than2m lateral spread, so their tracks overlap at the whole-body scale; the distance histories separate their motion.</p>
+<p><img alt="Distances from the Didymos-launched particles to both instantaneous body centres; these are centre distances, not surface heights." src="assets/repository/docs/assets/landing/ejecta/launch-didymos/figures/particle_distances.png" /></p>
+<p><a href="assets/repository/docs/assets/landing/ejecta/launch-didymos/trajectory.gif">Didymos launch animation</a> · <a href="assets/repository/docs/assets/landing/ejecta/launch-dimorphos/trajectory.gif">Dimorphos launch animation</a> · <a href="assets/repository/docs/assets/landing/ejecta/eccentric/trajectory.gif">Binary trajectory animation</a></p>
+<p>Animations consume only the saved states and exact saved meshes. Their displayed time is physical elapsed seconds; playback rate is a presentation choice. No new propagation or interpolation is used to generate these frames.</p>
+<h3 id="other-diagnostic-figures">Other diagnostic figures</h3>
+<p><strong>Eccentric trajectories:</strong> <a href="assets/repository/docs/assets/landing/ejecta/eccentric/figures/particle_orbital_history.png">a/e histories</a> · <a href="assets/repository/docs/assets/landing/ejecta/eccentric/figures/particle_a_e.png">a–e plane</a> · <a href="assets/repository/docs/assets/landing/ejecta/eccentric/figures/particle_distances.png">body-centre distances</a> · <a href="assets/repository/docs/assets/landing/ejecta/eccentric/figures/particle_kepler_diagnostics.png">energy and angular momentum</a>.</p>
+<p><strong>Didymos launch:</strong> <a href="assets/repository/docs/assets/landing/ejecta/launch-didymos/figures/particle_orbital_history.png">a/e histories</a> · <a href="assets/repository/docs/assets/landing/ejecta/launch-didymos/figures/particle_a_e.png">a–e plane</a> · <a href="assets/repository/docs/assets/landing/ejecta/launch-didymos/figures/particle_distances.png">body-centre distances</a> · <a href="assets/repository/docs/assets/landing/ejecta/launch-didymos/figures/particle_kepler_diagnostics.png">energy and angular momentum</a>.</p>
+<p><strong>Dimorphos launch:</strong> <a href="assets/repository/docs/assets/landing/ejecta/launch-dimorphos/figures/particle_orbital_history.png">a/e histories</a> · <a href="assets/repository/docs/assets/landing/ejecta/launch-dimorphos/figures/particle_a_e.png">a–e plane</a> · <a href="assets/repository/docs/assets/landing/ejecta/launch-dimorphos/figures/particle_distances.png">body-centre distances</a> · <a href="assets/repository/docs/assets/landing/ejecta/launch-dimorphos/figures/particle_kepler_diagnostics.png">energy and angular momentum</a>.</p>
+<h2 id="validation-and-limits">Validation and limits</h2>
+<p><a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/validation/EJECTA_DYNAMICS.md">Validation record</a> · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/docs/design/EJECTA_DYNAMICS.md">Design note</a> · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/examples/particles/1_launch_from_surface.py">First example</a></p>
+<p>Both records were written before the particle code was reorganized in November 2026 and use
+the names of that time.</p>
+<p>The particle simulation computes trajectories without partial derivatives. The uncertainty of
+a trajectory is a separate calculation: see <a href="landing-covariance.html">Particle and impact covariance</a>.
+Polyhedral gravity here assumes constant density; the uncertainty of a shape or of a density
+is not propagated.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tumbling-playground.html"><span>← Previous</span>Dimorphos tumbling playground</a><a href="examples.html"><span>Next →</span>Example scripts</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/36774dcfaaf3bd0650871f03cb094563293e9685/src/basco/__init__.py">Source 36774dc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#run-an-example">Run an example</a><a class="toc-h2" href="#write-a-short-runner">Write a short runner</a><a class="toc-h2" href="#select-particle-gravity">Select particle gravity</a><a class="toc-h2" href="#add-the-sun-and-radiation-pressure">Add the Sun and radiation pressure</a><a class="toc-h2" href="#how-a-propagation-ends">How a propagation ends</a><a class="toc-h2" href="#find-the-results">Find the results</a><a class="toc-h2" href="#detailed-single-propagation-tools">Detailed single-propagation tools</a><a class="toc-h2" href="#example-results">Example results</a><a class="toc-h3" href="#eccentric-trajectories-over-two-hours">Eccentric trajectories over two hours</a><a class="toc-h3" href="#launches-from-both-surfaces">Launches from both surfaces</a><a class="toc-h3" href="#other-diagnostic-figures">Other diagnostic figures</a><a class="toc-h2" href="#validation-and-limits">Validation and limits</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/ejecta-trajectories.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

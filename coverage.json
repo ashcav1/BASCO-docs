@@ -1,0 +1,37 @@
+{
+  "source": {
+    "revision": "36774dcfaaf3bd0650871f03cb094563293e9685",
+    "source_sha256": "109115516958e34f3958d9571bff3202c141a114d9b44563852969456e8ecbbe",
+    "method": "Python AST; no BASCO import, native extension load, JAX import or numerical execution"
+  },
+  "coverage": {
+    "module_count": 164,
+    "symbol_count": 1988,
+    "definition_count": 1771,
+    "definition_nodes_covered": 1771,
+    "module_assignment_count": 217,
+    "class_field_count": 1244,
+    "export_count": 276,
+    "top_level_export_count": 0,
+    "unresolved_exports": [],
+    "external_exports": [
+      "basco.dynamics.ad._jax.jax",
+      "basco.dynamics.ad._jax.jnp"
+    ],
+    "by_kind": {
+      "class": 224,
+      "constant": 197,
+      "function": 727,
+      "method": 636,
+      "property": 184,
+      "variable": 20
+    },
+    "by_tier": {
+      "advanced": 403,
+      "internal": 527,
+      "legacy": 411,
+      "public": 647
+    },
+    "missing_definitions": []
+  }
+}
