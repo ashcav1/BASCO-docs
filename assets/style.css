@@ -268,3 +268,22 @@ h2:hover .section-link, h3:hover .section-link, .section-link:focus { opacity: 1
 .flight-media video { display:block; width:100%; max-height:36rem; border:1px solid var(--border,#d8dde5); border-radius:4px; background:#fff; }
 .flight-media figcaption { margin-top:.5rem; font-size:.92em; color:var(--muted,#596273); }
 @media print { .flight-media, .flight-interactive { display:none !important; } }
+
+/* Inline equations, link previews and the way back */
+.math-inline { white-space: nowrap; }
+.article a.previewable { text-decoration-style: dotted; text-underline-offset: 3px; }
+.preview { position: fixed; z-index: 60; display: flex; flex-direction: column; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 14px 40px #17233740; overflow: hidden; }
+.preview-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--nav); font-size: 13px; }
+.preview-where { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.preview-head button { border: 0; background: transparent; color: var(--ink); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 3px; cursor: pointer; }
+.preview-head button:hover { background: var(--purple-soft); }
+.preview-open { white-space: nowrap; font-weight: 600; text-decoration: none; }
+.preview-body { overflow: auto; padding: 4px 18px 14px; font-size: 15px; line-height: 1.55; }
+.preview-body h2, .preview-body h3, .preview-body h4 { margin-top: 12px; font-size: 18px; }
+.preview-body .math-display { padding: 8px 4px; }
+.preview-sheet { left: 0; right: 0; bottom: 0; top: auto !important; width: auto !important; max-height: 70vh !important; border-radius: 10px 10px 0 0; }
+.return-pill { position: fixed; z-index: 55; left: calc(var(--side) + 24px); bottom: 20px; display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 14px; background: var(--purple); border-radius: 20px; box-shadow: var(--shadow); font-size: 14px; }
+.return-pill a { color: var(--paper); text-decoration: none; font-weight: 600; }
+.return-pill button { border: 0; background: transparent; color: var(--paper); font-size: 16px; cursor: pointer; padding: 0 6px; }
+@media (max-width: 760px) { .return-pill { left: 12px; } }
+@media print { .preview, .return-pill { display: none !important; } }

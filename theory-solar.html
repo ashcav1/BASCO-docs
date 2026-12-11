@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theory: the Sun · BASCO</title><meta name="description" content="The solar tide, cannonball radiation pressure, shadows and the Sun&#x27;s torques, with the equations, the code and the choices made."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Theory: the Sun"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html" aria-current="page">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Theory</span><span>/</span><span>Theory: the Sun</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-solar.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Theory: the Sun</h1><p>With a Sun switched on (<code>environment.add_sun(SolarForces(...))</code>), three things act. The Sun's
+gravity pulls on the particles and on the two bodies. Sunlight pushes on the particles unless
+a body shadows them. The Sun's gravity gradient also turns the two bodies. Everything is in
+<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/particles/solar.py">solar.py</a>, and is evaluated once per call of the equations
+of motion in <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/particles/dynamics.py">dynamics.py</a>. The step-by-step use is in
+<a href="tutorial.html">the tutorial</a>, and what the forces are worth for each particle size is in
+<a href="tutorial.html#try-changing-this-radiation-pressure">the radiation-pressure part of the tutorial</a>.</p>
+<h2 id="frame">The frame the forces are written in</h2>
+<p>The particles are integrated in inertial axes whose origin is the binary's barycentre (see
+<a href="theory-frames.html#inertial-frame">frames</a>). The barycentre itself falls toward the Sun, so
+this origin accelerates. A force written in this frame is therefore the force on the particle
+minus the force per unit mass on the barycentre. That is why only the <em>difference</em> of the
+Sun's gravity appears below, and why radiation pressure, which does not act on the barycentre,
+appears whole.</p>
+<p>The Sun is a point at a position <span class="math-inline"> \mathbf s(t) </span> [m] relative to the barycentre. It comes
+from a <a href="#where-the-sun-is">FixedSun or a TabulatedSun</a>.</p>
+<h2 id="solar-tide">The solar tide</h2>
+<p>The Sun pulls with <span class="math-inline"> \mu_\odot (\mathbf s - \mathbf r)/\lVert \mathbf s - \mathbf r\rVert^3 </span>
+on a particle at <span class="math-inline"> \mathbf r </span>. The barycentre moves with the mass-weighted mean of the pulls
+on the two bodies, whose centres are <span class="math-inline"> \mathbf c_1, \mathbf c_2 </span> and whose mass fractions
+are <span class="math-inline"> w_k = m_k/(m_1+m_2) </span>. The particle's acceleration relative to the barycentre is the
+difference:</p>
+<pre class="math-source">\mathbf a_{\rm tide}(\mathbf r) = \mu_\odot\frac{\mathbf s-\mathbf r}{\lVert\mathbf s-\mathbf r\rVert^3}
+ - \sum_{k=1}^{2} w_k\,\mu_\odot\frac{\mathbf s-\mathbf c_k}{\lVert\mathbf s-\mathbf c_k\rVert^3}.</pre>
+<p>For <span class="math-inline"> \lVert\mathbf r\rVert \ll \lVert\mathbf s\rVert = d </span>, with <span class="math-inline"> \hat{\mathbf s}=\mathbf s/d </span>,
+the first terms of its expansion are the familiar Hill tide:</p>
+<pre class="math-source">\mathbf a_{\rm tide} \approx \frac{\mu_\odot}{d^3}\left(3(\hat{\mathbf s}\cdot\mathbf r)\,\hat{\mathbf s}-\mathbf r\right).</pre>
+<p>It stretches along the Sun line (twice the size, outward) and squeezes across it. At 1 km
+from the barycentre and 1 au from the Sun it is <span class="math-inline"> 7.9\times10^{-11} </span> m/s² along the Sun
+line, about two millionths of the binary's own gravity there. It grows with distance from
+the binary while the binary's gravity falls, and the two are equal near the
+<a href="to-add-escape.html#hill-radius">Hill radius</a> (about 67 km at 1 au, 152 km at Didymos's aphelion).</p>
+<p><strong>How it is computed.</strong> Subtracting two nearly equal accelerations loses digits. For points
+within a tenth of the Sun's distance, <code>gravity_difference</code> writes
+<span class="math-inline"> q = \lVert\mathbf s-\mathbf r\rVert^2/d^2 - 1 </span> and evaluates
+<span class="math-inline"> (1+q)^{-3/2}-1 </span> as <code>expm1(-1.5 log1p(q))</code>, which keeps every digit:</p>
+<pre class="math-source">\mathbf a_\odot(\mathbf r)-\mathbf a_\odot(\mathbf 0) = \frac{\mu_\odot}{d^2}\left[\big((1+q)^{-3/2}-1\big)\hat{\mathbf s}-(1+q)^{-3/2}\frac{\mathbf r}{d}\right].</pre>
+<p>Checked: the computed tide at 1 km along and across the Sun line equals
+<span class="math-inline"> 2\mu_\odot r/d^3 </span> and <span class="math-inline"> -\mu_\odot r/d^3 </span> to <span class="math-inline"> 2\times10^{-8} </span> (relative)
+(<a href="sanity-check.html#sun">sanity check</a>).</p>
+<h2 id="cannonball">Cannonball radiation pressure</h2>
+<p>Each particle is a sphere that presents the same area <span class="math-inline"> A </span> to the Sun whatever its
+orientation: the cannonball model. Sunlight carries momentum; the pressure at 1 au is
+<span class="math-inline"> P_\odot = S_\odot / c \approx 4.56\times10^{-6} </span> N/m² (IERS Technical Note 21), with
+<span class="math-inline"> S_\odot \approx 1367 </span> W/m² the solar flux. A fraction is absorbed and the rest reflected,
+which is summed up in the reflectivity coefficient <span class="math-inline"> C_R </span>: 1 for a body that absorbs all
+the light, 2 for a mirror that sends it straight back, and <span class="math-inline"> 1+\rho </span> for a body that
+reflects a fraction <span class="math-inline"> \rho </span>. The acceleration points away from the Sun and falls off with
+the square of the distance:</p>
+<pre class="math-source">\mathbf a_{\rm SRP} = -\,\nu\,C_R\,P_\odot\left(\frac{1\,{\rm au}}{\lVert\mathbf s-\mathbf r\rVert}\right)^2\frac{A}{m}\;\frac{\mathbf s-\mathbf r}{\lVert\mathbf s-\mathbf r\rVert},</pre>
+<p>where <span class="math-inline"> \nu </span> is 1 in sunlight and 0 in <a href="#shadow">shadow</a>. For a sphere of radius <span class="math-inline"> R </span> and
+density <span class="math-inline"> \rho_p </span>,</p>
+<pre class="math-source">\frac{A}{m} = \frac{\pi R^2}{\tfrac43\pi R^3\rho_p} = \frac{3}{4\rho_p R}.</pre>
+<p>In the code: <code>SolarForces.evaluate</code>, the lines under <code>if self.srp:</code>. Each particle carries its
+own <code>area_to_mass</code> and <code>reflectivity</code> (columns <code>area_to_mass_m2_kg</code> and <code>reflectivity</code> of the
+initial conditions; <code>surface_launches(area_to_mass_m2_kg=..., reflectivity=...)</code> fills them).</p>
+<h3 id="srp-notations">The same model in other notations</h3>
+<p>The cannonball model is written in three ways in the literature. They are the same equation.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Form</th>
+<th>Relation to BASCO's numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pressure and area-to-mass</td>
+<td><span class="math-inline"> C_R P_\odot (1\,{\rm au}/d)^2 A/m </span></td>
+<td>As above</td>
+</tr>
+<tr>
+<td>Scheeres's "G1"</td>
+<td><span class="math-inline"> (1+\rho)\,G_1/(B\,d^2) </span>, with <span class="math-inline"> B = m/A </span></td>
+<td><span class="math-inline"> G_1 = P_\odot\,(1\,{\rm au})^2 = 1.02\times10^{8} </span> kg km³ s⁻² m⁻²</td>
+</tr>
+<tr>
+<td>Ratio to solar gravity</td>
+<td><span class="math-inline"> \beta = a_{\rm SRP}/a_\odot </span></td>
+<td><span class="math-inline"> \beta = 7.69\times10^{-4}\,C_R\,(A/m) </span> with <span class="math-inline"> A/m </span> in m²/kg</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a sphere, <span class="math-inline"> \beta = 5.77\times10^{-4}\,C_R/(\rho_p R) </span> in SI units; with <span class="math-inline"> \rho_p </span>
+in g/cm³ and <span class="math-inline"> R </span> in cm this is the classical <span class="math-inline"> \beta \approx 5.7\times10^{-5}\,Q_{\rm pr}/(\rho_p R) </span>,
+where <span class="math-inline"> Q_{\rm pr} </span> plays the part of <span class="math-inline"> C_R </span>.</p>
+<h3 id="comparison">What other ejecta studies use</h3>
+<p>Meyer and Scheeres (2025, <em>Planetary Science Journal</em> 6:101, "Fully coherent model of dynamics
+around binary asteroids: application to Didymos and the DART impact", Sect. 2.2) model
+radiation pressure on particles with the same cannonball model. Their solar constant is about
+<span class="math-inline"> 10^8 </span> kg km³ s⁻² m⁻² (the <span class="math-inline"> G_1 </span> above), with a reflectivity coefficient <span class="math-inline"> C_R = 1.2 </span>
+for their ejecta and a density of 3.3 g/cm³. Their shadow function is 0 when the particle is
+eclipsed by either asteroid's bounding sphere, which is BASCO's <code>shadow="sphere"</code>. Their
+particles also feel the two bodies through the inertia-integral (mutual potential) expansion,
+as with BASCO's <code>gravity="hou"</code> (see <a href="theory-gravity.html#hou-series">gravity</a>), and the binary
+moves under the full two-body problem with the Sun, as here.</p>
+<p>Fu et al. (2026, arXiv:2607.26342) use the same model with <span class="math-inline"> C_R = 1+\rho </span> (<span class="math-inline"> \rho </span> the
+geometric albedo), <span class="math-inline"> S_\odot = 1367 </span> W/m² and a density of 3500 kg/m³, and a conical
+shadow with the Sun's finite disk (a penumbra); see <a href="to-add-shadow.html">penumbra</a>.</p>
+<p>So BASCO's radiation pressure is the standard model of the field. What to put in for <span class="math-inline"> C_R </span>
+and the density is a choice to make and to state: 1 (all absorbed), 1.2 (Meyer and Scheeres),
+or <span class="math-inline"> 1+\rho </span> with the bodies' albedo (the Hera system file has <code>hera.GEOMETRIC_ALBEDO</code>).</p>
+<h2 id="shadow">Shadow</h2>
+<p>The Sun is treated as a point, so a particle is either fully lit (<span class="math-inline"> \nu = 1 </span>) or fully in
+shadow (<span class="math-inline"> \nu = 0 </span>). <code>ParticleDynamics.illumination</code> decides, for each particle at
+<span class="math-inline"> \mathbf p </span> and each body, whether the segment from the particle to the Sun is blocked.
+With <span class="math-inline"> \hat{\mathbf u} </span> the unit vector from the particle to the Sun and <span class="math-inline"> L </span> the
+distance:</p>
+<ul>
+<li><code>shadow="sphere"</code>: the body is its bounding (Brillouin) sphere of radius <span class="math-inline"> R_B </span> about
+  its centre <span class="math-inline"> \mathbf c </span>. With <span class="math-inline"> \mathbf o = \mathbf c - \mathbf p </span>, the particle is in
+  shadow when
+  <span class="math-inline"> 0 &lt; \mathbf o\cdot\hat{\mathbf u} &lt; L </span> and <span class="math-inline"> \lVert\mathbf o-(\mathbf o\cdot\hat{\mathbf u})\hat{\mathbf u}\rVert &lt; R_B </span>.</li>
+<li><code>shadow="mesh"</code>: a ray from the particle toward the Sun is tested against the body's shape
+  model (in the body's frame); any crossing is a shadow.</li>
+</ul>
+<p>The bounding sphere contains the whole body, so it casts a larger shadow than the body does.
+For Didymos (bounding radius 439 m) a sample of points 1.5 km behind it was in shadow 44%
+more often with the sphere than with the shape (<a href="sanity-check.html#shadow">sanity check</a>).
+<code>"sphere"</code> is cheaper and errs toward more shadow; <code>"mesh"</code> is the shadow of the shape itself.</p>
+<p>Radiation pressure switches off and on as a particle crosses a shadow's edge, which makes
+the right-hand side of the equations of motion jump. The adaptive integrator handles this by
+shrinking its step there; the crossing is not located as an event. What a finite Sun would
+add (a penumbra a few metres wide near the bodies) is in <a href="to-add-shadow.html">penumbra</a>.</p>
+<h2 id="sun-on-the-binary">The Sun on the binary</h2>
+<p>The two bodies are not test particles: the same tide changes their relative orbit, and the
+gravity gradient turns them. With <code>perturb_binary=True</code> the relative orbit receives</p>
+<pre class="math-source">\ddot{\mathbf r}_{\rm rel} \mathrel{+}= \mathbf a_\odot(\mathbf c_2)-\mathbf a_\odot(\mathbf c_1),</pre>
+<p>and with <code>binary_torques=True</code> each body receives the quadrupole gravity-gradient torque
+(NASA report 19860005869, Eq. 27), with <span class="math-inline"> \hat{\mathbf s}_b </span> the unit vector to the Sun in
+the body's axes, <span class="math-inline"> I </span> its inertia tensor and <span class="math-inline"> R </span> its distance from the Sun:</p>
+<pre class="math-source">\boldsymbol\tau = \frac{3\mu_\odot}{R^3}\,\hat{\mathbf s}_b\times\left(I\,\hat{\mathbf s}_b\right),
+\qquad \dot{\boldsymbol\omega} \mathrel{+}= I^{-1}\boldsymbol\tau .</pre>
+<p>The rest of Euler's equations (the <span class="math-inline"> \boldsymbol\omega\times I\boldsymbol\omega </span> term and the
+mutual torques) is already in the <a href="theory-binary.html#equations-of-motion">binary's equations</a>.
+In <code>dynamics.py</code> the results are rotated into the axes the GUBAS state uses (the relative
+velocity and both spins are stored in the primary's frame).</p>
+<h2 id="where-the-sun-is">Where the Sun is</h2>
+<p><code>FixedSun(position_m)</code> holds the Sun still relative to the barycentre. That is right for runs
+much shorter than the binary's orbit about the Sun: Didymos moves about half a degree a day
+around the Sun on average, so the Sun's direction drifts by a few degrees in a week.</p>
+<p><code>FixedSun.from_orbit(environment, latitude_deg, longitude_deg, distance_au)</code> places it by the
+binary's orbit at the start. With <span class="math-inline"> \mathbf r, \mathbf v </span> the secondary's position and
+velocity relative to the primary,</p>
+<pre class="math-source">\mathbf n = \frac{\mathbf r\times\mathbf v}{\lVert\mathbf r\times\mathbf v\rVert},\quad
+\mathbf e_1 = \frac{\mathbf r}{\lVert\mathbf r\rVert},\quad \mathbf e_2=\mathbf n\times\mathbf e_1,\qquad
+\mathbf s = d\left(\cos b\,(\cos l\,\mathbf e_1+\sin l\,\mathbf e_2)+\sin b\,\mathbf n\right),</pre>
+<p>where <span class="math-inline"> b </span> is the Sun's latitude above the orbit plane and <span class="math-inline"> l </span> its longitude from the
+secondary. <code>subsolar_latitude</code> gives <span class="math-inline"> b </span> from the Sun's direction <span class="math-inline"> \hat{\mathbf u} </span> in
+ecliptic axes and the ecliptic longitude <span class="math-inline"> \lambda </span> and latitude <span class="math-inline"> \beta </span> of the orbit's pole:</p>
+<pre class="math-source">\mathbf p = (\cos\beta\cos\lambda,\ \cos\beta\sin\lambda,\ \sin\beta),\qquad b=\arcsin(\hat{\mathbf u}\cdot\mathbf p).</pre>
+<p><code>TabulatedSun(epochs_s, positions_m)</code> is a Sun that moves: positions at a list of times,
+joined by straight lines. With daily rows, the straight line between two points of the
+heliocentric orbit departs from the curve by <span class="math-inline"> a\,\Delta t^2/8 \approx 5\times10^{3} </span> km, a
+direction error of about 8 arc seconds at 1 au. Asking for a time outside the table is an
+error. How to fill the table from an ephemeris is in <a href="to-add-moving-sun.html">a Sun from an ephemeris</a>.</p>
+<h2 id="not-modelled">What is not modelled</h2>
+<ul>
+<li>Radiation pressure on the two bodies (it would change the binary's orbit, BYORP, over years).</li>
+<li>Sunlight reflected by the bodies and their thermal emission pushing on particles: see
+  <a href="to-add-didymos-radiation.html">radiation from Didymos</a>.</li>
+<li>The Sun's finite disk (penumbra): see <a href="to-add-shadow.html">penumbra</a>.</li>
+<li>Particles that are not spheres, or whose area changes as they tumble.</li>
+<li>Poynting–Robertson drag and the solar wind, which are far smaller over days for particles
+  of a millimetre and larger.</li>
+</ul><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-propagator.html"><span>← Previous</span>Theory: the propagator</a><a href="theory-libraries.html"><span>Next →</span>Theory: libraries</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#frame">The frame the forces are written in</a><a class="toc-h2" href="#solar-tide">The solar tide</a><a class="toc-h2" href="#cannonball">Cannonball radiation pressure</a><a class="toc-h3" href="#srp-notations">The same model in other notations</a><a class="toc-h3" href="#comparison">What other ejecta studies use</a><a class="toc-h2" href="#shadow">Shadow</a><a class="toc-h2" href="#sun-on-the-binary">The Sun on the binary</a><a class="toc-h2" href="#where-the-sun-is">Where the Sun is</a><a class="toc-h2" href="#not-modelled">What is not modelled</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-solar.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

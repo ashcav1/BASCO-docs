@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theory · BASCO</title><meta name="description" content="What each capability of BASCO computes and how, with the equations, the code that does it, the choices made and how they were checked."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Theory"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html" aria-current="page">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Theory</span><span>/</span><span>Theory</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Theory</h1><p>These pages explain the mathematics behind each capability that works today: what is
+computed, the equations, the file and function that compute them, why it is done that way,
+what was checked, and what is not modelled. They sit between the tutorials (what to type) and
+the source (how it is typed). Links in the text open the section they point to in a box over
+the page; "Open page" goes there, and a "Back to …" button on that page returns to the same
+place.</p>
+<h2 id="pages">The pages</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it covers</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="theory-frames.html">Frames, states and units</a></td>
+<td>Inertial, body, site and rotating frames; the binary's 30 numbers; velocities relative to a turning body</td>
+<td><code>binary/state.py</code>, <code>binary/poses.py</code>, <code>particles/sites.py</code></td>
+</tr>
+<tr>
+<td><a href="theory-binary.html">The binary</a></td>
+<td>Full two-body problem, inertia integrals, the Hou mutual potential, the four states, how the period sets the separation</td>
+<td><code>binary/didymos.py</code>, <code>binary/models.py</code>, <code>_legacy</code></td>
+</tr>
+<tr>
+<td><a href="theory-gravity.html">Gravity on a particle</a></td>
+<td>Point mass, Hou series and the Brillouin sphere, the polyhedron; how they compare; surface gravity</td>
+<td><code>gravity/</code>, <code>particles/environment.py</code></td>
+</tr>
+<tr>
+<td><a href="theory-particle-motion.html">How a particle moves</a></td>
+<td>Equations of motion, launches from a site, area-to-mass, v1, v2 and the impact angle</td>
+<td><code>particles/dynamics.py</code>, <code>initial_conditions.py</code></td>
+</tr>
+<tr>
+<td><a href="theory-propagator.html">The propagator</a></td>
+<td>DOP853, tolerances, step limits, event location, outcomes, accuracy</td>
+<td><code>particles/propagator.py</code></td>
+</tr>
+<tr>
+<td><a href="theory-solar.html">The Sun</a></td>
+<td>Solar tide, cannonball radiation pressure, shadows, torques on the binary, where the Sun is</td>
+<td><code>particles/solar.py</code></td>
+</tr>
+<tr>
+<td><a href="theory-libraries.html">Libraries</a></td>
+<td>Batches, the fingerprint, checkpoints, what is saved, joining</td>
+<td><code>particles/trajectories.py</code></td>
+</tr>
+<tr>
+<td><a href="theory-covariance.html">Covariance analysis</a></td>
+<td>Linearization, variational equations, partials, information and covariance, consider parameters</td>
+<td><code>dynamics/</code>, <code>covariance/</code></td>
+</tr>
+<tr>
+<td><a href="sanity-check.html">Sanity and logic check</a></td>
+<td>Every capability checked against hand formulas, small runs and the saved libraries, with what was found</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The plans for what does not exist yet are in <a href="to-add.html">capabilities to add</a>.</p>
+<h2 id="end-to-end">One particle, end to end</h2>
+<ol>
+<li>The environment builds the two bodies from their shape models and masses at
+   <a href="theory-gravity.html#constant-density">constant density</a>, computes their
+   <a href="theory-binary.html#inertia-integrals">inertia integrals</a> and places them in one of the
+   <a href="theory-binary.html#initial-states">four states</a>, with the separation
+   <a href="theory-binary.html#period-and-separation">solved for the period</a>.</li>
+<li>A row of the table becomes an inertial state through the
+   <a href="theory-frames.html#site-frame">site frame</a> and the
+   <a href="theory-frames.html#ground-velocity">ground velocity</a>.</li>
+<li>The binary and the particle are integrated together: the binary under its
+   <a href="theory-binary.html#equations-of-motion">mutual gravity</a>, the particle under
+   <a href="theory-particle-motion.html#equations-of-motion">both bodies' gravity</a> and, with a Sun, the
+   <a href="theory-solar.html#solar-tide">tide</a> and <a href="theory-solar.html#cannonball">radiation pressure</a>.</li>
+<li>The <a href="theory-propagator.html#one-step">propagator</a> limits each step near the bodies, finds
+   the impact time to a microsecond, and ends the run with an
+   <a href="theory-propagator.html#outcomes">outcome</a>.</li>
+<li>The run is kept in a <a href="theory-libraries.html">library</a>, recognised by its
+   <a href="theory-libraries.html#fingerprint">fingerprint</a> and read again instead of propagated again.</li>
+</ol>
+<h2 id="words">Where the words come from</h2>
+<p>The terms are the field's: propagator, event detection, dense output, Brillouin sphere,
+impact, time of flight, body-fixed and rotating frames. The <a href="glossary.html">glossary</a> lists
+them with the symbols.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="surface-closeups.html"><span>← Previous</span>Surface close-ups</a><a href="theory-frames.html"><span>Next →</span>Theory: frames, states and units</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#pages">The pages</a><a class="toc-h2" href="#end-to-end">One particle, end to end</a><a class="toc-h2" href="#words">Where the words come from</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

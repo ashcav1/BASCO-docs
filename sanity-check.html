@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sanity and logic check · BASCO</title><meta name="description" content="Every particle capability checked on 2026-12-11 against hand formulas, small propagations and the saved libraries, and a reading of the code for logic errors, with what was found."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Sanity and logic check"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html" aria-current="page">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Theory</span><span>/</span><span>Sanity and logic check</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/sanity-check.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Sanity and logic check</h1><p>On 2026-12-11 every capability of the particle simulation was checked three ways: against
+formulas worked by hand, with a few small propagations held in memory (nothing saved), and
+against the invariants of the libraries already saved. The code was also read for logic
+errors. The environment was the default: DART v003 shapes, the Hera paper's masses, state AC2,
+<code>period_h=11.3674</code>, polyhedral gravity. The covariance side is covered by its own derivative
+checks (<a href="derivatives.html">derivative validation</a>).</p>
+<p><strong>Summary.</strong> All 25 hand-formula checks and the library invariants passed, and the test suite
+passed. The logic check found five things worth knowing, none of which makes a saved result
+wrong: the binary's propagated period differs from <code>period_h</code>; the bounding-sphere shadow is
+much larger than the shape's; the escape label ignores the Sun; the library fingerprint misses
+the mutual gravity order; and <code>propagate</code> cannot change the tolerances. They are listed
+<a href="#findings">at the end</a> with what to do about each.</p>
+<h2 id="tests">Tests</h2>
+<p><code>pytest tests/particles tests/gravity tests/binary tests/dynamics</code>: 341 passed, 1 skipped
+(2 min).</p>
+<h2 id="gravity">Gravity</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Polyhedron vs point mass at 30 Brillouin radii, Didymos / Dimorphos</td>
+<td><span class="math-inline"> 2.0\times10^{-4} </span> / <span class="math-inline"> 2.6\times10^{-4} </span></td>
+<td><span class="math-inline"> 10^{-3} </span></td>
+</tr>
+<tr>
+<td>Polyhedron vs Hou order 6 at 1.2, 2 and 4 Brillouin radii, Didymos</td>
+<td><span class="math-inline"> 4.2\times10^{-3} </span>, <span class="math-inline"> 7.4\times10^{-5} </span>, <span class="math-inline"> 4.2\times10^{-7} </span></td>
+<td>falls with distance</td>
+</tr>
+<tr>
+<td>The same, Dimorphos</td>
+<td><span class="math-inline"> 3.4\times10^{-3} </span>, <span class="math-inline"> 6.4\times10^{-5} </span>, <span class="math-inline"> 3.3\times10^{-7} </span></td>
+<td>falls with distance</td>
+</tr>
+<tr>
+<td>Trace of the gravity gradient outside (Laplace)</td>
+<td><span class="math-inline"> 10^{-22} </span> s⁻²</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Trace inside (Poisson)</td>
+<td><span class="math-inline"> -1.9\times10^{-6} </span> and <span class="math-inline"> -2.2\times10^{-6} </span> s⁻²</td>
+<td><span class="math-inline"> -4\pi G\sigma </span></td>
+</tr>
+<tr>
+<td>Acceleration vs minus the gradient of the potential (differences)</td>
+<td><span class="math-inline"> 2\times10^{-10} </span>, <span class="math-inline"> 5\times10^{-9} </span></td>
+<td><span class="math-inline"> 10^{-6} </span></td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="theory-gravity.html#which-model">gravity on a particle</a>.</p>
+<h2 id="frames">Frames and launches</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Barycentre at the origin and at rest at the start</td>
+<td>0 m, <span class="math-inline"> 2\times10^{-19} </span> m/s</td>
+</tr>
+<tr>
+<td>Three launches turned into inertial states and back to the site frame: velocity</td>
+<td><span class="math-inline"> 2\times10^{-17} </span> m/s</td>
+</tr>
+<tr>
+<td>The same: height above the site point</td>
+<td><span class="math-inline"> 6\times10^{-14} </span> m</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="theory-frames.html#ground-velocity">velocities relative to a turning body</a>.</p>
+<h2 id="binary">The binary</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dimorphos's spin over the orbit rate at the start</td>
+<td>0.90: it still spins at its period before DART, as AC2 intends</td>
+</tr>
+<tr>
+<td>Its long axis from the line to Didymos over two days</td>
+<td>−19° to +15°</td>
+</tr>
+<tr>
+<td>Largest error of orthogonality of the attitude matrices</td>
+<td><span class="math-inline"> 1.2\times10^{-14} </span></td>
+</tr>
+<tr>
+<td>Mean orbit period over six whole orbits, <code>period_h=11.3674</code></td>
+<td>AC0 11.2435 h, AC1 11.4216 h, AC2 11.4204 h, AC3 11.4271 h</td>
+</tr>
+</tbody>
+</table></div>
+<p>The period is a <a href="#findings">finding</a>.</p>
+<h2 id="surface">Surface gravity</h2>
+<p>Net downward acceleration (gravity, spin and tide) 5 cm above the equator:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Own gravity</th>
+<th>Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Didymos, longitude 0°</td>
+<td><span class="math-inline"> 2.17\times10^{-4} </span> m/s²</td>
+<td><span class="math-inline"> -2.8\times10^{-5} </span> m/s² (upward)</td>
+</tr>
+<tr>
+<td>Didymos, longitude 90°</td>
+<td><span class="math-inline"> 2.26\times10^{-4} </span> m/s²</td>
+<td><span class="math-inline"> -1.3\times10^{-5} </span> m/s² (upward)</td>
+</tr>
+<tr>
+<td>Dimorphos, facing Didymos</td>
+<td><span class="math-inline"> 5.1\times10^{-5} </span> m/s²</td>
+<td><span class="math-inline"> 4.4\times10^{-5} </span> m/s²</td>
+</tr>
+<tr>
+<td>Dimorphos, facing away</td>
+<td><span class="math-inline"> 5.1\times10^{-5} </span> m/s²</td>
+<td><span class="math-inline"> 4.5\times10^{-5} </span> m/s²</td>
+</tr>
+</tbody>
+</table></div>
+<p>With these shapes and masses the centrifugal term exceeds gravity on Didymos's equator, so
+slow particles there lift off. This depends on the masses and the shape; it is physics, not an
+error, but worth knowing when reading Didymos launches.</p>
+<h2 id="sun">The Sun</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Radiation pressure on a 1 mm sphere, 2000 kg/m³, <span class="math-inline"> C_R = 1.2 </span>, at 1 au, vs the formula</td>
+<td><span class="math-inline"> 2\times10^{-16} </span> (relative); <span class="math-inline"> 2.05\times10^{-6} </span> m/s²</td>
+<td><span class="math-inline"> 10^{-12} </span></td>
+</tr>
+<tr>
+<td>Its direction</td>
+<td>away from the Sun</td>
+<td></td>
+</tr>
+<tr>
+<td>The cannonball constant <span class="math-inline"> P_\odot(1\,{\rm au})^2 </span></td>
+<td><span class="math-inline"> 1.02\times10^{8} </span> kg km³ s⁻² m⁻² (Scheeres; Meyer and Scheeres: about <span class="math-inline"> 10^8 </span>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Solar tide at 1 km along / across the Sun line, in units of <span class="math-inline"> \mu_\odot r/d^3 </span></td>
+<td>2 / −1 to <span class="math-inline"> 2\times10^{-8} </span></td>
+<td><span class="math-inline"> 10^{-6} </span></td>
+</tr>
+<tr>
+<td>Tabulated Sun halfway between two rows</td>
+<td>exact</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="theory-solar.html">the Sun</a>.</p>
+<h3 id="shadow">Shadow</h3>
+<p>400 points spread over a 1 km square 1.5 km behind Didymos, Sun along the line: 244 in shadow
+with <code>shadow="sphere"</code> (bounding radius 439 m), 170 with <code>shadow="mesh"</code>. The sphere's shadow
+is 44% larger.</p>
+<h2 id="propagator">The propagator</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A particle dropped from 10 m above Dimorphos, at rest on the ground</td>
+<td>impact after 701 s (free fall with the gravity at 5 m: 668 s), ended <span class="math-inline"> 7.5\times10^{-9} </span> m from the surface</td>
+</tr>
+<tr>
+<td>Four launches from Dimorphos, six hours, largest step 10 s to 300 s, tolerance <span class="math-inline"> 10^{-12} </span> to <span class="math-inline"> 10^{-8} </span></td>
+<td>same outcomes; end positions within <span class="math-inline"> 2\times10^{-7} </span> m, impact times within <span class="math-inline"> 3\times10^{-7} </span> s</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="theory-propagator.html#accuracy">accuracy</a>.</p>
+<h2 id="libraries">The saved libraries</h2>
+<p>Read only, nothing propagated: three example libraries and four of the week-long Didymos
+equator libraries (with and without the Sun, both shape cases). In every one:</p>
+<ul>
+<li>the outcomes add up to the number of runs, and each run's times increase;</li>
+<li>every impact ends within <span class="math-inline"> 10^{-3} </span> m of the surface, has a finite v2 and an impact angle
+  below 90° (moving into the surface); no particle that did not impact has a v2;</li>
+<li>no time of flight exceeds the run;</li>
+<li><em>escape</em> is exactly the runs that did not impact and have positive two-body energy.</li>
+</ul>
+<p>At the end of the week, the escapes were 23 to 176 km from the barycentre and the particles in
+orbit within 30 km.</p>
+<h2 id="findings">What was found</h2>
+<ol>
+<li><strong>The binary's period is not <code>period_h</code>.</strong> <code>period_h</code> sets the separation of a circular,
+   aligned orbit; the propagated AC1–AC3 binaries have a mean period about 0.5% longer and AC0
+   (with the paper's speed factor) 1.1% shorter. With AC2 Dimorphos falls 24° of phase behind
+   an 11.3674 h binary in a week. It reproduces the paper's states, so the covariance results
+   stand; for matching measured positions see
+   <a href="to-add-binary-state.html">binary states that match the measured orbit</a>.</li>
+<li><strong>The bounding-sphere shadow is large.</strong> 44% more shadow than the shape behind Didymos.
+   Meyer and Scheeres (2025) use the same bounding spheres. Use <code>shadow="mesh"</code> where shadow
+   matters; see <a href="to-add-shadow.html">penumbra</a>.</li>
+<li><strong>Escape ignores the Sun.</strong> The label uses the two-body energy at the final time. Fine
+   without a Sun; with one, a <a href="to-add-escape.html">Hill criterion</a> is better.</li>
+<li><strong>The fingerprint misses the mutual gravity order and the shapes' faces.</strong> Two environments
+   that differ only in <code>order=</code> (checked: orders 4 and 6 give the same fingerprint) get the
+   same fingerprint, so one's library is read for the other. Also,
+   <code>didymos_environment(order=4)</code> still solves the separation with the order-6 potential. Keep
+   the default order until this is fixed; see <a href="to-add-accuracy.html#fingerprint">accuracy settings</a>.</li>
+<li><strong><code>propagate</code> cannot change the tolerances</strong>, and the check above shows the largest step,
+   not the tolerance, sets the steps. A larger largest step would likely be as accurate and
+   faster; see <a href="to-add-accuracy.html#found">accuracy settings</a>.</li>
+</ol>
+<p>Smaller points from reading the code: <code>join_trajectories</code> does not check that its parts share
+an environment; the sphere shadow and the 0/1 switch of radiation pressure make the right-hand
+side jump at shadow edges (handled by step rejection, not located); the impact distance is a
+straight chord, not a distance along the surface. None changes a result already saved.</p>
+<p>The check's scripts and logs are kept with the owner's results (<code>results/sanity_check_2026-12-11</code>,
+not in the repository); they use only public numbers.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-covariance.html"><span>← Previous</span>Theory: covariance analysis</a><a href="to-add.html"><span>Next →</span>Capabilities to add</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#tests">Tests</a><a class="toc-h2" href="#gravity">Gravity</a><a class="toc-h2" href="#frames">Frames and launches</a><a class="toc-h2" href="#binary">The binary</a><a class="toc-h2" href="#surface">Surface gravity</a><a class="toc-h2" href="#sun">The Sun</a><a class="toc-h3" href="#shadow">Shadow</a><a class="toc-h2" href="#propagator">The propagator</a><a class="toc-h2" href="#libraries">The saved libraries</a><a class="toc-h2" href="#findings">What was found</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/sanity-check.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

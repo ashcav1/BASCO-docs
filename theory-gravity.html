@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theory: gravity on a particle · BASCO</title><meta name="description" content="The point mass, the Hou series and its Brillouin sphere, the constant-density polyhedron, how they compare and which to use."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Theory: gravity on a particle"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html" aria-current="page">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Theory</span><span>/</span><span>Theory: gravity on a particle</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-gravity.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Theory: gravity on a particle</h1><p>A particle feels both bodies. Each body's gravity is known in the body's
+<a href="theory-frames.html#body-fixed-frame">own frame</a>, so for body <span class="math-inline"> k </span> with centre
+<span class="math-inline"> \mathbf c_k </span> and rotation <span class="math-inline"> C_k </span>:</p>
+<pre class="math-source">\mathbf q_k = C_k^{\mathsf T}(\mathbf r-\mathbf c_k),\qquad
+\mathbf a_{\rm grav} = C_1\,\mathbf g_1(\mathbf q_1) + C_2\,\mathbf g_2(\mathbf q_2).</pre>
+<p>The field <span class="math-inline"> \mathbf g_k </span> is one of three models, chosen with
+<code>didymos_environment(gravity=...)</code> (<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/particles/environment.py">environment.py</a>,
+<code>Environment._field</code>). The binary's own motion always uses the Hou mutual potential
+(<a href="theory-binary.html">the binary</a>); this choice is only for the pull on particles.</p>
+<h2 id="constant-density">Constant density</h2>
+<p>Both the shape and the mass come in: the mass from <code>masses=</code> (or the Hera paper's), the shape
+from the <code>.obj</code> files. Each body is given constant density <span class="math-inline"> \sigma = m/V </span>, with <span class="math-inline"> V </span> the
+volume of its shape model. The inertia integrals for the binary's mutual gravity are computed
+from the same shape and density, so the binary and the particles describe the same two
+objects.</p>
+<h2 id="point-mass">Point mass</h2>
+<pre class="math-source">\mathbf g(\mathbf q) = -\frac{Gm}{\lVert\mathbf q\rVert^3}\,\mathbf q .</pre>
+<p><code>gravity="point"</code> (<code>PointMassField</code>). Right far from the bodies; for comparisons only near them.</p>
+<h2 id="hou-series">The Hou series</h2>
+<p>The Hou expansion gives the mutual potential of two bodies from their inertia integrals
+<span class="math-inline"> T^{lmn} = \int x^l y^m z^n\,dm </span> (see <a href="theory-binary.html#inertia-integrals">inertia integrals</a>).
+Take one body as the asteroid and the other as a point of unit mass, whose only nonzero
+integral is <span class="math-inline"> T^{000}=1 </span>: the mutual potential becomes the asteroid's potential at that
+point, and minus its gradient is the gravity there
+(<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/gravity/hou_point.py">hou_point.py</a>). So the series that moves the binary
+also pulls on the particles, with no new mathematics. In spherical terms it is the exterior
+expansion</p>
+<pre class="math-source">U(\mathbf q) = -\frac{Gm}{q}\sum_{n=0}^{N}\left(\frac{R}{q}\right)^{n}\sum_{m=0}^{n}P_{nm}(\sin\phi)\,(C_{nm}\cos m\lambda + S_{nm}\sin m\lambda),</pre>
+<p>truncated at the binary's mutual order <span class="math-inline"> N </span> (6 by default), written in Cartesian monomials
+of <span class="math-inline"> \mathbf q </span> rather than in Legendre functions.</p>
+<h3 id="brillouin-sphere">The Brillouin sphere</h3>
+<p>The series converges only outside the Brillouin sphere: the smallest sphere about the centre
+of mass that contains the whole body. Its radius is the largest distance of a vertex of the
+shape model from the centre (439 m for Didymos and 92 m for Dimorphos with the DART v003
+shapes). Inside it the series can be wrong by any amount, and close to the surface it usually
+is. So:</p>
+<ul>
+<li><code>gravity="hou"</code> (<code>HouParticleField</code>) raises <code>FieldDomainError</code> inside the sphere, and the
+  propagator ends the particle there with the outcome <code>domain_exit</code>
+  (<a href="theory-propagator.html#outcomes">outcomes</a>).</li>
+<li><code>gravity="hou_no_brillouin_check"</code> evaluates the series anyway. It exists to <em>show</em> the
+  error: example 6 compares it with the polyhedron.</li>
+</ul>
+<h2 id="polyhedron">The constant-density polyhedron</h2>
+<p><code>gravity="polyhedral"</code> (the default, <code>PolyhedralField</code>,
+<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/gravity/polyhedral.py">polyhedral.py</a>) is the exact gravity of a shape model
+filled with constant density (Werner and Scheeres 1996). With <span class="math-inline"> \mathbf r_f </span> the vector from
+the point to any vertex of face <span class="math-inline"> f </span>, <span class="math-inline"> \mathbf r_e </span> the same for edge <span class="math-inline"> e </span>:</p>
+<pre class="math-source">\mathbf g = -G\sigma\left[\sum_{e} E_e\,\mathbf r_e\,L_e - \sum_{f} F_f\,\mathbf r_f\,\omega_f\right],</pre>
+<pre class="math-source">F_f = \hat{\mathbf n}_f\hat{\mathbf n}_f^{\mathsf T},\qquad
+E_e = \hat{\mathbf n}_A\hat{\mathbf m}_A^{\mathsf T}+\hat{\mathbf n}_B\hat{\mathbf m}_B^{\mathsf T},\qquad
+L_e = \ln\frac{a+b+e}{a+b-e},</pre>
+<p>with <span class="math-inline"> \hat{\mathbf n}_f </span> the outward normal of a face, <span class="math-inline"> \hat{\mathbf m}_A </span> the unit
+vector in face A perpendicular to the edge and pointing out of the face, <span class="math-inline"> a, b </span> the
+distances to the edge's ends, <span class="math-inline"> e </span> its length, and <span class="math-inline"> \omega_f </span> the signed solid angle of
+the face seen from the point. The sum of the solid angles is <span class="math-inline"> 4\pi </span> inside the body and 0
+outside, which gives the Laplace and Poisson equations as a check:</p>
+<pre class="math-source">\nabla\cdot\mathbf g = \operatorname{tr}\frac{\partial\mathbf g}{\partial\mathbf q} =
+\begin{cases} 0 &amp; \text{outside} \\ -4\pi G\sigma &amp; \text{inside.}\end{cases}</pre>
+<p>It is valid everywhere outside the surface, down to contact, which is why it is the default
+for particles that launch from or land on the bodies. It costs a sum over every face and edge
+at every evaluation (3,000 to 6,000 faces for the shapes in <code>data/shapes</code>), so it is the
+slowest of the three.</p>
+<h3 id="laplace-poisson">Laplace and Poisson as a check</h3>
+<p>Checked on both bodies: the trace of the gravity gradient is <span class="math-inline"> 10^{-22} </span> s⁻² outside (zero
+to rounding) and <span class="math-inline"> -4\pi G\sigma </span> inside; the acceleration equals minus the gradient of the
+potential (by central differences) to <span class="math-inline"> 10^{-9} </span> (<a href="sanity-check.html#gravity">sanity check</a>).</p>
+<h2 id="which-model">How the models compare</h2>
+<p>Largest relative difference over six directions, DART v003 shapes, Hou series of order 6:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Distance from the centre</th>
+<th>Didymos</th>
+<th>Dimorphos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Polyhedron vs Hou, 1.2 Brillouin radii</td>
+<td>0.4%</td>
+<td>0.3%</td>
+</tr>
+<tr>
+<td>Polyhedron vs Hou, 2 Brillouin radii</td>
+<td>0.007%</td>
+<td>0.006%</td>
+</tr>
+<tr>
+<td>Polyhedron vs Hou, 4 Brillouin radii</td>
+<td>0.00004%</td>
+<td>0.00003%</td>
+</tr>
+<tr>
+<td>Polyhedron vs point mass, 30 Brillouin radii</td>
+<td>0.02%</td>
+<td>0.03%</td>
+</tr>
+</tbody>
+</table></div>
+<p>So: the polyhedron near the bodies (launches, landings, low orbits); the Hou series is as good
+beyond about twice the Brillouin radius and is faster; the point mass only far away. A study
+of particles that start and end on the surface needs the polyhedron.</p>
+<h2 id="effective-gravity">Surface gravity, spin and tide</h2>
+<p>What holds a particle on the ground is the net acceleration in the body's turning frame: the
+body's gravity, the centrifugal term of its spin, and the tide of the other body (its pull at
+the point minus its pull at the body's centre, since the whole body falls toward the other):</p>
+<pre class="math-source">\mathbf a_{\rm net} = \mathbf g_k(\mathbf q) - \boldsymbol\omega\times(\boldsymbol\omega\times\mathbf q) + C_k^{\mathsf T}\left[C_j\mathbf g_j(\mathbf q_j) - C_j\mathbf g_j\big(C_j^{\mathsf T}(\mathbf c_k-\mathbf c_j)\big)\right],</pre>
+<p>and <code>Environment.effective_gravity(site)</code> returns <span class="math-inline"> -\mathbf a_{\rm net}\cdot\hat{\mathbf u} </span>,
+the downward part. Negative means the surface cannot hold a particle at rest. On Didymos's
+equator, which spins every 2.26 h, it is negative with the DART shape and the Hera paper's
+masses: the centrifugal term is larger than gravity there. That is why particles launched
+slowly from Didymos's equator lift off and are drawn to Dimorphos or to orbit.</p>
+<h2 id="not-modelled">Not modelled</h2>
+<ul>
+<li>Density that varies inside a body (a denser core, a looser surface layer). The polyhedron
+  can be split into several constant-density parts; see <a href="to-add-estimation.html">estimation</a>.</li>
+<li>Uncertainty in the shape: the polyhedral field has an exact spatial gradient but no
+  derivatives with respect to its shape or density.</li>
+</ul><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-binary.html"><span>← Previous</span>Theory: the binary</a><a href="theory-particle-motion.html"><span>Next →</span>Theory: how a particle moves</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#constant-density">Constant density</a><a class="toc-h2" href="#point-mass">Point mass</a><a class="toc-h2" href="#hou-series">The Hou series</a><a class="toc-h3" href="#brillouin-sphere">The Brillouin sphere</a><a class="toc-h2" href="#polyhedron">The constant-density polyhedron</a><a class="toc-h3" href="#laplace-poisson">Laplace and Poisson as a check</a><a class="toc-h2" href="#which-model">How the models compare</a><a class="toc-h2" href="#effective-gravity">Surface gravity, spin and tide</a><a class="toc-h2" href="#not-modelled">Not modelled</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-gravity.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

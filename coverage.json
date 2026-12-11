@@ -1,6 +1,6 @@
 {
   "source": {
-    "revision": "bec69958c444cc94acfd5a9dc76ff4b7832ae9b8",
+    "revision": "026f72e7e9b298d036cf23e94842f46cfa382096",
     "source_sha256": "109115516958e34f3958d9571bff3202c141a114d9b44563852969456e8ecbbe",
     "method": "Python AST; no BASCO import, native extension load, JAX import or numerical execution"
   },
