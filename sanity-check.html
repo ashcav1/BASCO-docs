@@ -229,8 +229,10 @@ orbit within 30 km.</p>
    aligned orbit; the propagated AC1–AC3 binaries have a mean period about 0.5% longer and AC0
    (with the paper's speed factor) 1.1% shorter. With AC2 Dimorphos falls 24° of phase behind
    an 11.3674 h binary in a week. It reproduces the paper's states, so the covariance results
-   stand; for matching measured positions see
-   <a href="to-add-binary-state.html">binary states that match the measured orbit</a>.</li>
+   stand. <em>Addressed the same day:</em> <code>didymos_environment(..., mean_over_orbits=N)</code> makes
+   <code>period_h</code> the mean period over the first N orbits, and <code>bp.mean_orbit_period</code> measures it;
+   the default is unchanged (<a href="theory-binary.html#mean-period">the mean period</a>). The mean
+   itself drifts with N (AC2: 11.420 h over 6 orbits, 11.406 h over 40).</li>
 <li><strong>The bounding-sphere shadow is large.</strong> 44% more shadow than the shape behind Didymos.
    Meyer and Scheeres (2025) use the same bounding spheres. Use <code>shadow="mesh"</code> where shadow
    matters; see <a href="to-add-shadow.html">penumbra</a>.</li>
@@ -239,8 +241,10 @@ orbit within 30 km.</p>
 <li><strong>The fingerprint misses the mutual gravity order and the shapes' faces.</strong> Two environments
    that differ only in <code>order=</code> (checked: orders 4 and 6 give the same fingerprint) get the
    same fingerprint, so one's library is read for the other. Also,
-   <code>didymos_environment(order=4)</code> still solves the separation with the order-6 potential. Keep
-   the default order until this is fixed; see <a href="to-add-accuracy.html#fingerprint">accuracy settings</a>.</li>
+   <code>didymos_environment(order=4)</code> still solves the separation with the order-6 potential.
+   <em>Fixed the same day:</em> the fingerprint holds the order and the faces, libraries saved before
+   are still read when their recorded order matches, and the separation is solved with the
+   order asked for (<a href="theory-libraries.html#fingerprint">the fingerprint</a>).</li>
 <li><strong><code>propagate</code> cannot change the tolerances</strong>, and the check above shows the largest step,
    not the tolerance, sets the steps. A larger largest step would likely be as accurate and
    faster; see <a href="to-add-accuracy.html#found">accuracy settings</a>.</li>
@@ -250,5 +254,5 @@ an environment; the sphere shadow and the 0/1 switch of radiation pressure make 
 side jump at shadow edges (handled by step rejection, not located); the impact distance is a
 straight chord, not a distance along the surface. None changes a result already saved.</p>
 <p>The check's scripts and logs are kept with the owner's results (<code>results/sanity_check_2026-12-11</code>,
-not in the repository); they use only public numbers.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-covariance.html"><span>← Previous</span>Theory: covariance analysis</a><a href="to-add.html"><span>Next →</span>Capabilities to add</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#tests">Tests</a><a class="toc-h2" href="#gravity">Gravity</a><a class="toc-h2" href="#frames">Frames and launches</a><a class="toc-h2" href="#binary">The binary</a><a class="toc-h2" href="#surface">Surface gravity</a><a class="toc-h2" href="#sun">The Sun</a><a class="toc-h3" href="#shadow">Shadow</a><a class="toc-h2" href="#propagator">The propagator</a><a class="toc-h2" href="#libraries">The saved libraries</a><a class="toc-h2" href="#findings">What was found</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/sanity-check.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+not in the repository); they use only public numbers.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-covariance.html"><span>← Previous</span>Theory: covariance analysis</a><a href="to-add.html"><span>Next →</span>Capabilities to add</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/__init__.py">Source 491311b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#tests">Tests</a><a class="toc-h2" href="#gravity">Gravity</a><a class="toc-h2" href="#frames">Frames and launches</a><a class="toc-h2" href="#binary">The binary</a><a class="toc-h2" href="#surface">Surface gravity</a><a class="toc-h2" href="#sun">The Sun</a><a class="toc-h3" href="#shadow">Shadow</a><a class="toc-h2" href="#propagator">The propagator</a><a class="toc-h2" href="#libraries">The saved libraries</a><a class="toc-h2" href="#findings">What was found</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/sanity-check.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

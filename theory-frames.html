@@ -25,7 +25,7 @@ and longitude on a body are measured in this frame: latitude from the x–y plan
 longitude from +x toward +y.</p>
 <h2 id="gubas-state">The binary's state: 30 numbers</h2>
 <p>The binary moves under the <a href="theory-binary.html">full two-body problem</a>, whose state is stored
-the way GUBAS stores it (<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/binary/state.py">state.py</a>):</p>
+the way GUBAS stores it (<a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/binary/state.py">state.py</a>):</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -77,7 +77,7 @@ the way GUBAS stores it (<a href="https://github.com/ashcav1/BASCO/blob/026f72e7
 <p><span class="math-inline"> \mathbf v_A </span> is the inertial velocity resolved in the primary's turning axes, so it is not
 the rate of change of <span class="math-inline"> \mathbf r_A </span>: <span class="math-inline"> \dot{\mathbf r}_A = \mathbf v_A - \boldsymbol\omega_A\times\mathbf r_A </span>.</p>
 <h2 id="body-poses">From the state to the two bodies</h2>
-<p><code>body_poses</code> (<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/binary/poses.py">poses.py</a>) gives each body's centre, velocity,
+<p><code>body_poses</code> (<a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/binary/poses.py">poses.py</a>) gives each body's centre, velocity,
 rotation matrix and spin in inertial axes. The barycentre stays at the origin, so with
 <span class="math-inline"> \mathbf r = C_{NA}\mathbf r_A </span> and masses <span class="math-inline"> m_1, m_2 </span>:</p>
 <pre class="math-source">\mathbf c_1 = -\frac{m_2}{m_1+m_2}\,\mathbf r,\qquad
@@ -86,7 +86,7 @@ C_1 = C_{NA},\qquad C_2 = C_{NA}C_{AB}.</pre>
 <p>A point <span class="math-inline"> \mathbf q </span> in body <span class="math-inline"> k </span>'s frame is at <span class="math-inline"> \mathbf r = \mathbf c_k + C_k\mathbf q </span>
 in inertial axes, and an inertial point is at <span class="math-inline"> \mathbf q = C_k^{\mathsf T}(\mathbf r-\mathbf c_k) </span>
 in the body's frame. This is the first line of every gravity evaluation in
-<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/particles/dynamics.py">dynamics.py</a>.</p>
+<a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/particles/dynamics.py">dynamics.py</a>.</p>
 <h2 id="ground-velocity">Velocities relative to a turning body</h2>
 <p>A point that moves at <span class="math-inline"> \mathbf u </span> in a body's frame (the velocity an observer standing on
 the body would measure) has the inertial velocity</p>
@@ -101,7 +101,7 @@ functions are computed (<code>propagator.boundary_distances</code>, <code>trajec
 Checked: a launch turned into an inertial state and back gives the launch velocity to
 <span class="math-inline"> 10^{-17} </span> m/s (<a href="sanity-check.html#frames">sanity check</a>).</p>
 <h2 id="site-frame">The site frame</h2>
-<p>A site (<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/particles/sites.py">sites.py</a>) is a point on a body's surface with
+<p>A site (<a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/particles/sites.py">sites.py</a>) is a point on a body's surface with
 axes x east, y north, z up. The point is where the direction of the given latitude and
 longitude leaves the shape model. Up is the area-weighted mean outward normal of the facets
 within <code>patch_radius_m</code> (10 m by default), so a single tilted facet does not set the frame.
@@ -114,7 +114,7 @@ above the local horizontal and azimuth <span class="math-inline"> a </span> cloc
 <span class="math-inline"> v_1(\cos e\sin a,\ \cos e\cos a,\ \sin e) </span> (<code>surface_launches</code>).</p>
 <h2 id="rotating-frame">The rotating frame</h2>
 <p>Origin at the barycentre, x from the primary's centre to the secondary's, z along the angular
-momentum of their relative orbit, y = z × x (<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/binary/rotating_frame.py">rotating_frame.py</a>).
+momentum of their relative orbit, y = z × x (<a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/binary/rotating_frame.py">rotating_frame.py</a>).
 Both bodies stay nearly still in it, which makes it the frame for drawing paths that go from
 one body to the other. It is used for figures only, never for integration. Between saved
 times its axes are interpolated and made orthonormal again.</p>
@@ -124,5 +124,5 @@ that body's frame; all the others are drawn in the rotating frame.</p>
 <p>SI everywhere outside the binary's state. Times are seconds from the initial state
 (<code>start_epoch_s</code>, 0 by default); a Sun table must use the same clock. There is no calendar
 time scale inside a propagation: tying <span class="math-inline"> t = 0 </span> to a date is up to the script (see
-<a href="to-add-moving-sun.html#time">a Sun from an ephemeris</a>).</p><nav class="page-pager" aria-label="Adjacent pages"><a href="theory.html"><span>← Previous</span>Theory</a><a href="theory-binary.html"><span>Next →</span>Theory: the binary</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#inertial-frame">The inertial frame</a><a class="toc-h2" href="#body-fixed-frame">A body&#x27;s own frame</a><a class="toc-h2" href="#gubas-state">The binary&#x27;s state: 30 numbers</a><a class="toc-h2" href="#body-poses">From the state to the two bodies</a><a class="toc-h2" href="#ground-velocity">Velocities relative to a turning body</a><a class="toc-h2" href="#site-frame">The site frame</a><a class="toc-h2" href="#rotating-frame">The rotating frame</a><a class="toc-h2" href="#units-and-time">Units and time</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-frames.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<a href="to-add-moving-sun.html#time">a Sun from an ephemeris</a>).</p><nav class="page-pager" aria-label="Adjacent pages"><a href="theory.html"><span>← Previous</span>Theory</a><a href="theory-binary.html"><span>Next →</span>Theory: the binary</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/__init__.py">Source 491311b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#inertial-frame">The inertial frame</a><a class="toc-h2" href="#body-fixed-frame">A body&#x27;s own frame</a><a class="toc-h2" href="#gubas-state">The binary&#x27;s state: 30 numbers</a><a class="toc-h2" href="#body-poses">From the state to the two bodies</a><a class="toc-h2" href="#ground-velocity">Velocities relative to a turning body</a><a class="toc-h2" href="#site-frame">The site frame</a><a class="toc-h2" href="#rotating-frame">The rotating frame</a><a class="toc-h2" href="#units-and-time">Units and time</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-frames.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

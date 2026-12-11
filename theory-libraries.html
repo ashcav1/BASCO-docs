@@ -6,7 +6,7 @@
 <div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Theory: libraries</h1><p>A <strong>run</strong> is the propagation of one particle (one row of the initial conditions). A
 <strong>library</strong> is the runs of one table in one environment, saved together in one folder. This
 page is about what makes a library trustworthy to read again instead of propagating it again.
-The code is in <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/particles/trajectories.py">trajectories.py</a>.</p>
+The code is in <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/particles/trajectories.py">trajectories.py</a>.</p>
 <h2 id="batch-dependence">Batches</h2>
 <p><code>propagate</code> sorts the particles by launch speed and integrates them in batches of <code>batch_size</code>
 (4 by default). Each batch is one integration of the binary with those particles, so the
@@ -21,8 +21,9 @@ with slow ones. <code>workers</code> runs several batches at a time in separate 
 (<code>_fingerprint</code> and <code>_stamp</code>):</p>
 <ul>
 <li>the settings: <code>duration_s</code>, <code>cadence_s</code>, <code>max_step_s</code> and the backend;</li>
-<li>the gravity model's name, the binary's initial state (30 numbers) and both masses;</li>
-<li>the vertices of both shape models;</li>
+<li>the gravity model's name, the binary's initial state (30 numbers), both masses and the
+  order of the binary's mutual gravity;</li>
+<li>the vertices and the faces of both shape models;</li>
 <li>every particle's name, inertial initial state, area-to-mass ratio and reflectivity;</li>
 <li>with a Sun: every switch and constant of <code>SolarForces</code>, where the Sun is, and the shadow;</li>
 <li>the batch size.</li>
@@ -32,13 +33,14 @@ propagates when the folder has none. A folder that holds a library of other inpu
 overwritten: that is an error that says what differs. Labels, site names, and table columns
 that do not change the propagation (diameter, mass) are not in the fingerprint; a new label or
 new columns are written into the saved library.</p>
-<p>What the fingerprint does not hold, found in the <a href="sanity-check.html#libraries">logic check</a>:
-the binary's mutual gravity order (<code>didymos_environment(order=...)</code>), the faces of the shape
-models (only their vertices), and the integrator settings other than the largest step (which
-<code>propagate</code> does not let you change). Two environments that differ only in the mutual order
-get the same fingerprint, so a library saved with one is read for the other. Keep the order
-at its default, or use another folder, until this is added
-(<a href="to-add-accuracy.html#fingerprint">accuracy settings</a>).</p>
+<p>The mutual order and the faces were added on 2026-12-11, after the
+<a href="sanity-check.html#findings">logic check</a> found that two environments differing only in the
+order got the same fingerprint. Libraries saved until then carry the <em>earlier</em> fingerprint,
+without them. Such a library is still read when its earlier fingerprint matches and the mutual
+order it recorded (every library records it) is the environment's; its faces cannot be
+checked, its vertices were. A checkpoint with the earlier stamp is reused the same way. What
+the fingerprint still does not hold: the integrator settings other than the largest step,
+which <code>propagate</code> does not let you change (<a href="to-add-accuracy.html#settings">accuracy settings</a>).</p>
 <p>Because the fingerprint hashes numbers, not file names, moving a shape folder or renaming a
 script does not make a library stale, and the same numbers typed in or taken from the Hera
 system file give the same fingerprint.</p>
@@ -86,5 +88,5 @@ returned, so figures can be made again without propagating
 <p><code>join_trajectories(parts)</code> makes one <code>Trajectories</code> from several, for figures of all of them
 together. It assumes the parts share the environment, site and settings and does not check
 it: joining libraries of different environments gives a figure that mixes them without
-saying so.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-solar.html"><span>← Previous</span>Theory: the Sun</a><a href="theory-covariance.html"><span>Next →</span>Theory: covariance analysis</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#batch-dependence">Batches</a><a class="toc-h2" href="#fingerprint">The fingerprint</a><a class="toc-h2" href="#checkpoints">Checkpoints</a><a class="toc-h2" href="#what-is-saved">What a library holds</a><a class="toc-h2" href="#join">Joining libraries</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-libraries.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+saying so.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-solar.html"><span>← Previous</span>Theory: the Sun</a><a href="theory-covariance.html"><span>Next →</span>Theory: covariance analysis</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/__init__.py">Source 491311b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#batch-dependence">Batches</a><a class="toc-h2" href="#fingerprint">The fingerprint</a><a class="toc-h2" href="#checkpoints">Checkpoints</a><a class="toc-h2" href="#what-is-saved">What a library holds</a><a class="toc-h2" href="#join">Joining libraries</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-libraries.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

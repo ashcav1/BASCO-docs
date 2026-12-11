@@ -7,7 +7,8 @@
 tolerances, the largest step and the event tolerances (<a href="theory-propagator.html#tolerances">the settings</a>),
 and <code>propagate_particles</code> takes them. <code>propagate</code>, which makes libraries, exposes only
 <code>max_step_s</code> and uses the defaults for the rest. There is also no routine way to show that a
-library has converged.</p>
+library has converged. (The mutual order and the faces are in the fingerprint since
+2026-12-11.)</p>
 <h2 id="settings">Passing the settings through</h2>
 <div class="codehilite"><pre><span></span><code><span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">propagate</span><span class="p">(</span>
     <span class="n">environment</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="n">site</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mi">7</span> <span class="o">*</span> <span class="mi">86400</span><span class="p">,</span>
@@ -25,23 +26,18 @@ library has converged.</p>
 </ul>
 <h2 id="fingerprint">The fingerprint</h2>
 <p>The <a href="theory-libraries.html#fingerprint">fingerprint</a> must change when a setting that changes
-the result changes; otherwise a library of other settings is read back. Three things belong in
-it and are not there now: the integrator settings, the binary's mutual gravity order, and the
-faces of the shape models. Adding them naively changes every fingerprint and every saved
-library would be propagated again. The way the Sun was added avoids that: a part is hashed only
-when it differs from the old default, so a library made with the defaults keeps its
-fingerprint.</p>
+the result changes; otherwise a library of other settings is read back. The binary's mutual
+gravity order and the faces of the shape models were added on 2026-12-11. Every fingerprint
+changed, but no library has to be propagated again: a library saved before carries the
+earlier fingerprint (the same digest without these two), and is read when that matches and
+the mutual order it recorded is the environment's. Checkpoints are handled the same way.</p>
+<p>The integrator settings are what is left. Once <code>propagate</code> takes them, they go in the same
+way, hashed only when they differ from the defaults, so libraries made with the defaults keep
+their fingerprint:</p>
 <div class="codehilite"><pre><span></span><code>stamp = SHA-256( ... as now ...
-                 + integrator settings   if they are not the defaults
-                 + mutual order          if it is not 6
-                 + faces of both shapes  always? (changes every fingerprint) or as a separate hash
-               )
+                 + integrator settings   if they are not the defaults )
 </code></pre></div>
 
-<p>The faces are the delicate one: any rule that hashes them changes the fingerprints of today's
-libraries. Either accept one re-propagation, or keep a second "shape" digest that only new
-libraries carry. This is a decision for the owner: the keys of saved files must stay readable
-by later versions either way.</p>
 <h2 id="convergence">A convergence check</h2>
 <p>There is no conserved quantity for a particle around a moving, tumbling binary
 (<a href="theory-particle-motion.html#equations-of-motion">why</a>), so convergence is shown by doing it
@@ -77,5 +73,5 @@ that pass close to the bodies many times, which are <a href="#convergence">chaot
 <li>Write the settings into the library and the stamp as above.</li>
 <li><code>check_convergence(folder, sample=20)</code> in <code>trajectories.py</code>, or a short example script,
    printing the table above. No new propagation of the whole library.</li>
-</ol><nav class="page-pager" aria-label="Adjacent pages"><a href="to-add-binary-state.html"><span>← Previous</span>To add: binary states that match the measured orbit</a><a href="to-add-escape.html"><span>Next →</span>To add: escape and the Hill sphere</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#settings">Passing the settings through</a><a class="toc-h2" href="#fingerprint">The fingerprint</a><a class="toc-h2" href="#convergence">A convergence check</a><a class="toc-h2" href="#found">What the logic check found</a><a class="toc-h2" href="#steps">How it would be built</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/to-add-accuracy.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</ol><nav class="page-pager" aria-label="Adjacent pages"><a href="to-add-binary-state.html"><span>← Previous</span>To add: binary states that match the measured orbit</a><a href="to-add-escape.html"><span>Next →</span>To add: escape and the Hill sphere</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/__init__.py">Source 491311b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#settings">Passing the settings through</a><a class="toc-h2" href="#fingerprint">The fingerprint</a><a class="toc-h2" href="#convergence">A convergence check</a><a class="toc-h2" href="#found">What the logic check found</a><a class="toc-h2" href="#steps">How it would be built</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/to-add-accuracy.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

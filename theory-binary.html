@@ -28,7 +28,7 @@ mutual order (<code>HouGravity(order)</code>, 6 by default). The secondary's int
 <span class="math-inline"> C </span>, so the potential depends on the relative attitude as well as the position. The
 expansion converges when the two bodies' Brillouin spheres do not overlap; the code refuses a
 state in which they do. The native kernel is the vendored GUBAS code in
-<code>src/basco/_legacy</code>; <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/docs/design/HOU_KERNEL_GUIDE.md">the Hou kernel guide</a> explains its
+<code>src/basco/_legacy</code>; <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/docs/design/HOU_KERNEL_GUIDE.md">the Hou kernel guide</a> explains its
 Cartesian form.</p>
 <h2 id="equations-of-motion">Equations of motion</h2>
 <p>With <span class="math-inline"> m = m_A m_B/(m_A+m_B) </span> the reduced mass, <span class="math-inline"> \mathbf g = \partial U/\partial\mathbf r </span>,
@@ -49,7 +49,7 @@ analytic one (<code>"analytic"</code>); both give the same nominal motion, and t
 partials for the covariance are made (<a href="theory-covariance.html#partials">covariance theory</a>).</p>
 <h2 id="initial-states">The rotational states</h2>
 <p><code>didymos_environment(state=...)</code> starts from one of the four initial states of the Hera paper
-(<a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/binary/didymos.py">didymos.py</a>). All start at periapsis.</p>
+(<a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/binary/didymos.py">didymos.py</a>). All start at periapsis.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -87,8 +87,8 @@ Didymos (<a href="sanity-check.html#binary">sanity check</a>).</p>
 <h2 id="period-and-separation">How the period sets the separation</h2>
 <p>With <code>period_h</code> given, the separation is not taken from the paper but solved for the bodies in
 use. <code>_equilibrium_separation</code> finds the separation <span class="math-inline"> a </span> at which a circular orbit, with the
-secondary on the primary's x axis and the full order-6 mutual potential, has the orbit rate
-<span class="math-inline"> n = 2\pi/P </span>:</p>
+secondary on the primary's x axis and the mutual potential of the binary's order (<code>order=</code>, 6
+by default), has the orbit rate <span class="math-inline"> n = 2\pi/P </span>:</p>
 <pre class="math-source">n^2 = \frac{1}{m\,a}\,\frac{\partial U}{\partial r}\bigg|_{\mathbf r = (a,0,0)},</pre>
 <p>starting from Kepler's third law and iterating <span class="math-inline"> a \leftarrow a\,(n(a)/n_{\rm target})^{2/3} </span>.
 The state then starts at periapsis, <span class="math-inline"> r_p = a(1-e) </span>, with the Kepler periapsis speed
@@ -129,8 +129,70 @@ The state then starts at periapsis, <span class="math-inline"> r_p = a(1-e) </sp
 <p>So <code>period_h</code> is the period of the circular, aligned orbit used to place the bodies, not the
 mean period of the state that is propagated. With AC2, Dimorphos falls behind a binary with an
 11.3674 h period by about 3 minutes per orbit: 24° of orbital phase after a week. This is how
-the paper built its states, and the covariance results reproduce the paper with it. For
-comparisons that need Dimorphos at the measured phase days later, see
+the paper built its states, and the covariance results reproduce the paper with it, so it
+stays the default.</p>
+<h2 id="mean-period">The mean period</h2>
+<p><code>bp.mean_orbit_period(environment.binary, orbits=N)</code> measures the mean period of the
+propagated binary. It propagates the binary by itself (DOP853, steps up to 600 s) and takes
+<span class="math-inline"> \theta(t) </span>, the angle of the line from Didymos to Dimorphos in the plane normal to the
+mean orbital angular momentum, measured in inertial axes (the sidereal period):</p>
+<pre class="math-source">\bar P_N = \frac{t\,(\theta = 2\pi N)}{N}.</pre>
+<p>With a Dimorphos that librates or tumbles, the bodies trade angular momentum between their
+spins and the orbit, so the period changes from orbit to orbit and the mean drifts with
+<span class="math-inline"> N </span>. With <code>period_h=11.3674</code>:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Orbits <span class="math-inline"> N </span></th>
+<th>3</th>
+<th>6</th>
+<th>10</th>
+<th>20</th>
+<th>30</th>
+<th>40</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC1</td>
+<td>11.4218 h</td>
+<td>11.4216 h</td>
+<td>11.4198 h</td>
+<td>11.4142 h</td>
+<td>11.4090 h</td>
+<td>11.4074 h</td>
+</tr>
+<tr>
+<td>AC2</td>
+<td>11.4193 h</td>
+<td>11.4204 h</td>
+<td>11.4184 h</td>
+<td>11.4120 h</td>
+<td>11.4073 h</td>
+<td>11.4063 h</td>
+</tr>
+<tr>
+<td>AC3</td>
+<td>11.4222 h</td>
+<td>11.4271 h</td>
+<td>11.4212 h</td>
+<td>11.4126 h</td>
+<td>11.4170 h</td>
+<td>11.4175 h</td>
+</tr>
+</tbody>
+</table></div>
+<p>A "mean period" is therefore only defined together with the span it is averaged over.</p>
+<p><code>didymos_environment(period_h=..., mean_over_orbits=N)</code> makes <code>period_h</code> the mean over the
+first <span class="math-inline"> N </span> orbits instead. Since the mean goes very nearly as the period <span class="math-inline"> P_c </span> of the
+circular orbit the separation is solved for, it iterates</p>
+<pre class="math-source">P_c \leftarrow P_c\,\frac{P_{\rm wanted}}{\bar P_N(P_c)}</pre>
+<p>until <span class="math-inline"> |\bar P_N/P_{\rm wanted} - 1| &lt; 10^{-6} </span>, usually in two or three tries of about a
+second per orbit each. Choose <span class="math-inline"> N </span> about as long as the runs it is for: 14 orbits for a
+week. The default (<code>None</code>) keeps the paper's circular period, so existing libraries and the
+covariance results are unchanged; a library made with <code>mean_over_orbits</code> has another initial
+state and so another <a href="theory-libraries.html#fingerprint">fingerprint</a>. Matching the phase of
+Dimorphos at a measured epoch, and its rotation, is still to come:
 <a href="to-add-binary-state.html">binary states that match the measured orbit</a>.</p>
 <h2 id="sun-on-the-binary">The Sun on the binary</h2>
 <p>With a Sun, the relative orbit feels the solar tide and each body the Sun's gravity-gradient
@@ -140,5 +202,5 @@ torque: see <a href="theory-solar.html#sun-on-the-binary">the Sun on the binary<
 <li>Radiation pressure and thermal forces on the bodies (BYORP, YORP): years, not days.</li>
 <li>Tides raised in the bodies (energy dissipation): changes over very long times.</li>
 <li>Mass loss or reshaping after the DART impact: the shapes and masses are fixed.</li>
-</ul><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-frames.html"><span>← Previous</span>Theory: frames, states and units</a><a href="theory-gravity.html"><span>Next →</span>Theory: gravity on a particle</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/026f72e7e9b298d036cf23e94842f46cfa382096/src/basco/__init__.py">Source 026f72e</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#inertia-integrals">Inertia integrals</a><a class="toc-h2" href="#mutual-potential">The mutual potential</a><a class="toc-h2" href="#equations-of-motion">Equations of motion</a><a class="toc-h2" href="#initial-states">The rotational states</a><a class="toc-h2" href="#period-and-separation">How the period sets the separation</a><a class="toc-h2" href="#sun-on-the-binary">The Sun on the binary</a><a class="toc-h2" href="#not-modelled">Not modelled</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-binary.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</ul><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-frames.html"><span>← Previous</span>Theory: frames, states and units</a><a href="theory-gravity.html"><span>Next →</span>Theory: gravity on a particle</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/__init__.py">Source 491311b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#inertia-integrals">Inertia integrals</a><a class="toc-h2" href="#mutual-potential">The mutual potential</a><a class="toc-h2" href="#equations-of-motion">Equations of motion</a><a class="toc-h2" href="#initial-states">The rotational states</a><a class="toc-h2" href="#period-and-separation">How the period sets the separation</a><a class="toc-h2" href="#mean-period">The mean period</a><a class="toc-h2" href="#sun-on-the-binary">The Sun on the binary</a><a class="toc-h2" href="#not-modelled">Not modelled</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-binary.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
