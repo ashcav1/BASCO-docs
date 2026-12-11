@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial 2: up-to-date inputs · BASCO</title><meta name="description" content="What each choice of the environment sets, which choices are current, what the defaults give you, and how to tell what any saved library was made with. Nothing is propagated."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Tutorial 2: up-to-date inputs"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Particle tutorials" open><summary>Particle tutorials</summary><a href="tutorial-first-library.html">Tutorial 1: your first library</a><a href="tutorial-inputs.html" aria-current="page">Tutorial 2: up-to-date inputs</a><a href="tutorial.html">Tutorial 3: a first study, step by step</a><a href="tutorial-look.html">Tutorial 4: look at your libraries</a><a href="tutorial-lmgc90-ejecta.html">Tutorial 5: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial 6: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial 7: compare ejecta with the catalogue</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="particle-simulation.html">How the particle simulation works</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Particle tutorials</span><span>/</span><span>Tutorial 2: up-to-date inputs</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-inputs.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Tutorial 2: up-to-date inputs</h1><p><strong>What you will learn.</strong></p>
+<ul>
+<li>Where the numbers of the system come from: the Hera system file.</li>
+<li>What each argument of <code>bp.didymos_environment</code> sets, which values are current, and what
+  you get if you leave it out.</li>
+<li>Why it matters, from one number you can compute in seconds.</li>
+<li>How to tell what any saved library was made with, and to check all of them at once.</li>
+</ul>
+<p><strong>Before you start.</strong> <a href="tutorial-first-library.html">Tutorial 1</a>: its library is used here.
+About 20 minutes. Nothing is propagated.</p>
+<h2 id="the-hera-system-file">Step 1. The Hera system file</h2>
+<p>The numbers of the Didymos system that the scripts use are in one file, <code>data/hera_system.py</code>:
+the shape models, the masses of the Hera case, the orbit period and its pole, the bulk density,
+where the Sun is on given dates, and where the master orbit table is. Every script imports it</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
+</code></pre></div>
+
+<p>and uses its names, such as <code>hera.ORBIT_PERIOD_H</code> or <code>hera.DART_SHAPES</code>, never numbers typed
+into the script. Change a number there and every script that uses it follows. The file also
+holds the Hera team's measurements of the two bodies, their orbit and the debris, each with its
+uncertainty and source; its last section, <em>What BASCO's runs use</em>, picks the ones the scripts
+take.</p>
+<p>The file holds restricted Hera data, so it stays on your computer: it is not in git, and it is
+not part of this site. <code>python3 tools/dev.py setup</code> puts <code>data/</code> on Python's import path, so
+<code>import hera_system</code> works from any folder.</p>
+<h2 id="step-2-what-the-environment-is-made-of">Step 2. What the environment is made of</h2>
+<p>Tutorial 1 built its environment with</p>
+<div class="codehilite"><pre><span></span><code><span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p>Each argument is one choice about the bodies:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>What it sets</th>
+<th>Current</th>
+<th>If you leave it out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shapes=</code></td>
+<td>The shape models of Didymos and Dimorphos: their gravity on the particles, and the surfaces they impact.</td>
+<td><code>hera.DART_SHAPES</code> (DART SPC v003 Didymos, 729 m, and DART v004 Dimorphos), or <code>hera.SHAPES</code> (the Hera models, restricted)</td>
+<td><code>data/shapes</code>: an old radar model of Didymos (Naidu et al. 2020, scaled to 761 m) with the DART Dimorphos. <strong>Old.</strong></td>
+</tr>
+<tr>
+<td><code>masses=</code></td>
+<td>The masses of (Didymos, Dimorphos) in kg.</td>
+<td><code>None</code> with the DART shapes; <code>hera.MASSES_KG</code> (the Hera case) with the Hera shapes</td>
+<td>The Hera paper's masses.</td>
+</tr>
+<tr>
+<td><code>period_h=</code></td>
+<td>The orbit period. The distance between the bodies is solved so that their orbit has this period, for the shapes and masses in use.</td>
+<td><code>hera.ORBIT_PERIOD_H</code></td>
+<td>The Hera paper's distance as published, whatever the bodies. <strong>Old.</strong></td>
+</tr>
+<tr>
+<td><code>mean_over_orbits=</code></td>
+<td>Makes <code>period_h</code> the mean period over the first N orbits of the propagated binary, instead of that of the circular orbit used to place the bodies (<a href="theory-binary.html#mean-period">the mean period</a>).</td>
+<td>Optional</td>
+<td>The period of the circular orbit, as the paper does.</td>
+</tr>
+<tr>
+<td><code>state=</code></td>
+<td>How the binary starts: orbit and rotation of the bodies.</td>
+<td><code>"AC2"</code>: after DART, Dimorphos tumbling a little (<a href="theory-binary.html#initial-states">the four states</a>)</td>
+<td><code>"AC2"</code></td>
+</tr>
+<tr>
+<td><code>gravity=</code></td>
+<td>How the gravity of each body on a particle is computed.</td>
+<td><code>"polyhedral"</code>, exact for a body of uniform density; <code>"hou"</code>, a series as good beyond about twice a body's Brillouin radius, and faster (<a href="theory-gravity.html#which-model">which model</a>)</td>
+<td><code>"polyhedral"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The two pairs of shapes and masses are the two models of the system that examples 10 and 11
+compare: the DART models with the Hera paper's masses, and the Hera models with the masses of
+the Hera case. Results with the Hera models or masses are restricted, like the file they come
+from.</p>
+<h2 id="step-3-why-it-matters-one-number">Step 3. Why it matters: one number</h2>
+<p>How much can the shape model change? Here is one number that decides what happens to a
+particle at rest on the ground: the net pull into the ground, from the body's gravity, its
+spin, and the tide of the other body. Create <code>my_scripts/old_and_new_didymos.py</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Why the shape model matters: the net pull into the ground on the Didymos equator, with the</span>
+<span class="sd">old radar model of Didymos and with the DART SPC v003 model, at four longitudes.</span>
+
+<span class="sd">Positive: a particle at rest on the ground is held down. Negative: the spin and the tide of</span>
+<span class="sd">Dimorphos win, and it is flung off. Nothing is propagated; this takes seconds.</span>
+
+<span class="sd">Run:  python my_scripts/old_and_new_didymos.py   (from the BASCO folder, after source tools/activate)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">old</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">)</span>  <span class="c1"># the defaults: the radar Didymos, the paper&#39;s state</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;longitude from the       net pull into the ground [m/s^2]&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;point facing Dimorphos   radar model    DART v003&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">offset</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">270</span><span class="p">):</span>
+    <span class="n">pulls</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">environment</span> <span class="ow">in</span> <span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="n">new</span><span class="p">):</span>
+        <span class="n">longitude</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">longitude_facing_other</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="n">offset</span>
+        <span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span>
+        <span class="n">pulls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">environment</span><span class="o">.</span><span class="n">effective_gravity</span><span class="p">(</span><span class="n">site</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">offset</span><span class="si">:</span><span class="s2">10d</span><span class="si">}</span><span class="s2"> deg          </span><span class="si">{</span><span class="n">pulls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">10.2e</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">pulls</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">10.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Before you run it, guess: does a particle resting on the equator of Didymos stay there?</p>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/old_and_new_didymos.py
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>longitude from the       net pull into the ground [m/s^2]
+point facing Dimorphos   radar model    DART v003
+         0 deg           -2.75e-05     3.71e-06
+        90 deg           -1.31e-05     2.16e-05
+       180 deg           -8.86e-06     1.73e-05
+       270 deg           -1.86e-05     2.35e-05
+</code></pre></div>
+
+<p>With the old radar model the net pull is negative at all four longitudes: Didymos spins fast,
+and on that model its equator is wide enough that the spin wins and a particle at rest is flung
+off. With the DART model it is held down everywhere, if only just where it faces Dimorphos. A
+launch from the Didymos equator therefore ends very differently in the two models. A library
+made with the defaults is not a slightly less accurate version of an up-to-date one; it can be
+a different answer.</p>
+<h2 id="step-4-what-did-my-library-use">Step 4. What did my library use?</h2>
+<p>Every library records what it was made with in <code>trajectories.json</code>. Open
+<code>results/first_library/trajectories.json</code> in your editor; its <code>environment</code> part reads</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;bodies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;Dimorphos&quot;</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;masses_kg&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="mf">525852763514.02</span><span class="p">,</span>
+<span class="w">    </span><span class="mf">4539936844.07</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;G&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">6.674e-11</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;gravity&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;polyhedral&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;mutual_order&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;backend&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ad&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;state&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;period_h&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">11.3674</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;mean_over_orbits&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;initial_separation_m&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">1123.4078994095628</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;shape_folder&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;data/shapes/dart_v003&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;triangles&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="mi">5120</span><span class="p">,</span>
+<span class="w">    </span><span class="mi">6000</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;sun&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;shadow&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>shape_folder</code> and <code>period_h</code> say it is up to date; <code>initial_separation_m</code> is the distance
+between the bodies that <code>period_h</code> solved for. The trajectory viewer shows the same record:
+the <strong>i</strong> next to a library in its list.</p>
+<p>A library made with the defaults has <code>"shape_folder": "data/shapes"</code>, <code>"period_h": null</code> and
+the paper's distance, 1123.84 m instead of 1123.41 m. With the DART shapes the distance moves
+by less than half a metre; <code>period_h</code> is what keeps the orbit's period right whichever shapes
+and masses you use, and the record then says which period it was.</p>
+<h2 id="step-5-check-every-library">Step 5. Check every library</h2>
+<p>Looking at each file by hand does not scale. This script reads the record of every library
+under <code>results</code> and says which are up to date. Create <code>my_scripts/check_libraries.py</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Which saved libraries are up to date? One line for every library under results/.</span>
+
+<span class="sd">A library is up to date here when its Didymos and Dimorphos are the DART or the Hera shape</span>
+<span class="sd">models and its binary was solved for the orbit period of the Hera system file. Every library</span>
+<span class="sd">records its inputs in trajectories.json (&quot;environment&quot;); this reads that record.</span>
+
+<span class="sd">Run:  python my_scripts/check_libraries.py   (from the BASCO folder, after source tools/activate)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
+
+<span class="n">RESULTS</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results&quot;</span><span class="p">)</span>
+<span class="n">CURRENT_SHAPES</span> <span class="o">=</span> <span class="p">(</span><span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">SHAPES</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>  <span class="c1"># &quot;dart_v003&quot;, &quot;hera_v001&quot;</span>
+
+<span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">RESULTS</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">&quot;trajectories.json&quot;</span><span class="p">)):</span>
+    <span class="n">environment</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;environment&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">environment</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;?    </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">: saved before libraries recorded their inputs&quot;</span><span class="p">)</span>
+        <span class="k">continue</span>
+    <span class="n">shapes</span> <span class="o">=</span> <span class="n">environment</span><span class="p">[</span><span class="s2">&quot;shape_folder&quot;</span><span class="p">]</span>  <span class="c1"># &quot;data/shapes&quot; holds the old radar Didymos</span>
+    <span class="n">period_h</span> <span class="o">=</span> <span class="n">environment</span><span class="p">[</span><span class="s2">&quot;period_h&quot;</span><span class="p">]</span>  <span class="c1"># None: the paper&#39;s separation, not solved again</span>
+    <span class="n">hera_case</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">m</span> <span class="o">/</span> <span class="n">h</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-9</span> <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">environment</span><span class="p">[</span><span class="s2">&quot;masses_kg&quot;</span><span class="p">],</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASSES_KG</span><span class="p">))</span>
+    <span class="n">up_to_date</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">shapes</span><span class="p">)</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">CURRENT_SHAPES</span> <span class="ow">and</span> <span class="n">period_h</span> <span class="o">==</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;ok&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">up_to_date</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;OLD&#39;</span><span class="si">:</span><span class="s2">4s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">: shapes </span><span class="si">{</span><span class="n">shapes</span><span class="si">}</span><span class="s2">,&quot;</span>
+        <span class="sa">f</span><span class="s2">&quot; masses </span><span class="si">{</span><span class="s1">&#39;Hera case&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">hera_case</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;not the Hera case&#39;</span><span class="si">}</span><span class="s2">, period_h </span><span class="si">{</span><span class="n">period_h</span><span class="si">}</span><span class="s2">,&quot;</span>
+        <span class="sa">f</span><span class="s2">&quot; Sun </span><span class="si">{</span><span class="s1">&#39;yes&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">environment</span><span class="p">[</span><span class="s1">&#39;sun&#39;</span><span class="p">]</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;no&#39;</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/check_libraries.py
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>OLD  results/archive/old_data/examples/bed1_dimorphos_equator: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+OLD  results/archive/old_data/examples/compare_gravity_models/hou_no_brillouin_check: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+OLD  results/archive/old_data/examples/compare_gravity_models/polyhedral: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+?    results/archive/old_data/examples/launch_from_surface: saved before libraries recorded their inputs
+OLD  results/archive/old_data/examples/orbits_around_the_binary: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+?    results/archive/old_data/milani_bed1/didymos_equator: saved before libraries recorded their inputs
+OLD  results/archive/old_data/milani_bed1/didymos_pole: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+OLD  results/archive/old_data/milani_bed1/dimorphos_equator: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+OLD  results/archive/old_data/milani_bed1/dimorphos_pole: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+OLD  results/archive/old_data/pdc_2027_abstract_figure/bed1: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+?    results/archive/old_data/pdc_2027_abstract_figure/bed1_didymos: saved before libraries recorded their inputs
+OLD  results/archive/old_data/pdc_2027_abstract_figure/low_speed: shapes data/shapes, masses not the Hera case, period_h None, Sun no
+ok   results/didymos_equator_launches/lon000/dart_v003: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches/lon000/hera_v001: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches/lon090/dart_v003: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches/lon090/hera_v001: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches/lon180/dart_v003: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches/lon180/hera_v001: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches/lon270/dart_v003: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches/lon270/hera_v001: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun no
+ok   results/didymos_equator_launches_sun/lon000/hera_v001_sun: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun yes
+ok   results/didymos_equator_launches_sun/lon090/hera_v001_sun: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun yes
+ok   results/didymos_equator_launches_sun/lon180/hera_v001_sun: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun yes
+ok   results/didymos_equator_launches_sun/lon270/hera_v001_sun: shapes data/shapes/hera_v001, masses Hera case, period_h 11.3674, Sun yes
+ok   results/first_libraries/far_side/no_sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/first_libraries/far_side/sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun yes
+ok   results/first_libraries/near_side/no_sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/first_libraries/near_side/sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun yes
+ok   results/first_libraries_1mm/far_side/no_sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/first_libraries_1mm/far_side/sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun yes
+ok   results/first_libraries_1mm/near_side/no_sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+ok   results/first_libraries_1mm/near_side/sun: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun yes
+ok   results/first_library: shapes data/shapes/dart_v003, masses not the Hera case, period_h 11.3674, Sun no
+</code></pre></div>
+
+<p><code>OLD</code> libraries use the radar Didymos and the paper's distance; here they are the ones kept in
+<code>results/archive/old_data</code>, made by examples 1 to 9. <code>?</code> marks libraries saved before libraries
+recorded their inputs: their <code>trajectories.npz</code> still holds the shape models used
+(<code>shape0_vertices</code>, with 1000 vertices for the radar Didymos), so they can be checked by hand.</p>
+<h2 id="the-trap-the-defaults">The trap: the defaults</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">)</span>  <span class="c1"># old: radar Didymos, the paper&#39;s distance</span>
+</code></pre></div>
+
+<p>works without an error and gives the old model. The particle examples 1 to 9 build their
+environment this way (4 and 7 only read what the others saved), so their libraries are old. Write the inputs out every time:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># The DART models, with the Hera paper&#39;s masses:</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span>
+<span class="p">)</span>
+<span class="c1"># The Hera models, with the masses of the Hera case (restricted results):</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">MASSES_KG</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details>
+<summary>1. A script has <code>bp.didymos_environment(state="AC2", gravity="hou")</code>. Are its libraries up to date?</summary>
+<p>No. Without <code>shapes=</code> it uses the radar Didymos, and without <code>period_h=</code> the paper's distance.
+The gravity model is a separate choice.</p>
+</details>
+<details>
+<summary>2. You want the Hera case. Which arguments do you write?</summary>
+<p><code>shapes=hera.SHAPES</code>, <code>masses=hera.MASSES_KG</code> and <code>period_h=hera.ORBIT_PERIOD_H</code>.</p>
+</details>
+<details>
+<summary>3. Someone sends you a library folder. How do you find out what it was made with?</summary>
+<p>Open its <code>trajectories.json</code> and read <code>environment</code>, or press its <strong>i</strong> in the trajectory
+viewer. If it has no <code>environment</code>, it was saved before libraries recorded their inputs: look at
+the shape models in its <code>trajectories.npz</code>.</p>
+</details>
+<details>
+<summary>4. Why give <code>period_h</code> even with the DART shapes, where it moves the bodies by under a metre?</summary>
+<p>It solves the distance for whatever shapes and masses are in use, so the orbit keeps the right
+period when you change them, and the library records which period it was. Without it the
+paper's distance is kept for any bodies.</p>
+</details>
+<h2 id="next">Next</h2>
+<p><a href="tutorial.html">Tutorial 3: a first study, step by step</a>: a real question, grown one step at a
+time from one site to two sites, with and without the Sun.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-first-library.html"><span>← Previous</span>Tutorial 1: your first library</a><a href="tutorial.html"><span>Next →</span>Tutorial 3: a first study, step by step</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/818651d1ad0f0e4031d6a9da774fdf2900e0975d/src/basco/__init__.py">Source 818651d</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#the-hera-system-file">Step 1. The Hera system file</a><a class="toc-h2" href="#step-2-what-the-environment-is-made-of">Step 2. What the environment is made of</a><a class="toc-h2" href="#step-3-why-it-matters-one-number">Step 3. Why it matters: one number</a><a class="toc-h2" href="#step-4-what-did-my-library-use">Step 4. What did my library use?</a><a class="toc-h2" href="#step-5-check-every-library">Step 5. Check every library</a><a class="toc-h2" href="#the-trap-the-defaults">The trap: the defaults</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-inputs.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

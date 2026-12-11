@@ -1,11 +1,11 @@
 {
-  "source_revision": "491311bf69661dffbab314121fc9aaaae1a9b068",
+  "source_revision": "818651d1ad0f0e4031d6a9da774fdf2900e0975d",
   "source_hash": "3135712b4e4c54f70fec7bf56b93606d97aab08d241ecc497be71329a24e7cc9",
-  "guide_chapters": 55,
-  "html_pages": 225,
+  "guide_chapters": 58,
+  "html_pages": 228,
   "api_symbols": 1989,
   "module_pages": 164,
-  "search_entries": 3731,
+  "search_entries": 3760,
   "copied_figures": [
     "docs/assets/hera/consider-histories/hera_consider_gravity.png",
     "docs/assets/hera/consider-histories/hera_mass_history.png",
@@ -70,6 +70,7 @@
     "docs/assets/tumbling/ac3/angles.png",
     "docs/assets/tumbling/ac3/body_axes.png",
     "docs/assets/tumbling/ac3/spin.png",
+    "docs/assets/tutorial/first_library_trajectories.png",
     "docs/assets/tutorial/impact_map_v2_1mm_far_sun.png",
     "docs/assets/tutorial/outcomes_1mm_far_no_sun.png",
     "docs/assets/tutorial/outcomes_1mm_far_sun.png",

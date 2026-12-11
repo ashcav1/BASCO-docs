@@ -1,69 +1,148 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Write your own libraries · BASCO</title><meta name="description" content="A script of your own for a large set of runs: settings at the top, one library per case, read again when nothing changed, then the trajectory viewer."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Write your own libraries · BASCO</title><meta name="description" content="A checklist for a library of your own, with the current inputs: the environment, where the runs start, the table, propagate into a folder, and a look at it."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
 <body data-page-title="Write your own libraries"><a class="skip-link" href="#main-content">Skip to content</a>
-<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="tutorial.html">Tutorial: a first study, step by step</a><a href="tutorial-lmgc90-ejecta.html">Tutorial: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial: compare ejecta with the catalogue</a><a href="particle-simulation.html">How the particle simulation works</a><a href="write-your-own-libraries.html" aria-current="page">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
-<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Getting started</span><span>/</span><span>Write your own libraries</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/write-your-own-libraries.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
-<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Write your own libraries</h1><p>A library is one saved folder: the runs of one table of initial conditions in one environment.
-A run is one particle's trajectory. Give <code>propagate</code> a folder, and the same script propagates
-the first time and reads the saved library every later time, as long as its inputs are the
-same. The <a href="viewer.html">trajectory viewer</a> then shows any library you saved.</p>
-<h2 id="a-script">A script</h2>
-<p>Copy this into a file, change the settings at the top, and run it with <code>python my_study.py</code>
-after <code>source tools/activate</code>.</p>
-<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Launches from two sites on Dimorphos, with and without the Sun.&quot;&quot;&quot;</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Particle tutorials" open><summary>Particle tutorials</summary><a href="tutorial-first-library.html">Tutorial 1: your first library</a><a href="tutorial-inputs.html">Tutorial 2: up-to-date inputs</a><a href="tutorial.html">Tutorial 3: a first study, step by step</a><a href="tutorial-look.html">Tutorial 4: look at your libraries</a><a href="tutorial-lmgc90-ejecta.html">Tutorial 5: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial 6: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial 7: compare ejecta with the catalogue</a><a href="write-your-own-libraries.html" aria-current="page">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="particle-simulation.html">How the particle simulation works</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Particle tutorials</span><span>/</span><span>Write your own libraries</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/write-your-own-libraries.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Write your own libraries</h1><p>A checklist for a study of your own, after the <a href="tutorial-first-library.html">tutorials</a>. Every
+library comes from the same five choices. Make them at the top of a script, then propagate into
+a folder of its own. Names that start with <code>hera.</code> come from the
+<a href="tutorial-inputs.html#the-hera-system-file">Hera system file</a>: write those, never the numbers.</p>
+<h2 id="1-the-environment-the-bodies-and-their-forces">1. The environment: the bodies and their forces</h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
 
-<span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/my_study&quot;</span><span class="p">)</span>
-<span class="n">SITES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;equator&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">180.0</span><span class="p">),</span> <span class="s2">&quot;pole&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">89.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)}</span>  <span class="c1"># latitude, longitude [deg]</span>
-<span class="n">SPEEDS_CM_S</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
-<span class="n">ELEVATIONS_DEG</span> <span class="o">=</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">90</span><span class="p">]</span>
-<span class="n">AZIMUTHS_DEG</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">270</span><span class="p">]</span>
-<span class="n">HOURS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">8</span>
-<span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">DENSITY_KG_M3</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">2760</span>  <span class="c1"># the particles: spheres</span>
-<span class="n">SUN_LATITUDE_DEG</span><span class="p">,</span> <span class="n">SUN_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">SUN_DISTANCE_AU</span> <span class="o">=</span> <span class="o">-</span><span class="mf">8.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.04</span>
-
-<span class="n">launches</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">surface_launches</span><span class="p">(</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">SPEEDS_CM_S</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ELEVATIONS_DEG</span><span class="p">,</span> <span class="n">AZIMUTHS_DEG</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span>
-    <span class="n">area_to_mass_m2_kg</span><span class="o">=</span><span class="mi">3</span> <span class="o">/</span> <span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">DENSITY_KG_M3</span> <span class="o">*</span> <span class="n">RADIUS_M</span><span class="p">),</span>
-    <span class="n">diameter_m</span><span class="o">=</span><span class="mi">2</span> <span class="o">*</span> <span class="n">RADIUS_M</span><span class="p">,</span> <span class="n">mass_kg</span><span class="o">=</span><span class="mi">4</span> <span class="o">/</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">RADIUS_M</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="n">DENSITY_KG_M3</span><span class="p">,</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span>                      <span class="c1"># the tilts and spins of the paper&#39;s state AC0 to AC3</span>
+    <span class="n">shapes</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span><span class="p">,</span>          <span class="c1"># or hera.SHAPES (restricted): the two shape models</span>
+    <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">,</span>     <span class="c1"># the separation is solved for this orbit period</span>
+    <span class="c1"># masses=hera.MASSES_KG,          # the Hera case (restricted); left out: the paper&#39;s masses</span>
+    <span class="c1"># mean_over_orbits=10,            # make period_h the mean over the first 10 orbits</span>
+    <span class="c1"># gravity=&quot;polyhedral&quot;,           # the default; &quot;hou&quot; only outside the Brillouin spheres</span>
 <span class="p">)</span>
-<span class="n">without_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">)</span>
-<span class="n">with_sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">)</span>
-<span class="n">sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">FixedSun</span><span class="o">.</span><span class="n">from_orbit</span><span class="p">(</span><span class="n">with_sun</span><span class="p">,</span> <span class="n">SUN_LATITUDE_DEG</span><span class="p">,</span> <span class="n">SUN_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">SUN_DISTANCE_AU</span><span class="p">)</span>
-<span class="n">with_sun</span><span class="o">.</span><span class="n">add_sun</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">SolarForces</span><span class="p">(</span><span class="n">sun</span><span class="p">),</span> <span class="n">shadow</span><span class="o">=</span><span class="s2">&quot;sphere&quot;</span><span class="p">)</span>
-
-<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span> <span class="ow">in</span> <span class="n">SITES</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="k">for</span> <span class="n">case</span><span class="p">,</span> <span class="n">environment</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;no_sun&quot;</span><span class="p">:</span> <span class="n">without_sun</span><span class="p">,</span> <span class="s2">&quot;sun&quot;</span><span class="p">:</span> <span class="n">with_sun</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-        <span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">propagate</span><span class="p">(</span>
-            <span class="n">environment</span><span class="p">,</span> <span class="n">launches</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="n">site</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="n">HOURS</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">WORKERS</span><span class="p">,</span>
-            <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Dimorphos </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">case</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;_&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; &#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-            <span class="n">folder</span><span class="o">=</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">name</span> <span class="o">/</span> <span class="n">case</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">case</span><span class="p">,</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
 </code></pre></div>
 
-<p>The case without the Sun warns that its particles' area-to-mass ratio does nothing there;
-that is what is meant. Each <code>propagate(..., folder=...)</code> gives one library. Run the script again and every library is
-read, in seconds. Change a setting without changing the folders, and <code>propagate</code> stops at the
-first library whose inputs differ and says what differs: give the new case folders of its own
-(a new <code>OUTPUT</code>, say), or delete the old libraries.</p>
-<h2 id="what-decides-whether-a-library-is-read-again">What decides whether a library is read again</h2>
-<p>The library's <strong>fingerprint</strong>: a SHA-256 digest of every input, which is the environment (the
-bodies, masses, shape models, gravity model, state), the Sun and its forces, the initial
-conditions (with any area-to-mass ratio and reflectivity), the site, the propagation time, the
-cadence, the largest step and the batch size. The label is not an input: a new label is
-written into the library that is read.</p>
-<p>A folder that holds a library of other inputs is not overwritten. <code>propagate</code> stops and says
-what differs; give the new case a folder of its own, or delete the old one.</p>
-<p>A propagation that stops (a closed laptop, an error) leaves its finished batches in
+<ul>
+<li>[ ] <code>shapes=</code> and <code>period_h=</code> given. Without them you get the old radar Didymos and the
+      paper's separation (<a href="tutorial-inputs.html#the-trap-the-defaults">tutorial 2</a>).</li>
+<li>[ ] The Sun, if wanted (below).</li>
+<li>[ ] Two libraries whose environments differ in anything are two models in the viewer.</li>
+</ul>
+<p><strong>The Sun.</strong> An environment has no Sun until you add one
+(<a href="tutorial.html#step-3-add-the-sun">tutorial 3, step 3</a>):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">sun_direction</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_FROM_SUN_AU</span><span class="p">[</span><span class="s2">&quot;2026-12-15&quot;</span><span class="p">])</span>  <span class="c1"># Didymos to the Sun [au]</span>
+<span class="n">latitude</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">subsolar_latitude</span><span class="p">(</span>
+    <span class="n">sun_direction</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LONGITUDE_DEG</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_POLE_LATITUDE_DEG</span>
+<span class="p">)</span>
+<span class="n">sun</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">FixedSun</span><span class="o">.</span><span class="n">from_orbit</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">sun_direction</span><span class="p">))</span>
+<span class="n">environment</span><span class="o">.</span><span class="n">add_sun</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">SolarForces</span><span class="p">(</span><span class="n">sun</span><span class="p">),</span> <span class="n">shadow</span><span class="o">=</span><span class="s2">&quot;sphere&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>SolarForces</code> switches on the Sun's tide on the particles and the binary and the pressure of its
+light on each particle with an area over mass, a = C_R P(1 au) (1 au / d)² A/m away from the
+Sun, except in a body's shadow (<code>"sphere"</code>: its Brillouin sphere; <code>"mesh"</code>: its shape model;
+<code>"none"</code>). <code>SolarForces(sun, srp=False)</code> keeps only the tide, <code>gravity=False</code> only the push.
+<code>FixedSun.from_orbit</code> takes the Sun's latitude above the orbit plane and its longitude from the
+secondary at the start (0: behind Dimorphos as seen from Didymos). Another date: add it to
+<code>DIDYMOS_FROM_SUN_AU</code> from JPL Horizons (tutorial 3, step 3).</p>
+<h2 id="2-where-the-runs-start-the-frame-of-the-table">2. Where the runs start: the frame of the table</h2>
+<ul>
+<li>[ ] <strong>At a surface site:</strong> <code>site = environment.site("Dimorphos", latitude, longitude,
+      name="...")</code> and <code>propagate(..., site=site)</code>. The table is in the site's east-north-up
+      frame, from the site point, with velocities relative to the ground.
+      <code>environment.longitude_facing_other("Dimorphos")</code> gives the longitude that faces Didymos.</li>
+<li>[ ] <strong>In a body's fixed frame:</strong> <code>propagate(..., body="Didymos")</code>. The table is in that
+      body's frame, from its centre of mass, with velocities relative to the turning body.</li>
+<li>[ ] <strong>In the inertial frame:</strong> neither <code>site</code> nor <code>body</code>.</li>
+</ul>
+<h2 id="3-the-table-of-initial-conditions">3. The table of initial conditions</h2>
+<p>One row per run, in one of three ways:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Launches from a site in every combination of speed, elevation and azimuth.</span>
+<span class="n">launches</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">surface_launches</span><span class="p">(</span><span class="n">speeds_m_s</span><span class="p">,</span> <span class="n">elevations_deg</span><span class="p">,</span> <span class="n">azimuths_deg</span><span class="p">,</span> <span class="n">height_m</span><span class="p">)</span>
+
+<span class="c1"># A CSV file of your own: the columns name, x_m, y_m, z_m, vx_m_s, vy_m_s, vz_m_s.</span>
+<span class="n">launches</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">read_initial_conditions</span><span class="p">(</span><span class="s2">&quot;data/my_launches.csv&quot;</span><span class="p">)</span>
+
+<span class="c1"># Arrays: positions (N, 3) in m and velocities (N, 3) in m/s, and any extra columns.</span>
+<span class="n">launches</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">InitialConditions</span><span class="p">(</span><span class="n">position</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;size_class&quot;</span><span class="p">:</span> <span class="n">sizes</span><span class="p">})</span>
+</code></pre></div>
+
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>area_to_mass_m2_kg</code></td>
+<td>Radiation pressure, with the Sun on. None: no radiation pressure. A sphere of radius r and density ρ: 3 / (4 ρ r), with ρ = <code>hera.BULK_DENSITY_KG_M3</code>.</td>
+</tr>
+<tr>
+<td><code>reflectivity</code></td>
+<td>C_R, 1 by default (all light absorbed); 2 reflects it all straight back.</td>
+</tr>
+<tr>
+<td><code>diameter_m</code>, <code>mass_kg</code></td>
+<td>Recorded only: Diameter (cm) and Mass (g) in table.csv and the viewer. Adding them later does not propagate a library again.</td>
+</tr>
+<tr>
+<td>any other</td>
+<td>Kept as it is: a column of table.csv and of the viewer's table, and a filter.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>surface_launches</code> takes the first four as <code>area_to_mass_m2_kg=</code>, <code>reflectivity=</code>,
+<code>diameter_m=</code> and <code>mass_kg=</code>, the same for every launch. A CSV file or <code>columns=</code> can give one
+value per run. A launch straight up is made once per speed, named <code>..._a0</code>.</p>
+<ul>
+<li>[ ] Every start at least a few tens of centimetres above the ground (<code>height_m</code>), so that
+      none starts inside the shape model.</li>
+</ul>
+<h2 id="4-propagate-into-a-folder-of-its-own">4. Propagate into a folder of its own</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">propagate</span><span class="p">(</span>
+    <span class="n">environment</span><span class="p">,</span> <span class="n">launches</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="n">site</span><span class="p">,</span>
+    <span class="n">duration_s</span><span class="o">=</span><span class="mi">24</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">,</span>   <span class="c1"># how long, unless a run impacts or escapes first</span>
+    <span class="n">cadence_s</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>           <span class="c1"># seconds between saved states (what the viewer draws)</span>
+    <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>              <span class="c1"># batches propagated at once; leave a core or two free</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Dimorphos, near side, sun&quot;</span><span class="p">,</span>  <span class="c1"># titles and the viewer&#39;s names</span>
+    <span class="n">folder</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/my_study/near_side/sun&quot;</span><span class="p">),</span>  <span class="c1"># one folder per library</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<ul>
+<li>[ ] One folder per site and per case. A new case (another size, another date, another
+      environment) gets folders of its own: put the setting you change into the folder name.</li>
+<li>[ ] One library first, small and short (tutorial 1), checked, before the whole study.</li>
+</ul>
+<p><strong>What decides whether a library is read again.</strong> The library's <strong>fingerprint</strong>: a SHA-256
+digest of every input, which is the environment (the bodies, masses, shape models with their
+faces, gravity model, mutual order, state), the Sun and its forces, the initial conditions
+(with any area-to-mass ratio and reflectivity), the site, the propagation time, the cadence,
+the largest step and the batch size (<a href="theory-libraries.html#fingerprint">how</a>). The label is not
+an input: a new label is written into the library that is read. A folder that holds a library
+of other inputs is not overwritten: <code>propagate</code> stops and says what differs.</p>
+<p><strong>A propagation that stops</strong> (a closed laptop, an error) leaves its finished batches in
 <code>folder/checkpoints</code>; the same line continues from there and deletes them once the library is
 saved.</p>
+<h2 id="5-look-at-it">5. Look at it</h2>
+<p>Open the <a href="viewer.html">trajectory viewer</a> and choose the folder that holds your libraries, or
+write a page with them inside:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">write_viewer_page</span><span class="p">([</span><span class="n">folder_a</span><span class="p">,</span> <span class="n">folder_b</span><span class="p">],</span> <span class="s2">&quot;results/my_study/compare_3d.html&quot;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">write_viewer_page</span><span class="p">({</span><span class="s2">&quot;near side&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">near_a</span><span class="p">,</span> <span class="n">near_b</span><span class="p">],</span> <span class="s2">&quot;far side&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">far_a</span><span class="p">,</span> <span class="n">far_b</span><span class="p">]},</span>
+                     <span class="s2">&quot;results/my_study/compare_3d.html&quot;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A list gives one site; a dictionary gives the sites by name, with the same models at each.
+Libraries at the same site are compared launch by launch (runs of the same name). A library
+saved before the viewer existed gets its <code>viewer.json</code> with <code>bp.write_viewer_files("results")</code>.
+For figures, read a library in another script with <code>bp.load_trajectories(folder)</code>
+(<a href="tutorial-look.html#step-4-figures-from-a-saved-library-without-propagating">tutorial 4</a>).</p>
+<ul>
+<li>[ ] Check what the library used: <code>check_libraries.py</code> of
+      <a href="tutorial-inputs.html#step-5-check-every-library">tutorial 2</a> lists every library
+      under <code>results</code> with its shape models, masses, period and Sun.</li>
+</ul>
 <h2 id="what-a-library-holds">What a library holds</h2>
 <div class="table-scroll"><table>
 <thead>
@@ -75,7 +154,7 @@ saved.</p>
 <tbody>
 <tr>
 <td><code>trajectories.json</code></td>
-<td>The label, the bodies, the settings, the environment (masses, gravity model, shape folder, state, Sun), the fingerprint, when it was saved and the BASCO commit</td>
+<td>The label, the bodies, the settings, the environment (masses, gravity model, shape folder, state, period, Sun), the fingerprint, when it was saved and the BASCO commit</td>
 </tr>
 <tr>
 <td><code>trajectories.npz</code></td>
@@ -95,32 +174,16 @@ saved.</p>
 </tr>
 </tbody>
 </table></div>
-<p><code>bp.load_trajectories(folder)</code> reads a library in any other script, for figures:
-<a href="particle-simulation.html#plot-again-without-propagating">How the particle simulation works</a>.</p>
-<h2 id="the-sun">The Sun</h2>
-<p>An environment has no Sun unless you add one: <code>environment.add_sun(bp.SolarForces(sun),
-shadow="sphere")</code>. That switches on the Sun's tide on the particles and on the binary, and the
-pressure of its light on each particle (the cannonball model, a = C_R P(1 au) (1 au / d)² A/m,
-away from the Sun) except in the shadow of a body (<code>"sphere"</code>: its Brillouin sphere;
-<code>"mesh"</code>: its shape model; or <code>"none"</code>). A
-sphere of radius r and density ρ has A/m = 3 / (4 ρ r). <code>diameter_m=</code> and <code>mass_kg=</code> of
-<code>surface_launches</code> record the size and mass assumed: they become columns of table.csv and of
-the trajectory viewer's table, and only A/m enters the propagation, so adding them to a script
-later does not propagate its libraries again. <code>SolarForces(sun, srp=False)</code> and its other
-switches turn single effects off.</p>
-<p><code>FixedSun.from_orbit(environment, latitude, longitude, distance_au)</code> places the Sun by its
-latitude above the binary's orbit plane and its longitude from the secondary at the start (0:
-behind the secondary as seen from the primary). <code>subsolar_latitude(sun_direction,
-pole_longitude, pole_latitude)</code> gives that latitude from the Sun's direction in ecliptic axes
-(from JPL Horizons) and the published pole of the orbit.
-<a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/examples/particles/11_didymos_equator_launches_with_the_sun.py">11_didymos_equator_launches_with_the_sun.py</a>
-does this for 2026-12-15; its docstring gives the sources.</p>
-<h2 id="show-them">Show them</h2>
-<p>Open the <a href="viewer.html">trajectory viewer</a> and choose <code>results/my_study</code>; or write a page with the
-libraries inside, to send or keep:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">write_viewer_page</span><span class="p">(</span>
-    <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">name</span> <span class="o">/</span> <span class="s2">&quot;no_sun&quot;</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">name</span> <span class="o">/</span> <span class="s2">&quot;sun&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SITES</span><span class="p">},</span>
-    <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;compare_3d.html&quot;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Launches from Dimorphos&quot;</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="particle-simulation.html"><span>← Previous</span>How the particle simulation works</a><a href="trajectory-viewer.html"><span>Next →</span>Trajectory viewer</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/491311bf69661dffbab314121fc9aaaae1a9b068/src/basco/__init__.py">Source 491311b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#a-script">A script</a><a class="toc-h2" href="#what-decides-whether-a-library-is-read-again">What decides whether a library is read again</a><a class="toc-h2" href="#what-a-library-holds">What a library holds</a><a class="toc-h2" href="#the-sun">The Sun</a><a class="toc-h2" href="#show-them">Show them</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/write-your-own-libraries.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<h2 id="whole-studies-to-copy">Whole studies to copy</h2>
+<ul>
+<li><code>first_libraries.py</code> of <a href="tutorial.html#the-script-in-full">tutorial 3</a>: two sites, with and
+  without the Sun, one day.</li>
+<li><a href="https://github.com/ashcav1/BASCO/blob/818651d1ad0f0e4031d6a9da774fdf2900e0975d/examples/particles/11_didymos_equator_launches_with_the_sun.py">11_didymos_equator_launches_with_the_sun.py</a>:
+  492 launches at four sites on the Didymos equator over seven days, with the Sun.</li>
+<li><a href="tutorial-lmgc90-ejecta.html">Tutorial 5</a> (a table from another program, one library per
+  impact) and <a href="tutorial-master-orbits.html">tutorial 6</a> (states at their own epochs, grouped by
+  the Sun).</li>
+</ul>
+<p>Examples 1 to 9 under <code>examples/particles</code> build their environments from the defaults: they
+use the old inputs. Copy their figures and steps, not their environments.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-compare-with-catalogue.html"><span>← Previous</span>Tutorial 7: compare ejecta with the catalogue</a><a href="trajectory-viewer.html"><span>Next →</span>Trajectory viewer</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/818651d1ad0f0e4031d6a9da774fdf2900e0975d/src/basco/__init__.py">Source 818651d</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#1-the-environment-the-bodies-and-their-forces">1. The environment: the bodies and their forces</a><a class="toc-h2" href="#2-where-the-runs-start-the-frame-of-the-table">2. Where the runs start: the frame of the table</a><a class="toc-h2" href="#3-the-table-of-initial-conditions">3. The table of initial conditions</a><a class="toc-h2" href="#4-propagate-into-a-folder-of-its-own">4. Propagate into a folder of its own</a><a class="toc-h2" href="#5-look-at-it">5. Look at it</a><a class="toc-h2" href="#what-a-library-holds">What a library holds</a><a class="toc-h2" href="#whole-studies-to-copy">Whole studies to copy</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/write-your-own-libraries.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
