@@ -63,12 +63,16 @@ row per flight of every thrown stone). Nothing is ever written to the workbook.<
 <span class="n">MEAN_OVER_ORBITS</span> <span class="o">=</span> <span class="mi">6</span>  <span class="c1"># so the binary&#39;s mean over its first 6 orbits (3 days) is made that</span>
 
 <span class="c1"># The first impacts: these LMGC90 runs (None: every finished one), at every spot of step 2,</span>
-<span class="c1"># the boulder heading this way (clockwise from north; 90 is east).</span>
-<span class="n">FIRST_RUNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;A1-2.5&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-5&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-20&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-vertical&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-70deg&quot;</span><span class="p">)</span>
+<span class="c1"># the boulder heading this way (clockwise from north; 90 is east). Here the impacts at Fr 20</span>
+<span class="c1"># (10 cm/s as simulated) on both beds: at 45 degrees in two places of each bed (the same impact</span>
+<span class="c1"># threw 1 stone in one place of bed A1 and 10 in the other), straight down, and at 70 degrees.</span>
+<span class="n">FIRST_RUNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;A1-10&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-spot2&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10-spot2&quot;</span><span class="p">,</span>
+              <span class="s2">&quot;A1-10-vertical&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10-vertical&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-70deg&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10-70deg&quot;</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <span class="n">HEADING_DEG</span> <span class="o">=</span> <span class="mf">90.0</span>
 
-<span class="c1"># How far the chain goes, and where it stops.</span>
-<span class="n">GENERATIONS</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="c1"># How far the chain goes, and where it stops. Raise GENERATIONS and run again to go further:</span>
+<span class="c1"># the libraries already saved are read back, and only the new generation is propagated.</span>
+<span class="n">GENERATIONS</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="n">BEDS</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># the beds a later impact may be matched to, e.g. (&quot;A1&quot;, &quot;A2&quot;); None: every bed</span>
 <span class="n">SMALLEST_M</span> <span class="o">=</span> <span class="mf">0.05</span>  <span class="c1"># shorter particles are not followed (the beds&#39; smallest stones are 8 cm)</span>
 <span class="n">FROUDE_FACTOR</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># nor impacts this many times slower than the slowest run or faster than</span>
@@ -102,7 +106,7 @@ row per flight of every thrown stone). Nothing is ever written to the workbook.<
 </tr>
 <tr>
 <td><code>FIRST_RUNS</code></td>
-<td>The LMGC90 runs placed at every spot, by name; <code>None</code> for every finished run. The default is bed A1's 0.5 m boulder at 45° and four speeds, and at 10 cm/s straight down and at 70°.</td>
+<td>The LMGC90 runs placed at every spot, by name; <code>None</code> for every finished run. The default is the impacts at Fr 20 (10 cm/s as simulated) on beds A1 and B3: at 45° in two places of each bed, straight down, and at 70°. The two places of a bed are the spread to show: the same impact threw 1 stone in one place of bed A1 and 10 in the other.</td>
 </tr>
 <tr>
 <td><code>HEADING_DEG</code></td>
@@ -191,6 +195,9 @@ the longitude.</p>
         <span class="n">impacts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="n">bp</span><span class="o">.</span><span class="n">lmgc90_impact</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">run</span><span class="p">,</span> <span class="n">HEADING_DEG</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">spot</span> <span class="o">/</span> <span class="n">run</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
         <span class="p">)</span>
+<span class="c1"># What the first generation throws: every stone, and the boulder where it bounced off.</span>
+<span class="n">thrown</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">stone_names</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">boulder</span> <span class="o">==</span> <span class="s2">&quot;left&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">first</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">impacts</span><span class="p">)</span><span class="si">}</span><span class="s2"> first impacts, </span><span class="si">{</span><span class="n">thrown</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">SPOTS</span><span class="p">)</span><span class="si">}</span><span class="s2"> particles in generation 1&quot;</span><span class="p">)</span>
 </code></pre></div>
 
 <p><strong>Up over the bed.</strong> <code>patch_radius_m=2.5</code> averages the shape model's normal over 2.5 m around
@@ -232,8 +239,8 @@ and two hours,</p>
 <div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/chain_runs.py
 </code></pre></div>
 
-<p>It prints the number of finished LMGC90 runs, the net pull at each spot, and one line per
-impact: the LMGC90 run, how many particles it threw out, and how many of them hit a body.
+<p>It prints the number of finished LMGC90 runs, the net pull at each spot, how many first impacts
+and particles generation 1 has, and one line per impact: the LMGC90 run, how many particles it threw out, and how many of them hit a body.
 <code>results/chain/chain.csv</code> gets one row per impact (<a href="tutorial-chain-runs.html#step-4-the-chain-table">tutorial 7</a>
 explains its columns). Then delete <code>results/chain</code> (the quick try's libraries have other
 settings, and a folder that holds a library of other inputs is never overwritten), put the
@@ -256,8 +263,9 @@ south leaves on an inclined orbit.</p>
 it. On Didymos the net pull changes along the equator; a run carried to a weaker spot is a
 faster impact there, and throws its stones faster.</p>
 <h3 id="which-runs">Which runs</h3>
-<p><code>FIRST_RUNS = None</code> places every finished run at every spot: bed B, the variant beds, the
-0.25 m boulder and the second spots of a bed. The libraries already done are read, not
+<p><code>FIRST_RUNS = None</code> places every finished run at every spot: the variant beds, the 0.25 m
+boulder and the impacts at other speeds. Bed A1's runs at four speeds,
+<code>("A1-2.5", "A1-5", "A1-10", "A1-20")</code>, show what a faster impact throws. The libraries already done are read, not
 propagated again.</p>
 <h3 id="the-sun">The Sun</h3>
 <p>The stones are centimetres to decimetres across, and the push of sunlight matters for those
@@ -321,12 +329,16 @@ a body is the next impact.</p>
 <span class="n">MEAN_OVER_ORBITS</span> <span class="o">=</span> <span class="mi">6</span>  <span class="c1"># so the binary&#39;s mean over its first 6 orbits (3 days) is made that</span>
 
 <span class="c1"># The first impacts: these LMGC90 runs (None: every finished one), at every spot of step 2,</span>
-<span class="c1"># the boulder heading this way (clockwise from north; 90 is east).</span>
-<span class="n">FIRST_RUNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;A1-2.5&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-5&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-20&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-vertical&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-70deg&quot;</span><span class="p">)</span>
+<span class="c1"># the boulder heading this way (clockwise from north; 90 is east). Here the impacts at Fr 20</span>
+<span class="c1"># (10 cm/s as simulated) on both beds: at 45 degrees in two places of each bed (the same impact</span>
+<span class="c1"># threw 1 stone in one place of bed A1 and 10 in the other), straight down, and at 70 degrees.</span>
+<span class="n">FIRST_RUNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;A1-10&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-spot2&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10-spot2&quot;</span><span class="p">,</span>
+              <span class="s2">&quot;A1-10-vertical&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10-vertical&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-70deg&quot;</span><span class="p">,</span> <span class="s2">&quot;B3-10-70deg&quot;</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <span class="n">HEADING_DEG</span> <span class="o">=</span> <span class="mf">90.0</span>
 
-<span class="c1"># How far the chain goes, and where it stops.</span>
-<span class="n">GENERATIONS</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="c1"># How far the chain goes, and where it stops. Raise GENERATIONS and run again to go further:</span>
+<span class="c1"># the libraries already saved are read back, and only the new generation is propagated.</span>
+<span class="n">GENERATIONS</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="n">BEDS</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># the beds a later impact may be matched to, e.g. (&quot;A1&quot;, &quot;A2&quot;); None: every bed</span>
 <span class="n">SMALLEST_M</span> <span class="o">=</span> <span class="mf">0.05</span>  <span class="c1"># shorter particles are not followed (the beds&#39; smallest stones are 8 cm)</span>
 <span class="n">FROUDE_FACTOR</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># nor impacts this many times slower than the slowest run or faster than</span>
@@ -366,6 +378,9 @@ a body is the next impact.</p>
         <span class="n">impacts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="n">bp</span><span class="o">.</span><span class="n">lmgc90_impact</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">run</span><span class="p">,</span> <span class="n">HEADING_DEG</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">spot</span> <span class="o">/</span> <span class="n">run</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
         <span class="p">)</span>
+<span class="c1"># What the first generation throws: every stone, and the boulder where it bounced off.</span>
+<span class="n">thrown</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">stone_names</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">boulder</span> <span class="o">==</span> <span class="s2">&quot;left&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">first</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">impacts</span><span class="p">)</span><span class="si">}</span><span class="s2"> first impacts, </span><span class="si">{</span><span class="n">thrown</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">SPOTS</span><span class="p">)</span><span class="si">}</span><span class="s2"> particles in generation 1&quot;</span><span class="p">)</span>
 
 <span class="c1"># ---- Step 4. The chain: each generation follows the impacts of the one before.</span>
 <span class="n">froude</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">froude</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
@@ -389,5 +404,5 @@ a body is the next impact.</p>
 <span class="n">rows</span> <span class="o">+=</span> <span class="p">[</span><span class="n">impact</span><span class="o">.</span><span class="n">row</span><span class="p">(</span><span class="n">stopped</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;after generation </span><span class="si">{</span><span class="n">GENERATIONS</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">impact</span> <span class="ow">in</span> <span class="n">impacts</span><span class="p">]</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">write_chain_table</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;wrote&quot;</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2"> impacts)&quot;</span><span class="p">)</span>
-</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-farthest-point.html"><span>← Previous</span>Tutorial 5: the farthest point on the equator of Didymos</a><a href="tutorial-chain-runs.html"><span>Next →</span>Tutorial 7: chain runs</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/d31058b13298db45262611c0b38ff575877358f6/src/basco/__init__.py">Source d31058b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-get-the-newest-impact-plan">Step 1. Get the newest impact plan</a><a class="toc-h2" href="#step-2-the-settings">Step 2. The settings</a><a class="toc-h2" href="#step-3-read-the-lmgc90-runs">Step 3. Read the LMGC90 runs</a><a class="toc-h2" href="#step-4-the-binary-and-the-spots">Step 4. The binary, and the spots</a><a class="toc-h2" href="#step-5-the-first-impacts">Step 5. The first impacts</a><a class="toc-h2" href="#step-6-run-the-first-generation">Step 6. Run the first generation</a><a class="toc-h2" href="#step-7-look-at-them">Step 7. Look at them</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#which-way-the-boulder-goes">Which way the boulder goes</a><a class="toc-h3" href="#where-the-impacts-are">Where the impacts are</a><a class="toc-h3" href="#which-runs">Which runs</a><a class="toc-h3" href="#the-sun">The Sun</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-lmgc90-ejecta.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-farthest-point.html"><span>← Previous</span>Tutorial 5: the farthest point on the equator of Didymos</a><a href="tutorial-chain-runs.html"><span>Next →</span>Tutorial 7: chain runs</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/f8c5dcc0d8d7c7e9bd46a19d214f572f615789d3/src/basco/__init__.py">Source f8c5dcc</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-get-the-newest-impact-plan">Step 1. Get the newest impact plan</a><a class="toc-h2" href="#step-2-the-settings">Step 2. The settings</a><a class="toc-h2" href="#step-3-read-the-lmgc90-runs">Step 3. Read the LMGC90 runs</a><a class="toc-h2" href="#step-4-the-binary-and-the-spots">Step 4. The binary, and the spots</a><a class="toc-h2" href="#step-5-the-first-impacts">Step 5. The first impacts</a><a class="toc-h2" href="#step-6-run-the-first-generation">Step 6. Run the first generation</a><a class="toc-h2" href="#step-7-look-at-them">Step 7. Look at them</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#which-way-the-boulder-goes">Which way the boulder goes</a><a class="toc-h3" href="#where-the-impacts-are">Where the impacts are</a><a class="toc-h3" href="#which-runs">Which runs</a><a class="toc-h3" href="#the-sun">The Sun</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-lmgc90-ejecta.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
