@@ -36,8 +36,9 @@ h2{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 4px;letter-sp
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{border-radius:13px;padding:2px 0;font-size:12px;color:var(--muted);min-width:38px;font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.chip.long{padding:2px 10px}
+.chip.long{padding:2px 10px;max-width:100%;white-space:normal;text-align:left}
 .chip[aria-pressed=true]:hover{background:#1b4b7a}
+.chip[aria-pressed=mixed]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .range{display:flex;gap:6px;align-items:center;color:var(--muted)}
 .range input{width:80px;border:1px solid var(--line);border-radius:6px;padding:2px 5px}
 .compass{display:block;margin:2px auto 0}
@@ -463,6 +464,7 @@ let M = [], NAMES = [];  // the models: {name, color, key, libs: {site: first li
 let SITES = [], MANY = false;  // the sites: {label, color, body, libs}; MANY: more than one
 let OUT = [], KEYS = [], OUTCOME = {};  // the outcomes that occur, in legend order
 let FRAME_KEYS = [], T_END = 1, T0 = 0;  // T0: the earliest start of the libraries chosen (see startOf)
+let SINCE = 'launch';  // what the time counts from: 'the first launch' when a library starts later (a chain run's)
 let Q = {};              // each quantity (a column of values): label, unit, log, categories
 let COLUMNS = [];        // every column there is, inputs first (see assemble.js)
 const S = {
@@ -1321,7 +1323,8 @@ function valueText(key, v, unit = false) {
 // - a name to find, and the launches marked (Cmd- or Ctrl-click), alone if wanted;
 // - a filter for each input of the launches shown in the table that takes two values or more
 //   (site, v1, elevation, azimuth, ...): a button per value (any of them together), a compass
-//   for azimuths every 45°, or a range when there are many values;
+//   for azimuths every 45°, or a range when there are many values; many sites named by the
+//   line of impacts that led to them (a chain run's) get a button per spot;
 // - how the outcome changes from one model to another, with a check box for each change;
 // - a check box for each outcome with each model (Trajectories drawn).
 
@@ -1334,6 +1337,8 @@ const straightUp = p => Q.elevation_deg && launchValue(p, 'elevation_deg') === 9
 
 function siteButtons() {  // "Site (Didymos equator … from Dimorphos)" over "0°", "90°", ...: the words all sites share go in the heading
   const labels = SITES.map(site => site.label), words = labels.map(l => l.split(' '));
+  // Sites named by a line of impacts (a chain run's: "<spot>, <particle> impact") keep their names.
+  if (labels.some(l => l.includes(', '))) return {head: 'Site', text: k => labels[k], long: true, title: k => labels[k]};
   const shortest = Math.min(...words.map(w => w.length));
   let a = 0, b = 0;
   while (a < shortest - 1 && words.every(w => w[a] === words[0][a])) a++;
@@ -1353,6 +1358,15 @@ function buildFilterList() {  // keeps what was chosen in a filter that stays
     const f = key === 'site' ? {key, ...siteButtons()}
       : {key, head: q.unit === '°' || !q.unit ? q.head : q.label, text: v => q.categories ? q.categories[v] : num(v) + (q.unit === '°' ? '°' : ''), long: !!q.categories};
     f.values = values;
+    if (key === 'site') {
+      // Many sites named by the line of impacts that led to them (a chain run's: "<spot>,
+      // <particle> impact"): one button per spot, for every site that came from it.
+      const spot = k => SITES[k].label.split(', ')[0], spots = [...new Set(values.map(spot))];
+      if (values.length > 24 && spots.length < values.length) {
+        f.groups = spots.map(name => ({name, sites: values.filter(k => spot(k) === name)}));
+        f.head = 'Site';
+      }
+    }
     f.range = !q.categories && values.length > 24;
     f.compass = key === 'azimuth_deg' && !f.range && values.every(v => v % 45 === 0);
     const old = before[key];
@@ -1406,6 +1420,9 @@ function buildFilters() {
       h += '<div class="range"><input type="number" step="any" data-f="' + fi + '" data-end="lo" value="' + text(shown(f.lo, false)) + '"> to <input type="number" step="any" data-f="' + fi + '" data-end="hi" value="' + text(shown(f.hi, true)) + '"></div>';
     } else if (f.compass) {
       h += compassSvg(fi, f);
+    } else if (f.groups) {
+      h += '<div class="chips">' + f.groups.map((g, gi) => '<button class="chip long" title="' + esc(g.name + ': ' + g.sites.length + (g.sites.length === 1 ? ' site' : ' sites'))
+        + '" data-f="' + fi + '" data-g="' + gi + '">' + esc(g.name) + '</button>').join('') + '</div>';
     } else {
       h += '<div class="chips">' + f.values.map(v => '<button class="chip' + (f.long ? ' long' : '') + '"' + (f.title ? ' title="' + esc(f.title(v)) + '"' : f.key === 'elevation_deg' && v === 90 ? ' title="straight up"' : '')
         + ' data-f="' + fi + '" data-v="' + v + '">' + esc(f.text(v)) + '</button>').join('') + '</div>';
@@ -1419,6 +1436,10 @@ function showFilters() {
     if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', on);
     else el.classList.toggle('on', on);
   }
+  for (const el of $('filters').querySelectorAll('[data-g]')) {  // a spot: all its sites, some, or none
+    const f = FILTERS[el.dataset.f], sites = f.groups[el.dataset.g].sites, on = sites.filter(k => f.chosen.has(k)).length;
+    el.setAttribute('aria-pressed', on === sites.length ? 'true' : on ? 'mixed' : 'false');
+  }
   showMarked();
 }
 $('filters').addEventListener('click', e => {
@@ -1426,7 +1447,11 @@ $('filters').addEventListener('click', e => {
   if (!el || el.tagName === 'INPUT') return;
   const f = FILTERS[el.dataset.f];
   if (el.dataset.act) f.chosen = new Set(el.dataset.act === 'all' ? f.values : []);
-  else {
+  else if (el.dataset.g) {  // a spot: its sites on, or off when all are on
+    const sites = f.groups[el.dataset.g].sites, all = sites.every(k => f.chosen.has(k));
+    if (e.altKey) f.chosen = new Set(sites);
+    else for (const k of sites) if (all) f.chosen.delete(k); else f.chosen.add(k);
+  } else {
     const v = Number(el.dataset.v);
     if (e.altKey) f.chosen = new Set([v]);
     else if (f.chosen.has(v)) f.chosen.delete(v); else f.chosen.add(v);
@@ -2095,7 +2120,7 @@ function legendItems() {  // what the key shows, for the page and for the saved 
     for (const m of shown) items.push({kind: 'run', m, color: MUTED, text: NAMES[m], body: body(m)});
   }
   if (SITES.some(site => site.lib.data.site)) items.push({kind: 'site', text: MANY && sitesShown().length > 1 ? 'Launch sites' : 'Launch site'});
-  if (S.markers) items.push({kind: 'note', text: 'Filled: after impact. Open: in flight at ' + (S.t >= T_END ? duration(T_END) : duration(S.t) + ' after launch') + '.'});
+  if (S.markers) items.push({kind: 'note', text: 'Filled: after impact. Open: in flight at ' + (S.t >= T_END ? duration(T_END) : duration(S.t) + ' after ' + SINCE) + '.'});
   return items;
 }
 function barLegend() {  // the colour bar: 24 colours along the scale, and round ticks
@@ -2202,7 +2227,7 @@ $('play').addEventListener('click', () => {
 // ---- Saving the picture -----------------------------------------------------------------------
 function subtitle() {
   const where = ' in the ' + frameWords(S.frame);
-  const when = S.t >= T_END ? '' : ', ' + duration(S.t) + ' after launch';
+  const when = S.t >= T_END ? '' : ', ' + duration(S.t) + ' after ' + SINCE;
   if (S.pick !== null && S.alone && !S.marked.size) return 'Launch ' + P[S.pick].name + pickedModel() + ' (' + launchText(P[S.pick]) + ')' + where + when;
   const n = listed().length;
   return (n === P.length ? 'All ' + n : n + ' of ' + P.length) + ' launches' + sitesWords() + where + when;
@@ -3682,7 +3707,8 @@ function start(libs) {
   // One clock for all: a library that starts later (a chain run's) is shifted by its start.
   T0 = Math.min(...libs.map(startOf));
   T_END = Math.max(...libs.map(L => shift(L) + L.data.duration_s));
-  $('tname').textContent = libs.some(L => shift(L) > 0) ? 'Time since the first launch' : 'Time since launch';
+  SINCE = libs.some(L => shift(L) > 0) ? 'the first launch' : 'launch';
+  $('tname').textContent = 'Time since ' + SINCE;
   for (const model of M) model.look = bodyLookKey(model.lib);
   ({quantities: Q, list: COLUMNS} = buildColumns(libs));
   // What is chosen starts again; the frame, the colour, the rows and the columns stay.
