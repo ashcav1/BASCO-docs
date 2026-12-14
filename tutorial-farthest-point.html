@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial 5: the farthest point on the equator of Didymos · BASCO</title><meta name="description" content="Find where the surface of Didymos is farthest from its centre of mass, on the equator and near it, check how sure that is, and make it a site. It is where the net pull is weakest, so launches from it are the most sensitive test of a model."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Tutorial 5: the farthest point on the equator of Didymos"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Particle tutorials" open><summary>Particle tutorials</summary><a href="tutorial-first-library.html">Tutorial 1: your first library</a><a href="tutorial-inputs.html">Tutorial 2: up-to-date inputs</a><a href="tutorial.html">Tutorial 3: a first study, step by step</a><a href="tutorial-look.html">Tutorial 4: look at your libraries</a><a href="tutorial-farthest-point.html" aria-current="page">Tutorial 5: the farthest point on the equator of Didymos</a><a href="tutorial-lmgc90-ejecta.html">Tutorial 6: libraries from the LMGC90 impact runs</a><a href="tutorial-master-orbits.html">Tutorial 7: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial 8: compare ejecta with the catalogue</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="particle-simulation.html">How the particle simulation works</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Particle tutorials</span><span>/</span><span>Tutorial 5: the farthest point on the equator of Didymos</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-farthest-point.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Tutorial 5: the farthest point on the equator of Didymos</h1><p><strong>What you will learn.</strong></p>
+<ul>
+<li>Why the equator of Didymos is where a launch is most sensitive to the model, with a pencil
+  estimate.</li>
+<li>To measure how far out the surface is in any direction, with <code>environment.site</code>.</li>
+<li>To scan the equator and a band of latitudes, and decide whether one point clearly wins.</li>
+<li>To check that the answer is not an effect of the resampled shape model.</li>
+<li>To make that point a site to launch from.</li>
+</ul>
+<p><strong>Before you start.</strong> <a href="tutorial-first-library.html">Tutorial 1</a> and
+<a href="tutorial-inputs.html">tutorial 2</a>. About 20 minutes. Nothing is propagated: each script runs
+in under 20 s.</p>
+<p><strong>The question.</strong> Where on the equator of Didymos is the surface farthest from its centre of
+mass? Search a few degrees either side of the equator too: if a point there is clearly farther
+out, use it; if not, take the farthest point on latitude 0.</p>
+<h2 id="why-this-point">Why this point</h2>
+<p>Didymos turns once in 2.26 h. On a particle resting on its equator, a distance r from the
+centre of mass, two accelerations act along the vertical: the gravity of Didymos pulls it in,
+GM/r² for a point mass, and the centrifugal term of the spin pushes it out, ω²r. What holds the
+particle down is their difference, the <strong>net pull</strong>:</p>
+<p>g = GM/r² − ω²r</p>
+<p>On the equator of Didymos both terms are about 2 × 10⁻⁴ m/s², and their difference is a few
+percent of either. Farther out, gravity weakens and the centrifugal term grows, so the net pull
+falls from both sides. The farthest point is where the net pull is closest to zero, and where a
+small change in the model (the shape, the masses, the spin, the gravity model) or in the
+launch speed changes the outcome most. That is the point to test a model on.</p>
+<h2 id="step-1-the-script">Step 1. The script</h2>
+<p>Create <code>my_scripts/farthest_point.py</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Where on the equator of Didymos is the surface farthest from its centre of mass?</span>
+
+<span class="sd">Didymos turns in 2.26 h. On its equator the net pull into the ground is the body&#39;s gravity less</span>
+<span class="sd">the centrifugal term of its spin, omega^2 r: two nearly equal numbers. The farther out the</span>
+<span class="sd">surface, the weaker the gravity and the stronger the centrifugal term, so the farthest point is</span>
+<span class="sd">where the net pull is closest to zero, and where a launch is most sensitive to the model.</span>
+
+<span class="sd">This scans the surface along the equator and in a band of latitudes, prints the farthest points</span>
+<span class="sd">with the net pull there, and draws both along the equator. Nothing is propagated.</span>
+
+<span class="sd">Run:  python my_scripts/farthest_point.py   (from the BASCO folder, after source tools/activate)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">SHAPES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span>  <span class="c1"># or hera.SHAPES: the Hera models (restricted)</span>
+<span class="n">BAND_DEG</span> <span class="o">=</span> <span class="mi">10</span>  <span class="c1"># the band of latitudes searched: -10 to +10 degrees</span>
+<span class="n">STEP_DEG</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># the spacing of the scans in latitude and longitude</span>
+<span class="n">CLEAR_BY_M</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># a clear winner is this much farther out than any other bump</span>
+<span class="n">FIGURE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/farthest_point/equator.png&quot;</span><span class="p">)</span>
+
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_H</span><span class="p">)</span>
+
+<span class="c1"># ---- A first estimate: Didymos as a point mass that turns. Net pull g = GM / r^2 - omega^2 r.</span>
+<span class="n">didymos</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">kinematics</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># position, rotation and spin of Didymos at the start</span>
+<span class="n">spin</span> <span class="o">=</span> <span class="n">didymos</span><span class="o">.</span><span class="n">rotation</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">didymos</span><span class="o">.</span><span class="n">omega</span>  <span class="c1"># the spin vector in Didymos&#39;s own frame [rad/s]</span>
+<span class="n">omega</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">spin</span><span class="p">)</span>
+<span class="n">GM</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">G</span> <span class="o">*</span> <span class="n">environment</span><span class="o">.</span><span class="n">masses</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;spin period </span><span class="si">{</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">omega</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3600</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> h, GM </span><span class="si">{</span><span class="n">GM</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m^3/s^2&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;a point mass holds nothing beyond r = (GM / omega^2)^(1/3) = </span><span class="si">{</span><span class="p">(</span><span class="n">GM</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">omega</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;at 400 m, each metre farther out weakens the pull by </span><span class="si">{</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">GM</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">400</span><span class="o">**</span><span class="mi">3</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">omega</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> m/s^2&quot;</span>
+<span class="p">)</span>
+
+<span class="c1"># ---- Along the equator: how far out the surface is, and the net pull just above it.</span>
+<span class="n">longitudes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">360.0</span><span class="p">,</span> <span class="n">STEP_DEG</span><span class="p">)</span>
+<span class="n">radius</span><span class="p">,</span> <span class="n">pull</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">longitudes</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">longitudes</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">longitude</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">longitudes</span><span class="p">):</span>
+    <span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span>  <span class="c1"># where the ray from the centre leaves</span>
+    <span class="n">radius</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">site</span><span class="o">.</span><span class="n">point</span><span class="p">)</span>
+    <span class="n">pull</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">effective_gravity</span><span class="p">(</span><span class="n">site</span><span class="p">)</span>
+<span class="n">slope</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">pull</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># the best straight line through pull against radius</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">equator: r from </span><span class="si">{</span><span class="n">radius</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">radius</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m; net pull from&quot;</span>
+    <span class="sa">f</span><span class="s2">&quot; </span><span class="si">{</span><span class="n">pull</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">pull</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> m/s^2, </span><span class="si">{</span><span class="n">slope</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> m/s^2 per metre of r&quot;</span>
+<span class="p">)</span>
+
+<span class="c1"># The top of each bump: a longitude farther out than every other within 15 degrees of it.</span>
+<span class="n">w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">15</span> <span class="o">/</span> <span class="n">STEP_DEG</span><span class="p">)</span>
+<span class="n">tops</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">longitudes</span><span class="p">))</span> <span class="k">if</span> <span class="n">radius</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">w</span> <span class="o">-</span> <span class="n">k</span><span class="p">)[:</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">w</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()]</span>
+<span class="n">tops</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tops</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="o">-</span><span class="n">radius</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">tops</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  bump at longitude </span><span class="si">{</span><span class="n">longitudes</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2">: r </span><span class="si">{</span><span class="n">radius</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m, net pull </span><span class="si">{</span><span class="n">pull</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">clear</span> <span class="o">=</span> <span class="n">radius</span><span class="p">[</span><span class="n">tops</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">-</span> <span class="n">radius</span><span class="p">[</span><span class="n">tops</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">&gt;=</span> <span class="n">CLEAR_BY_M</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="s1">&#39;a clear winner&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">clear</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;no clear winner&#39;</span><span class="si">}</span><span class="s2"> on the equator:&quot;</span>
+    <span class="sa">f</span><span class="s2">&quot; </span><span class="si">{</span><span class="n">radius</span><span class="p">[</span><span class="n">tops</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">radius</span><span class="p">[</span><span class="n">tops</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m ahead of the next bump&quot;</span>
+<span class="p">)</span>
+
+<span class="c1"># Closer: every 0.1 degree within one step of the farthest longitude.</span>
+<span class="n">fine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">longitudes</span><span class="p">[</span><span class="n">tops</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">-</span> <span class="n">STEP_DEG</span><span class="p">,</span> <span class="n">longitudes</span><span class="p">[</span><span class="n">tops</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="n">STEP_DEG</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="n">fine_radius</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">point</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fine</span><span class="p">]</span>
+<span class="n">best</span> <span class="o">=</span> <span class="n">fine</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">fine_radius</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  closer: longitude </span><span class="si">{</span><span class="n">best</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, r </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">fine_radius</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> m&quot;</span><span class="p">)</span>
+
+<span class="c1"># ---- In the band of latitudes: is anywhere off the equator clearly farther out?</span>
+<span class="n">far_r</span><span class="p">,</span> <span class="n">far_latitude</span><span class="p">,</span> <span class="n">far_longitude</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+<span class="k">for</span> <span class="n">latitude</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="n">BAND_DEG</span><span class="p">,</span> <span class="n">BAND_DEG</span> <span class="o">+</span> <span class="n">STEP_DEG</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">STEP_DEG</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">longitude</span> <span class="ow">in</span> <span class="n">longitudes</span><span class="p">:</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span><span class="o">.</span><span class="n">point</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="o">&gt;</span> <span class="n">far_r</span><span class="p">:</span>
+            <span class="n">far_r</span><span class="p">,</span> <span class="n">far_latitude</span><span class="p">,</span> <span class="n">far_longitude</span> <span class="o">=</span> <span class="n">r</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span>
+<span class="n">ahead</span> <span class="o">=</span> <span class="n">far_r</span> <span class="o">-</span> <span class="nb">max</span><span class="p">(</span><span class="n">fine_radius</span><span class="p">)</span>  <span class="c1"># how much farther out than the equator&#39;s farthest point</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">within </span><span class="si">{</span><span class="n">BAND_DEG</span><span class="si">}</span><span class="s2"> deg of the equator the farthest point is at latitude </span><span class="si">{</span><span class="n">far_latitude</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">,&quot;</span>
+    <span class="sa">f</span><span class="s2">&quot; longitude </span><span class="si">{</span><span class="n">far_longitude</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">: r </span><span class="si">{</span><span class="n">far_r</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m, </span><span class="si">{</span><span class="n">ahead</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2"> m against the equator&#39;s&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  a clear winner off the equator&quot;</span> <span class="k">if</span> <span class="n">ahead</span> <span class="o">&gt;=</span> <span class="n">CLEAR_BY_M</span> <span class="k">else</span> <span class="s2">&quot;  none clearly farther out&quot;</span><span class="p">)</span>
+
+<span class="c1"># ---- The site at the equator&#39;s farthest point, ready to launch from.</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">best</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;Didymos, farthest on the equator&quot;</span><span class="p">)</span>
+<span class="n">tilt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">site</span><span class="o">.</span><span class="n">up</span> <span class="o">@</span> <span class="n">site</span><span class="o">.</span><span class="n">point</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">site</span><span class="o">.</span><span class="n">point</span><span class="p">)))</span>
+<span class="n">net</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">effective_gravity</span><span class="p">(</span><span class="n">site</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">site at longitude </span><span class="si">{</span><span class="n">best</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">: point </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">site</span><span class="o">.</span><span class="n">point</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2"> m, ground </span><span class="si">{</span><span class="n">tilt</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg from level&quot;</span>
+<span class="p">)</span>
+<span class="c1"># The net pull along the vertical, term by term, 5 cm above the ground as effective_gravity takes it.</span>
+<span class="n">point</span> <span class="o">=</span> <span class="n">site</span><span class="o">.</span><span class="n">point</span> <span class="o">+</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">site</span><span class="o">.</span><span class="n">up</span>
+<span class="n">gravity</span> <span class="o">=</span> <span class="o">-</span><span class="n">environment</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">point</span><span class="p">)</span> <span class="o">@</span> <span class="n">site</span><span class="o">.</span><span class="n">up</span>  <span class="c1"># the gravity of the shape model, in</span>
+<span class="n">outward</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">point</span><span class="p">))</span> <span class="o">@</span> <span class="n">site</span><span class="o">.</span><span class="n">up</span>  <span class="c1"># the centrifugal term, out</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;  gravity </span><span class="si">{</span><span class="n">gravity</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> in, centrifugal </span><span class="si">{</span><span class="n">outward</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> out, tide of Dimorphos </span><span class="si">{</span><span class="n">net</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gravity</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">outward</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;  net pull </span><span class="si">{</span><span class="n">net</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> m/s^2; Dimorphos is above longitude&quot;</span>
+    <span class="sa">f</span><span class="s2">&quot; </span><span class="si">{</span><span class="n">environment</span><span class="o">.</span><span class="n">longitude_facing_other</span><span class="p">(</span><span class="s1">&#39;Didymos&#39;</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> at the start&quot;</span>
+<span class="p">)</span>
+
+<span class="c1"># ---- A figure: how far out the surface is, and the net pull, along the equator.</span>
+<span class="n">FIGURE</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">bp</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+    <span class="n">figure</span><span class="p">,</span> <span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">top</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">longitudes</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;C0&quot;</span><span class="p">)</span>
+    <span class="n">top</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;distance from the centre of mass (m)&quot;</span><span class="p">)</span>
+    <span class="n">bottom</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">longitudes</span><span class="p">,</span> <span class="n">pull</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;C1&quot;</span><span class="p">)</span>
+    <span class="n">bottom</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+    <span class="n">bottom</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;net pull ($\mu$m/s$^2$)&quot;</span><span class="p">)</span>
+    <span class="n">bottom</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;longitude on Didymos (deg)&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">):</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>  <span class="c1"># the farthest point</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span>
+        <span class="s2">&quot;The surface of Didymos along its equator</span><span class="se">\n</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;distance from the centre of mass and net pull, </span><span class="si">{</span><span class="n">SHAPES</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> shape models&quot;</span>
+    <span class="p">)</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">FIGURE</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;tight&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;wrote&quot;</span><span class="p">,</span> <span class="n">FIGURE</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SHAPES</code></td>
+<td>The shape models: the DART models here. With <code>hera.SHAPES</code> (restricted) the answer can be different: run it again for each model you test.</td>
+</tr>
+<tr>
+<td><code>BAND_DEG</code></td>
+<td>How far either side of the equator to search, in degrees of latitude.</td>
+</tr>
+<tr>
+<td><code>STEP_DEG</code></td>
+<td>The spacing of the scans. 1° of longitude is about 7 m on the equator.</td>
+</tr>
+<tr>
+<td><code>CLEAR_BY_M</code></td>
+<td>How much farther out than every other bump a point must be to count as a clear winner.</td>
+</tr>
+<tr>
+<td><code>FIGURE</code></td>
+<td>Where the figure goes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The parts:</p>
+<ul>
+<li><strong>The estimate.</strong> <code>environment.kinematics()[0]</code> holds Didymos at the start, with its spin
+  vector <code>omega</code>; <code>environment.masses[0]</code> is its mass. Didymos as a point mass:
+  r = (GM/ω²)^(1/3) is where the net pull is zero, and the change of the net pull with r,
+  −(2GM/r³ + ω²), says how much one metre matters.</li>
+<li><strong>The equator.</strong> <code>environment.site("Didymos", 0.0, longitude)</code> casts a ray from the centre
+  of mass at that latitude and longitude and returns the point where it leaves the surface, so
+  <code>np.linalg.norm(site.point)</code> is how far out the surface is in that direction.
+  <code>environment.effective_gravity(site)</code> is the net pull 5 cm above it, along the local vertical:
+  the gravity of the shape model, less the centrifugal term, plus the tide of Dimorphos.
+  <code>np.polyfit</code> fits a straight line to the net pull against r.</li>
+<li><strong>The bumps.</strong> A longitude whose r is the largest within 15° either side is the top of a
+  bump; the three highest are printed. Then every 0.1° near the highest.</li>
+<li><strong>The band.</strong> The same scan at every latitude from −10° to +10°, keeping the farthest point.</li>
+<li><strong>The site.</strong> The site at the farthest equatorial point, the net pull there term by term, and
+  where Dimorphos is at the start.</li>
+</ul>
+<p><strong>Longitudes.</strong> These are longitudes in BASCO's body frame of Didymos: the centre of mass at the
+origin, z along the spin axis (the axis of largest inertia), x along the axis of least inertia,
+and the longitude measured from +x toward +y. They are not the longitudes of the shape model's
+own map. In the state AC2, Dimorphos starts above longitude 0.</p>
+<h2 id="step-2-predict-then-run">Step 2. Predict, then run</h2>
+<p>The equator of Didymos is between about 380 and 425 m from its centre of mass. Before you run:
+work out (GM/ω²)^(1/3) with GM = 35.1 m³/s² and ω = 2π / 2.26 h. If Didymos were a point mass,
+which parts of the equator could hold a resting particle?</p>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/farthest_point.py
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>spin period 2.26 h, GM 35.1 m^3/s^2
+a point mass holds nothing beyond r = (GM / omega^2)^(1/3) = 389 m
+at 400 m, each metre farther out weakens the pull by 1.7e-06 m/s^2
+
+equator: r from 383.2 to 422.9 m; net pull from -2.93e-06 to 3.12e-05 m/s^2, -8.0e-07 m/s^2 per metre of r
+  bump at longitude   5.0: r 422.9 m, net pull -2.93e-06
+  bump at longitude 331.0: r 418.9 m, net pull 2.79e-06
+  bump at longitude 228.0: r 410.0 m, net pull 8.40e-06
+  a clear winner on the equator: 4.0 m ahead of the next bump
+  closer: longitude 5.5, r 423.67 m
+
+within 10 deg of the equator the farthest point is at latitude -10, longitude 323: r 423.0 m, -0.7 m against the equator&#39;s
+  none clearly farther out
+
+site at longitude 5.5: point [421.7  40.6   0. ] m, ground 12 deg from level
+  gravity 2.433e-04 in, centrifugal 2.470e-04 out, tide of Dimorphos -3.7e-07
+  net pull -4.06e-06 m/s^2; Dimorphos is above longitude 0 at the start
+wrote results/farthest_point/equator.png
+</code></pre></div>
+
+<h2 id="step-3-the-estimate-and-what-the-shape-model-says">Step 3. The estimate, and what the shape model says</h2>
+<p>A point mass holds nothing beyond 389 m, and most of the equator is farther out than that. Yet
+the shape model's net pull is positive almost everywhere on the equator. Look at the site
+lines: 5 cm above the farthest point, the gravity of the shape model is 2.433 × 10⁻⁴ m/s². A
+point mass there would pull 35.1 / 423.7² = 1.96 × 10⁻⁴ m/s²: the shape model pulls a quarter
+harder. Didymos is shaped like a spinning top: much of its mass is near the plane of its
+equator, close to a particle on the equator, and it pulls harder than if it were all at the
+centre. A point mass is
+the wrong model for the surface of Didymos; the estimate gives the size of things, not the
+answer.</p>
+<p>The sensitivity holds up: along the equator the net pull falls by 8.0 × 10⁻⁷ m/s² for each
+metre farther out, half the point mass's 1.7 × 10⁻⁶. The surface of the equator spans 40 m, so
+the net pull goes from 3.1 × 10⁻⁵ m/s² to below zero.</p>
+<p><img alt="The distance of the surface from the centre of mass and the net pull along the equator of Didymos, with the farthest point dotted." src="assets/repository/docs/assets/tutorial/farthest_point_equator.png" /></p>
+<p>The two curves are mirror images: where the surface is farther out, the net pull is weaker.
+The farthest point is also where the net pull is weakest, which is what makes it the test point.</p>
+<h2 id="step-4-on-the-equator-a-clear-winner">Step 4. On the equator: a clear winner?</h2>
+<p>The three highest bumps are at longitudes 5°, 331° and 228°, at 422.9, 418.9 and 410.0 m. The
+first is 4.0 m ahead of the second: more than <code>CLEAR_BY_M</code>, a clear winner. Every 0.1° near it
+puts the top at longitude 5.5°, 423.67 m out.</p>
+<p>There the net pull is −4.06 × 10⁻⁶ m/s², below zero: with these shape models and the masses of
+the Hera paper, a particle resting there would lift off. The site lines show why it is so close
+to zero: 2.433 × 10⁻⁴ of gravity in, 2.470 × 10⁻⁴ of centrifugal term out, a difference of 1.5%
+of either. The tide of Dimorphos, which is above longitude 0 at the start, 5.5° away, lifts by
+another 3.7 × 10⁻⁷ m/s²; as Dimorphos goes round, the tide changes, but without it the net pull
+is still below zero. A spin 1% faster makes the centrifugal term 2% larger, 4.9 × 10⁻⁶ m/s²:
+more than the whole net pull. A mass of Didymos 1% larger adds 2.4 × 10⁻⁶ m/s² of gravity, more
+than half of it.</p>
+<p>The ground there is 12° from level: the vertical of the site is the surface normal averaged
+over 10 m, not the direction from the centre.</p>
+<h2 id="step-5-in-the-band-of-latitudes">Step 5. In the band of latitudes</h2>
+<p>Within 10° of the equator, the farthest point is at latitude −10°, longitude 323°: 423.0 m,
+0.7 m short of the equator's. Nothing off the equator is clearly farther out, so, by the
+question's rule, the answer is the point on latitude 0, at longitude 5.5°.</p>
+<p>The band found a second spot, though: about 37° west of the first and 8° to 10° south, the
+surface is as far out to within a metre. That is a second test point, with its own slope and
+its own net pull.</p>
+<p>Why a margin of 2 m: on a grid of 1°, the top of a bump can be missed by up to a metre or so
+(on the equator, the finer search moved it from 422.9 to 423.7 m), and a shape model is not
+known to better than metres.</p>
+<h2 id="step-6-is-it-the-resampled-shape-model">Step 6. Is it the resampled shape model?</h2>
+<p>BASCO propagates with Didymos resampled to 5,120 triangles, about 28 m across, so that its
+gravity is fast to compute. Each vertex of the resampled model is a point of the original
+surface, along one of 2,562 directions about 4° apart, so the top of a bump can fall between
+them. Compare with the original DART model of 49,152 triangles. Create
+<code>my_scripts/full_resolution_check.py</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Is the farthest point an effect of the resampled shape model? Compare with the original.</span>
+
+<span class="sd">BASCO propagates with Didymos resampled to 5,120 triangles, about 28 m across, so that the</span>
+<span class="sd">polyhedral gravity is fast. The original DART model has 49,152. This puts both in the body</span>
+<span class="sd">frame (centre of mass at the origin, principal axes along x, y and z, as didymos_environment</span>
+<span class="sd">does) and lists the three farthest vertices near the equator in each.</span>
+
+<span class="sd">Run:  python my_scripts/full_resolution_check.py   (from the BASCO folder)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco.binary.shapes</span><span class="w"> </span><span class="kn">import</span> <span class="n">TriangleMesh</span>
+
+<span class="c1"># The original DART SPC model v003 of Didymos (in km), the file data/shapes/dart_v003 was made from.</span>
+<span class="n">ORIGINAL</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span>
+    <span class="s2">&quot;../PyGUBAS/F2BPtoolkit/data/didymos_v003/didymos_g_9309mm_spc_obj_0000n00000_v003.obj&quot;</span>
+<span class="p">)</span>
+<span class="n">RESAMPLED</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DART_SHAPES</span> <span class="o">/</span> <span class="s2">&quot;didymos.obj&quot;</span>  <span class="c1"># in m</span>
+<span class="n">BANDS_DEG</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>  <span class="c1"># within 1 and within 10 degrees of the equator</span>
+
+<span class="n">models</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;original&quot;</span><span class="p">:</span> <span class="n">TriangleMesh</span><span class="o">.</span><span class="n">from_obj</span><span class="p">(</span><span class="n">ORIGINAL</span><span class="p">,</span> <span class="n">scale_to_m</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">)</span><span class="o">.</span><span class="n">aligned</span><span class="p">(),</span>
+    <span class="s2">&quot;resampled&quot;</span><span class="p">:</span> <span class="n">TriangleMesh</span><span class="o">.</span><span class="n">from_obj</span><span class="p">(</span><span class="n">RESAMPLED</span><span class="p">,</span> <span class="n">scale_to_m</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">aligned</span><span class="p">(),</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">mesh</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices_m</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">latitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arcsin</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices_m</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="n">r</span><span class="p">))</span>
+    <span class="n">longitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices_m</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">mesh</span><span class="o">.</span><span class="n">vertices_m</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]))</span> <span class="o">%</span> <span class="mi">360</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">faces</span><span class="p">)</span><span class="si">}</span><span class="s2"> triangles&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">band</span> <span class="ow">in</span> <span class="n">BANDS_DEG</span><span class="p">:</span>
+        <span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">latitude</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">band</span><span class="p">)</span>  <span class="c1"># the vertices in the band</span>
+        <span class="n">farthest</span> <span class="o">=</span> <span class="n">near</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">near</span><span class="p">])[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="mi">3</span><span class="p">]]</span>  <span class="c1"># the three farthest of them</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m at (</span><span class="si">{</span><span class="n">latitude</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">longitude</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">)&quot;</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">farthest</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  within </span><span class="si">{</span><span class="n">band</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> deg: </span><span class="si">{</span><span class="n">points</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/full_resolution_check.py
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>original: 49152 triangles
+  within  1 deg: 424.6 m at (0.5, 5.2), 423.2 m at (-0.7, 5.1), 423.0 m at (0.5, 3.5)
+  within 10 deg: 424.6 m at (0.5, 5.2), 424.2 m at (-9.1, 323.7), 424.2 m at (-8.0, 325.3)
+resampled: 5120 triangles
+  within  1 deg: 423.7 m at (-0.0, 5.5), 419.6 m at (-0.5, 330.9), 418.8 m at (-0.7, 334.8)
+  within 10 deg: 423.7 m at (-0.0, 5.5), 423.1 m at (-7.6, 323.8), 422.5 m at (-7.9, 327.9)
+</code></pre></div>
+
+<p><code>TriangleMesh.from_obj(...).aligned()</code> reads a shape model and moves it into the body frame,
+as <code>didymos_environment</code> does, so both lists are in the same frame. The original puts the
+farthest equatorial point at longitude 5.2°, 424.6 m out: a metre farther than the resampled
+model, whose vertices cut the top of the bump, at the same place. The second spot is there
+too, at latitude −9°, longitude 324°, 0.4 m short. Both models give the same answer.</p>
+<p>For the Hera models, the original is the file that <code>tools/importers/hera_shapes.py</code> reads.</p>
+<h2 id="step-7-launch-from-it">Step 7. Launch from it</h2>
+<p>The site is one line in any script of the earlier tutorials:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;Didymos, farthest on the equator&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>For example, copy <code>first_library.py</code> of <a href="tutorial-first-library.html#step-2-the-script">tutorial 1</a>,
+change its site line to this one, and give it a folder of its own, <code>results/farthest_point_launches</code>.
+Slow launches show the sensitivity best. Then change one input of the environment (the masses,
+the shapes, <code>mean_over_orbits</code>) into another folder, and compare the two libraries launch by
+launch in the viewer (<a href="tutorial-look.html#step-1-the-page-the-script-wrote">tutorial 4</a>).</p>
+<p>Example 11 launches from four sites on the Didymos equator, the first at longitude 0: 41 m
+from this point.</p>
+<h2 id="try-changing-this">Try changing this</h2>
+<ul>
+<li><code>BAND_DEG = 20</code>: does a point farther from the equator win?</li>
+<li><code>SHAPES = hera.SHAPES</code>, with <code>masses=hera.MASSES_KG</code> in <code>didymos_environment</code> for the Hera
+  case: the farthest point, the margin and the net pull are properties of the shape model and
+  the masses. Run the script for each model you test before you use its longitude.</li>
+<li><code>gravity="point"</code> in <code>didymos_environment</code>: the net pull of a point mass, below zero
+  wherever the equator is more than 389 m out.</li>
+</ul>
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details>
+<summary>1. Why is the net pull weakest where the surface is farthest out?</summary>
+<p>Gravity falls as 1/r² and the centrifugal term grows as r, so farther out one is smaller and
+the other larger. On the equator of Didymos they nearly cancel, so the farthest point is where
+their difference is smallest.</p>
+</details>
+<details>
+<summary>2. A point mass holds nothing beyond 389 m, but the shape model holds most of the equator out to 420 m. Why?</summary>
+<p>Much of the mass of Didymos is near the plane of its equator, close to the particle, and pulls
+harder than if it were at the centre: a quarter more at the farthest point.</p>
+</details>
+<details>
+<summary>3. Why the margin of 2 m before calling a winner clear?</summary>
+<p>The grid can miss the top of a bump by about a metre, and the shape model is not known to
+better than metres. Two points closer than that are a tie.</p>
+</details>
+<details>
+<summary>4. You switch to the Hera shape models. Can you keep longitude 5.5?</summary>
+<p>No: run the script again. The farthest point belongs to the shape model, and with another
+model it can be somewhere else, or off the equator.</p>
+</details>
+<h2 id="next">Next</h2>
+<p><a href="tutorial-lmgc90-ejecta.html">Tutorial 6: libraries from the LMGC90 impact runs</a>: a table of
+launches from another program, one library per impact.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-look.html"><span>← Previous</span>Tutorial 4: look at your libraries</a><a href="tutorial-lmgc90-ejecta.html"><span>Next →</span>Tutorial 6: libraries from the LMGC90 impact runs</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/3047e2cb3799537c156cce99e54b9f6bd45b9c93/src/basco/__init__.py">Source 3047e2c</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#why-this-point">Why this point</a><a class="toc-h2" href="#step-1-the-script">Step 1. The script</a><a class="toc-h2" href="#step-2-predict-then-run">Step 2. Predict, then run</a><a class="toc-h2" href="#step-3-the-estimate-and-what-the-shape-model-says">Step 3. The estimate, and what the shape model says</a><a class="toc-h2" href="#step-4-on-the-equator-a-clear-winner">Step 4. On the equator: a clear winner?</a><a class="toc-h2" href="#step-5-in-the-band-of-latitudes">Step 5. In the band of latitudes</a><a class="toc-h2" href="#step-6-is-it-the-resampled-shape-model">Step 6. Is it the resampled shape model?</a><a class="toc-h2" href="#step-7-launch-from-it">Step 7. Launch from it</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-farthest-point.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
