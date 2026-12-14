@@ -385,7 +385,7 @@ body.dragging #view::after{content:"Drop the folder to open it";position:absolut
     </div>
     <div id="timeline">
       <button class="icon" id="play" title="Play"></button>
-      <span>Time since launch</span>
+      <span id="tname">Time since launch</span>
       <input type="range" id="time" min="0" max="1000" value="1000" step="1">
       <span id="tlabel"></span>
     </div>
@@ -459,10 +459,10 @@ const DASHES = [[], [6, 4], [1.6, 3], [8, 3, 1.6, 3], [3, 3], [11, 4]];  // per 
 // The state of the page: the libraries put together (assemble.js) and what is chosen.
 let D = null;            // {title, body_names, frames, duration_s, ...}; null before any library is chosen
 let P = [];              // the launches: {i, site, name, runs: [run of each model, or null]}
-let M = [], NAMES = [];  // the models: {name, color, key, libs: {site: library}}
+let M = [], NAMES = [];  // the models: {name, color, key, libs: {site: first library}, all: {site: [libraries]}}
 let SITES = [], MANY = false;  // the sites: {label, color, body, libs}; MANY: more than one
 let OUT = [], KEYS = [], OUTCOME = {};  // the outcomes that occur, in legend order
-let FRAME_KEYS = [], T_END = 1;
+let FRAME_KEYS = [], T_END = 1, T0 = 0;  // T0: the earliest start of the libraries chosen (see startOf)
 let Q = {};              // each quantity (a column of values): label, unit, log, categories
 let COLUMNS = [];        // every column there is, inputs first (see assemble.js)
 const S = {
@@ -589,7 +589,7 @@ const GLOSSARY = {
   library: ['Library', 'One saved folder: the runs of one table of initial conditions, propagated in one environment. propagate(..., folder=) writes it, with viewer.json for this page; a library saved again from the same inputs is read, not propagated.'],
   run: ['Run', 'One particle’s trajectory in one library.'],
   launch: ['Launch', 'One row of the table of initial conditions at a site. Libraries at the same site are compared launch by launch: runs with the same name are the same launch.'],
-  model: ['Model', 'The libraries propagated with the same environment and the same settings. A model has one colour, and at every site its own end marker.'],
+  model: ['Model', 'The libraries propagated with the same environment and the same settings; where the binary starts, and when, does not count, so the libraries of a chain run are one model. A model has one colour, and at every site its own end marker.'],
   change: ['Outcome with each model', 'For each launch, its outcome with one model and with another: the same with both, or one outcome changed into another. Untick a line to leave those launches out.'],
   site: ['Site', 'A point on a body’s surface with its east-north-up frame: x east, y north, z up, where up is the surface normal averaged over a small patch.'],
   site_latitude_deg: ['Site latitude', 'Latitude of the site on its body, from the body’s x-y plane toward +z.'],
@@ -988,7 +988,8 @@ $('info-close').addEventListener('click', () => $('info').close());
 // - Sites: libraries whose site has the same name on the same body are at one site (a page
 //   written from Python may name the sites itself).
 // - Models: libraries propagated with the same environment and settings are one model, drawn in
-//   one colour at every site. Two libraries of one model at one site become two models.
+//   one colour at every site. Two libraries of one model at one site are one model when their
+//   runs have other names (the impacts of a chain run at one spot), else two models.
 // - Launches: at each site, the runs with the same name in each model's library.
 // - Columns: every input and output of the runs (the columns of viewer.json); with several
 //   sites, the site; for the table with a row per run, the inputs of the libraries that differ
@@ -1003,10 +1004,18 @@ function stableJson(x) {  // JSON with the keys of every object in order, to com
 const parentPath = path => path.split('/').slice(0, -1).join('/');
 const commaParts = label => String(label).split(', ');
 
+// A library of a chain run starts later, from the binary as it is then (its environment's
+// start_epoch_s; the separation of the bodies follows from it). Where it starts is not what it
+// is: the libraries of one chain are one model. The separation at the start otherwise follows
+// from the inputs that are compared (state, period, masses, shapes).
+function modelInputs(environment) {
+  const {start_epoch_s, initial_separation_m, ...rest} = environment;
+  return rest;
+}
 function modelKey(L) {
   if (L.model !== undefined) return 'given:' + L.model;
   const d = L.data;
-  if (d.environment) return 'inputs:' + stableJson({environment: d.environment, settings: d.settings});
+  if (d.environment) return 'inputs:' + stableJson({environment: modelInputs(d.environment), settings: d.settings});
   return 'folder:' + parentPath(L.path) + '|' + stableJson(d.settings);  // saved before libraries recorded their inputs
 }
 function siteKey(L) {
@@ -1073,16 +1082,18 @@ function assemble(libs, title) {
     const sk = siteKey(L);
     let s = sites.findIndex(x => x.key === sk);
     if (s < 0) { s = sites.length; sites.push({key: sk, given: L.siteLabel, lib: L, body: L.data.site ? L.data.site.body : null}); }
-    const mk = modelKey(L);
-    let model = models.find(x => x.key === mk && !x.libs[s]);
-    if (!model) { model = {key: mk, given: L.model, libs: {}}; models.push(model); }
-    model.libs[s] = L;
+    const mk = modelKey(L), names = new Set(L.col.name.values);
+    const apart = x => x.all[s].every(K => K.col.name.values.every(name => !names.has(name)));
+    let model = models.find(x => x.key === mk && (!x.libs[s] || apart(x)));
+    if (!model) { model = {key: mk, given: L.model, libs: {}, all: {}}; models.push(model); }
+    if (!model.libs[s]) { model.libs[s] = L; model.all[s] = []; }  // libs: the first at each site
+    model.all[s].push(L);  // all: every library of the model at each site
   }
   const names = modelNames(models, sites, libs);
   const Mx = models.map((model, m) => {
     const first = Object.values(model.libs)[0];
-    return {name: names[m], color: PALETTE[m % PALETTE.length], key: model.key, libs: model.libs, lib: first,
-      duration: Math.max(...Object.values(model.libs).map(L => L.data.duration_s))};
+    return {name: names[m], color: PALETTE[m % PALETTE.length], key: model.key, libs: model.libs, all: model.all, lib: first,
+      duration: Math.max(...Object.values(model.all).flat().map(L => L.data.duration_s))};
   });
   // Each site: its label (a Python page's own; else the label without the model's name; else
   // the site's name), its colour and its body.
@@ -1110,22 +1121,22 @@ function assemble(libs, title) {
   for (let s = 0; s < sites.length; s++) {
     const order = [], where = Mx.map(() => new Map());
     Mx.forEach((model, m) => {
-      const L = model.libs[s];
-      if (!L) return;
-      const seen = new Map();
-      L.col.name.values.forEach((name, j) => {
-        const n = (seen.get(name) || 0) + 1, id = n > 1 ? name + '\u0000' + n : name;  // a name twice: told apart
-        seen.set(name, n);
-        where[m].set(id, j);
-        if (!order.includes(id)) order.push(id);
-      });
+      for (const L of model.all[s] || []) {
+        const seen = new Map();
+        L.col.name.values.forEach((name, j) => {
+          const n = (seen.get(name) || 0) + 1, id = n > 1 ? name + '\u0000' + n : name;  // a name twice: told apart
+          seen.set(name, n);
+          where[m].set(id, [L, j]);
+          if (!order.includes(id)) order.push(id);
+        });
+      }
     });
     for (const id of order) {
       const p = {i: Px.length, site: s, name: id.split('\u0000')[0], runs: Mx.map(() => null)};
       Mx.forEach((model, m) => {
-        const j = where[m].get(id), L = model.libs[s];
-        if (j === undefined) return;
-        const r = L.data.runs[j];
+        const at = where[m].get(id);
+        if (at === undefined) return;
+        const [L, j] = at, r = L.data.runs[j];
         p.runs[m] = {p, m, L, j, key: outcomeKey(L, j), t: r.t, path: r.path, landed: r.landed || null};
       });
       Px.push(p);
@@ -1591,6 +1602,16 @@ function shapeParts(B) {
 }
 
 // ---- Where the bodies are -------------------------------------------------------------------
+// The libraries of a chain run start at the times of their impacts (environment.start_epoch_s):
+// the time shown is the time since the earliest start, and each library is shifted by its own.
+const startOf = L => (L.data.environment && L.data.environment.start_epoch_s) || 0;
+const shift = L => startOf(L) - T0;
+// The library of model m whose time covers the time shown, for its bodies (the libraries of a
+// chain share one binary); else its first library.
+function bodyLib(m) {
+  const own = Object.values(M[m].all).flat();
+  return own.find(L => S.t >= shift(L) && S.t <= shift(L) + L.data.duration_s) || M[m].lib;
+}
 // A body's pose at time t in a frame, from a library's poses: its rotation R (row by row) and
 // centre c, so that a point v of the body is at R v + c. Between the poses saved every
 // pose_step_s seconds the centre is interpolated linearly, and so is the quaternion, normalized
@@ -1632,13 +1653,13 @@ function bodyLookKey(L) {  // what tells two models' bodies apart: the shapes an
 function siteAt(m, frame, t, k = focusSite()) {  // site k (as model m has it): its point and vertical, in a frame
   const site = SITES[k], L = (M[m] && M[m].libs[k]) || site.lib, at = L.data.site;
   if (!at) return null;
-  const T = pose(L, at.body, frame, t);
+  const T = pose(L, at.body, frame, t - shift(L));
   return {point: placed(T, at.point), up: turned(T, at.up)};
 }
 function bodyPoints(all = S.frame === 'rotating') {  // vertices of the shapes drawn (of the frame's body only, unless all)
   const out = [], list = shapesDrawn().length ? shapesDrawn() : [[M.length - 1, true]], own = D.frames[S.frame].body;
   for (const [m] of list) for (const b of all || own < 0 ? [0, 1] : [own]) {
-    const L = M[m].lib, B = L.data.shapes[b], T = pose(L, b, S.frame, S.t), q = new Float32Array(B.length);
+    const L = bodyLib(m), B = L.data.shapes[b], T = pose(L, b, S.frame, S.t - shift(L)), q = new Float32Array(B.length);
     for (let k = 0; k < B.length; k += 3) { const w = placed(T, [B[k], B[k + 1], B[k + 2]]); q[k] = w[0]; q[k + 1] = w[1]; q[k + 2] = w[2]; }
     out.push(q);
   }
@@ -1813,7 +1834,7 @@ function runsToDraw() {
   }
   for (const p of listed()) M.forEach((_, m) => { if (drawn(p, m) && !(p === pick && picks(m))) out.push({p, m, mode: !any ? 0 : marked.has(p.i) ? 2 : 1}); });
   if (pick) M.forEach((_, m) => { if (pick.runs[m] && picks(m)) out.push({p: pick, m, mode: 2}); });
-  return out;
+  return out.filter(item => S.t >= shift(item.p.runs[item.m].L));  // not before its library starts
 }
 function lineStyle(count) {  // width (CSS pixels) and opacity for this many trajectories
   count = Math.max(count, 1);
@@ -1826,12 +1847,13 @@ function lineStyle(count) {  // width (CSS pixels) and opacity for this many tra
 // point reached at that time.
 function project(item, view, stride) {
   const run = item.p.runs[item.m], q = run.path[S.frame], t = run.t[S.frame], n = t.length;
+  const now = S.t - shift(run.L);  // the time shown, on the clock of the run's library
   let last = n - 1, extra = null;
-  if (S.t < t[n - 1]) {
+  if (now < t[n - 1]) {
     let lo = 0, hi = n - 1;
-    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (t[mid] <= S.t) lo = mid; else hi = mid; }
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (t[mid] <= now) lo = mid; else hi = mid; }
     last = lo;
-    const f = (S.t - t[lo]) / Math.max(t[lo + 1] - t[lo], 1e-9);
+    const f = (now - t[lo]) / Math.max(t[lo + 1] - t[lo], 1e-9);
     extra = [0, 1, 2].map(j => q[3 * lo + j] + f * (q[3 * lo + 3 + j] - q[3 * lo + j]));
   }
   const index = [];
@@ -1848,12 +1870,12 @@ function project(item, view, stride) {
   index.forEach((k, j) => put(j, q[3 * k], q[3 * k + 1], q[3 * k + 2]));
   if (extra) put(count - 1, extra[0], extra[1], extra[2]);
   item.X = X; item.Y = Y; item.Z = Z;
-  item.ended = !extra && S.t >= t[n - 1];  // drawn to its end
+  item.ended = !extra && now >= t[n - 1];  // drawn to its end
   // The marker: where the particle is at the time shown. One that has impacted sits where it
   // impacted, on its body, and moves with it.
   item.mark = [X[count - 1], Y[count - 1], Z[count - 1]];
   if (item.ended && run.landed) {
-    const w = placed(pose(run.L, run.landed[0], S.frame, S.t), run.landed.slice(1)), x = w[0] - c[0], y = w[1] - c[1], z = w[2] - c[2];
+    const w = placed(pose(run.L, run.landed[0], S.frame, now), run.landed.slice(1)), x = w[0] - c[0], y = w[1] - c[1], z = w[2] - c[2];
     item.mark = [W / 2 + s * (x * R[0] + y * R[1] + z * R[2]), H / 2 - s * (x * U[0] + y * U[1] + z * U[2]), x * C[0] + y * C[1] + z * C[2]];
   }
   item.color = lineColor(item.m, run);
@@ -1872,7 +1894,7 @@ function draw(fast = false) {
   const tris = [];
   let dmin = Infinity, dmax = -Infinity, bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
   for (const [m, solid] of shapesDrawn()) for (const body of [0, 1]) {
-    const lib = M[m].lib, B = lib.data.shapes[body], {N, E} = shapeParts(B), T = pose(lib, body, S.frame, S.t), r = T && T.R;
+    const lib = bodyLib(m), B = lib.data.shapes[body], {N, E} = shapeParts(B), T = pose(lib, body, S.frame, S.t - shift(lib)), r = T && T.R;
     const count = B.length / 3, X = new Float32Array(count), Y = new Float32Array(count), Z = new Float32Array(count);
     for (let k = 0, v = 0; k < B.length; k += 3, v++) {
       let x = B[k], y = B[k + 1], z = B[k + 2];
@@ -3657,7 +3679,10 @@ function start(libs) {
   ({D, P, M, SITES, OUT, FRAME_KEYS} = A);
   NAMES = M.map(m => m.name); MANY = SITES.length > 1;
   KEYS = OUT.map(o => o.key); OUTCOME = Object.fromEntries(OUT.map(o => [o.key, o]));
-  T_END = D.duration_s;
+  // One clock for all: a library that starts later (a chain run's) is shifted by its start.
+  T0 = Math.min(...libs.map(startOf));
+  T_END = Math.max(...libs.map(L => shift(L) + L.data.duration_s));
+  $('tname').textContent = libs.some(L => shift(L) > 0) ? 'Time since the first launch' : 'Time since launch';
   for (const model of M) model.look = bodyLookKey(model.lib);
   ({quantities: Q, list: COLUMNS} = buildColumns(libs));
   // What is chosen starts again; the frame, the colour, the rows and the columns stay.
