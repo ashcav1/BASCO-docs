@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial 7: chain runs · BASCO</title><meta name="description" content="Every particle that hits a body is a new impact. It is matched to the nearest LMGC90 run by its Froude number, angle and size, throws that run&#x27;s stones converted to it, and starts the next generation, as far as you set."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Tutorial 7: chain runs"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Particle tutorials" open><summary>Particle tutorials</summary><a href="tutorial-first-library.html">Tutorial 1: your first library</a><a href="tutorial-inputs.html">Tutorial 2: up-to-date inputs</a><a href="tutorial.html">Tutorial 3: a first study, step by step</a><a href="tutorial-look.html">Tutorial 4: look at your libraries</a><a href="tutorial-farthest-point.html">Tutorial 5: the farthest point on the equator of Didymos</a><a href="tutorial-lmgc90-ejecta.html">Tutorial 6: the LMGC90 impacts at chosen spots</a><a href="tutorial-chain-runs.html" aria-current="page">Tutorial 7: chain runs</a><a href="tutorial-talk-results.html">Tutorial 8: results for a talk</a><a href="tutorial-master-orbits.html">Tutorial 9: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial 10: compare ejecta with the catalogue</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="particle-simulation.html">How the particle simulation works</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Particle tutorials</span><span>/</span><span>Tutorial 7: chain runs</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-chain-runs.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Tutorial 7: chain runs</h1><p><strong>The goal.</strong> In <a href="tutorial-lmgc90-ejecta.html">tutorial 6</a> the LMGC90 impacts at chosen spots
+threw stones, and BASCO followed them. Many of those stones come down again, on the same body
+or on the other one. Each of those is an impact too: a smaller one, at another speed and angle,
+somewhere else, at another time. Here every such impact is matched to the LMGC90 run nearest to
+it, throws that run's stones, converted to it, and starts the next generation. The chain goes
+as many generations as you set and stops where no LMGC90 run says what happens.</p>
+<p>This is the use the LMGC90 campaign was designed for: its results are a lookup table, used by
+the nearest row with no interpolation, and "a thrown grain that lands is a new, smaller impact"
+(the LMGC90 design notes, <code>hera/DESIGN.md</code>). That is why its plan has the 0.25 m boulder, the
+size of the bed's own grains.</p>
+<p><strong>What you will learn.</strong></p>
+<ul>
+<li>What one link of the chain does: the net pull and the Froude number of an impact, the
+  nearest LMGC90 run, and the exact conversion of its stones.</li>
+<li>Where the chain stops, and why.</li>
+<li>To start a library from the binary's state at a later time.</li>
+<li>To read the chain table, one row per impact.</li>
+</ul>
+<p><strong>Before you start.</strong> <a href="tutorial-lmgc90-ejecta.html">Tutorial 6</a>, whose script this page
+continues. This page uses the Hera shapes, masses and orbit period, so its results are not shown
+here.</p>
+<h2 id="step-1-what-one-link-of-the-chain-does">Step 1. What one link of the chain does</h2>
+<p>Take a particle of length D (its longest dimension) that hits a body at speed v relative to the
+ground (v2), at angle θ from vertical, heading h over the ground. <code>bp.next_generation</code> does five
+things with it:</p>
+<ol>
+<li><strong>The ground.</strong> The site of the impact is the impact point, with its up the shape model's
+   normal averaged over 2.5 m, the size of the LMGC90 bed. The net pull into the ground there,
+   g, is taken at the time of the impact, with the binary as it is then: the body's gravity,
+   less the centrifugal term of its spin, plus the tide of the other body.</li>
+<li><strong>The Froude number</strong> Fr = v / √(gD). With the angle, the boulder's size against the bed's
+   grains and the bed's recipe, it decides the impact (tutorial 6, step 5).</li>
+<li><strong>The nearest LMGC90 run.</strong> Of the finished runs whose boulder length is nearest D (0.25 m or
+   0.5 m, by ratio), the one with the smallest</li>
+</ol>
+<p>d = √( log₂(Fr / Fr_run)² + ((θ − θ_run) / 25°)² ).</p>
+<p>One doubling of Fr, the step between the plan's speeds, counts as much as 25° of angle. When
+   several runs are equally near (the same impact on other beds, or aimed at another spot of a
+   bed), the impact takes one of them, always the same one for the same impact; over many
+   impacts each is taken about as often, so the spread between the beds stays in the results.
+   There is no interpolation: every stone is a stone LMGC90 threw.
+4. <strong>The conversion.</strong> The run's stones, and its boulder if it bounced off, carried exactly to
+   this impact. With L = D / D_run and k = √(gD / (g_run D_run)):</p>
+<p>lengths × L,  speeds × k,  times × L / k,  masses × L³,</p>
+<p>turned from the bed's frame into the site's by the heading h (tutorial 6, step 5). This
+   carries the run's own impact, at Fr_run, to this ground and size. The impact's own Fr
+   differs from Fr_run by the ratio the chain table records.
+5. <strong>The next library.</strong> The particles are propagated from the binary's state at the time of
+   the impact. Every one of them that hits a body is an impact of the next generation.</p>
+<p>The library of an impact goes into a folder inside the folder of the library it came from,
+named by the particle: <code>results/chain/Dimorphos_leading_side/A1-10/A1-10-stone10032/…</code>. The
+folders are the chain.</p>
+<h2 id="step-2-where-the-chain-stops">Step 2. Where the chain stops</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># How far the chain goes, and where it stops.</span>
+<span class="n">GENERATIONS</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">BEDS</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># the beds a later impact may be matched to, e.g. (&quot;A1&quot;, &quot;A2&quot;); None: every bed</span>
+<span class="n">SMALLEST_M</span> <span class="o">=</span> <span class="mf">0.05</span>  <span class="c1"># shorter particles are not followed (the beds&#39; smallest stones are 8 cm)</span>
+<span class="n">FROUDE_FACTOR</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># nor impacts this many times slower than the slowest run or faster than</span>
+<span class="c1"># the fastest: no LMGC90 run says what they do</span>
+</code></pre></div>
+
+<p>An impact is not followed when:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Why</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>it is in the last generation</td>
+<td><code>GENERATIONS</code></td>
+</tr>
+<tr>
+<td>the particle is shorter than <code>SMALLEST_M</code>: its run would be scaled down more than the beds' grains allow</td>
+<td><code>SMALLEST_M</code></td>
+</tr>
+<tr>
+<td>its Fr is more than <code>FROUDE_FACTOR</code> times below the slowest finished run, or above the fastest: no run says what such an impact does</td>
+<td><code>FROUDE_FACTOR</code></td>
+</tr>
+<tr>
+<td>the net pull there is outward: nothing rests on that ground</td>
+<td></td>
+</tr>
+<tr>
+<td>its run threw nothing out of the bed and its boulder stayed</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>BEDS</code> limits the runs an impact may be matched to: <code>("A1", "A2", "A3", "A5")</code> for the mixed
+beds only, <code>("B3",)</code> for the layered bed, <code>None</code> for all. The first impacts of tutorial 6 are
+the runs themselves and are not matched.</p>
+<h2 id="step-3-the-loop">Step 3. The loop</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 4. The chain: each generation follows the impacts of the one before.</span>
+<span class="n">froude</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">froude</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">generation</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">GENERATIONS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;generation </span><span class="si">{</span><span class="n">generation</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">impacts</span><span class="p">)</span><span class="si">}</span><span class="s2"> impacts&quot;</span><span class="p">)</span>
+    <span class="n">impacts</span><span class="p">,</span> <span class="n">new_rows</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">next_generation</span><span class="p">(</span>
+        <span class="n">impacts</span><span class="p">,</span>
+        <span class="n">runs</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="o">=</span><span class="n">HOURS</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">,</span>
+        <span class="n">beds</span><span class="o">=</span><span class="n">BEDS</span><span class="p">,</span>
+        <span class="n">smallest_m</span><span class="o">=</span><span class="n">SMALLEST_M</span><span class="p">,</span>
+        <span class="n">slowest_froude</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">froude</span><span class="p">)</span> <span class="o">/</span> <span class="n">FROUDE_FACTOR</span><span class="p">,</span>
+        <span class="n">fastest_froude</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">froude</span><span class="p">)</span> <span class="o">*</span> <span class="n">FROUDE_FACTOR</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">WORKERS</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rows</span> <span class="o">+=</span> <span class="n">new_rows</span>
+    <span class="n">bp</span><span class="o">.</span><span class="n">write_chain_table</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">)</span>  <span class="c1"># after every generation</span>
+</code></pre></div>
+
+<p>Each pass takes the impacts of one generation and returns those of the next. <code>bp.next_generation</code>
+does steps 1 to 5 above for each impact, in turn, and prints one line for each: the impact and
+its Fr, the run it was matched to and its Fr, how many particles it threw out and how many of
+them hit a body.</p>
+<p><strong>A later start.</strong> The library of an impact starts at the time of the impact. Its environment
+is <code>environment.restarted(state, time)</code>: the same shapes, gravity fields and Sun, with the
+binary starting from its state at that time. A library keeps the binary's state every
+<code>cadence_s</code> (20 s); <code>bp.binary_state_at</code> takes the one just before the impact and propagates the
+binary by itself for the seconds that are left. The particles are massless, so this is the same
+binary. The library's own times start at 0; the chain table gives each impact's time since the
+first generation.</p>
+<p><strong>Stopped and started again.</strong> A library already saved from the same inputs is read, not
+propagated again (<a href="tutorial-first-library.html#step-5-run-it-again">tutorial 1</a>), so a chain that
+was stopped picks up where it was, and one run again with more generations only propagates
+the new ones. The chain table is written after every generation.</p>
+<h2 id="step-4-the-chain-table">Step 4. The chain table</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 5. The impacts of the last generation end the chain; the chain table.</span>
+<span class="n">rows</span> <span class="o">+=</span> <span class="p">[</span><span class="n">impact</span><span class="o">.</span><span class="n">row</span><span class="p">(</span><span class="n">stopped</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;after generation </span><span class="si">{</span><span class="n">GENERATIONS</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">impact</span> <span class="ow">in</span> <span class="n">impacts</span><span class="p">]</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">write_chain_table</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;wrote&quot;</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2"> impacts)&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>results/chain/chain.csv</code> has one row per impact: every impact that was followed, and every one
+where the chain stopped. Open it in Excel and filter it by generation or by <code>stopped</code>.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>generation</code></td>
+<td>The generation of the library this impact starts (1: the impacts placed at the spots).</td>
+</tr>
+<tr>
+<td><code>impact</code>, <code>body</code>, <code>time_h</code></td>
+<td>The particle that hit, the body it hit, and when, in hours since the first generation.</td>
+</tr>
+<tr>
+<td><code>latitude_deg</code>, <code>longitude_deg</code></td>
+<td>Where, in the body's fixed frame.</td>
+</tr>
+<tr>
+<td><code>length_m</code>, <code>mass_kg</code></td>
+<td>The particle.</td>
+</tr>
+<tr>
+<td><code>v2_m_s</code>, <code>angle_deg</code>, <code>heading_deg</code></td>
+<td>Its speed relative to the ground, its angle from vertical, and its heading, clockwise from north.</td>
+</tr>
+<tr>
+<td><code>net_pull_m_s2</code>, <code>slope_deg</code></td>
+<td>The net pull into the ground there, and the slope of the ground: the angle between its up and the net pull. The LMGC90 beds are level.</td>
+</tr>
+<tr>
+<td><code>froude</code></td>
+<td>Fr = v2 / √(gD).</td>
+</tr>
+<tr>
+<td><code>lmgc90_run</code>, <code>run_bed</code>, <code>run_length_m</code>, <code>run_angle_deg</code>, <code>run_froude</code>, <code>run_gravity_m_s2</code></td>
+<td>The LMGC90 run it was matched to.</td>
+</tr>
+<tr>
+<td><code>froude_ratio</code>, <code>angle_difference_deg</code>, <code>length_scale</code>, <code>speed_scale</code></td>
+<td>How far the run is from the impact (Fr / Fr_run, θ − θ_run), and L and k of the conversion.</td>
+</tr>
+<tr>
+<td><code>boulder</code></td>
+<td>What the run's boulder did: <code>left</code> makes it one more particle.</td>
+</tr>
+<tr>
+<td><code>particles</code>, <code>impacts_on_Didymos</code>, <code>impacts_on_Dimorphos</code>, <code>in_orbit</code>, <code>escape</code></td>
+<td>What the library of this impact did.</td>
+</tr>
+<tr>
+<td><code>stopped</code></td>
+<td>Why the chain stopped here; empty when it went on.</td>
+</tr>
+<tr>
+<td><code>library</code>, <code>from</code></td>
+<td>The folder of this impact's library, and of the library the particle came from.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-5-run-it">Step 5. Run it</h2>
+<p>Set <code>GENERATIONS = 3</code>. First the quick try of <a href="tutorial-lmgc90-ejecta.html#step-6-run-the-first-generation">tutorial 6, step 6</a>
+again (one spot, <code>FIRST_RUNS = ("A1-10",)</code>, <code>HOURS = 2</code>) with <code>GENERATIONS = 2</code>, in a few
+minutes; delete <code>results/chain</code> after it. Then the whole chain:</p>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/chain_runs.py
+</code></pre></div>
+
+<p>How long it takes depends on how many particles stay in flight: one that comes down in minutes
+costs little, one that orbits for the whole <code>HOURS</code> costs the most. A library of four particles
+or fewer is propagated in the script's own process; larger ones use <code>WORKERS</code>. Watch the line
+per impact; the chain table after each generation says how many impacts the next one has.</p>
+<h2 id="what-the-chain-rests-on">What the chain rests on</h2>
+<p>Say these when you show its results.</p>
+<ul>
+<li><strong>The conversion is exact; the matching is not.</strong> Carrying a run to another gravity and size
+  at the same Fr is a change of units, within LMGC90's model of hard, rough grains. Matching an
+  impact to the nearest run is a lookup: the chain table gives, for every impact, how far its
+  Fr and angle are from the run's.</li>
+<li><strong>The beds are scaled with the particle.</strong> A run with a 0.5 m boulder carried to a 0.1 m
+  stone stands for that stone hitting grains five times smaller than the bed's. Whether the
+  ground has such grains there is an assumption; <code>SMALLEST_M</code> limits it.</li>
+<li><strong>The ground is level and cohesionless</strong> in LMGC90; the chain table gives each impact's slope.</li>
+<li><strong>One moment.</strong> All the particles of an impact start at its time. LMGC90 throws them over
+  seconds to a minute after the impact (<code>launch_time_s</code>), while the binary turns once in about
+  11 h and Didymos once in about 2.3 h.</li>
+<li><strong>The spin of the ground during the impact</strong> (the Coriolis pull on slow hops, inside the bed)
+  is not in LMGC90; BASCO follows every flight in the rotating binary from the launch on.</li>
+<li><strong>Particles do not hit each other</strong>, and do not move the bodies.</li>
+</ul>
+<h2 id="try-changing-this">Try changing this</h2>
+<h3 id="the-beds">The beds</h3>
+<p>Run the chain with <code>BEDS = ("A1", "A2", "A3", "A5")</code> and with <code>BEDS = ("B3",)</code>, each into
+its own <code>OUTPUT</code> (<code>Path("results/chain_bed_A")</code>, <code>Path("results/chain_bed_B")</code>). The
+difference between the two is how much the result depends on what the ground is made of.</p>
+<h3 id="where-the-chain-stops">Where the chain stops</h3>
+<p><code>FROUDE_FACTOR = 1</code> follows only impacts within the range of the finished runs; a larger one
+follows more and leans more on the matching. <code>SMALLEST_M</code>: 0.1 m or 0.02 m.</p>
+<h3 id="start-from-other-impacts">Start from other impacts</h3>
+<p>Any library's impacts can start a chain. For a library propagated with <code>environment</code>, saved in
+<code>folder</code>, whose particles have no length column:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">library</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">load_trajectories</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+<span class="n">impacts</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">impacts_in</span><span class="p">(</span><span class="n">library</span><span class="p">,</span> <span class="n">environment</span><span class="p">,</span> <span class="n">folder</span><span class="p">,</span> <span class="n">generation</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">length_m</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+</code></pre></div>
+
+<p>and then the loop of step 3. Its impacts are matched (they are not LMGC90 runs themselves).</p>
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details>
+<summary>1. A 0.12 m stone hits at Fr 25 and 50° from vertical. Which run is it matched to, of A1-10 (0.5 m, Fr 20, 45°), B3-10-small (0.25 m, Fr 28, 45°) and did-B3-10-small-70deg (0.25 m, Fr 42, 70°)?</summary>
+<p>The 0.25 m runs are nearer its length (0.12 / 0.25 against 0.12 / 0.5). Of those,
+B3-10-small: d = √(log₂(25/28)² + (5/25)²) = 0.26, against √(log₂(25/42)² + (20/25)²) = 1.1.
+Its stones are scaled by L = 0.48.</p>
+</details>
+<details>
+<summary>2. Why does the library of an impact start from the binary's state at the impact, and not from the start of the first generation?</summary>
+<p>Where Dimorphos is, and how the bodies are turned, when the stones are thrown decides where they
+go. An impact ten hours after the first generation sees the binary ten hours later.</p>
+</details>
+<details>
+<summary>3. The chain stops at an impact with "Fr … is below …". What does that mean?</summary>
+<p>The impact is more than <code>FROUDE_FACTOR</code> times slower than the slowest finished LMGC90 run, so
+no run says what it does. It may still throw something; the chain does not guess.</p>
+</details>
+<details>
+<summary>4. You run the chain again with <code>GENERATIONS = 4</code>. What is propagated?</summary>
+<p>Only generation 4: the libraries of generations 1 to 3 are read from their folders.</p>
+</details>
+<h2 id="next">Next</h2>
+<p><a href="tutorial-talk-results.html">Tutorial 8: results for a talk</a>: figures and numbers from the
+chain, and the checks to make before showing them.</p>
+<h2 id="the-script-in-full">The script in full</h2>
+<p><code>my_scripts/chain_runs.py</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Chain runs: the LMGC90 impacts placed at chosen spots on the asteroid, and every impact of</span>
+<span class="sd">what they throw starts the next generation.</span>
+
+<span class="sd">Generation 1: each LMGC90 impact, placed at each spot at that spot&#39;s net pull, throws its stones</span>
+<span class="sd">(and its boulder, if it bounced off), and they are propagated around the binary. Each of them</span>
+<span class="sd">that hits a body is an impact of generation 2: it is matched to the nearest LMGC90 run and</span>
+<span class="sd">throws that run&#39;s stones, converted to it; and so on. One row per impact goes into the chain</span>
+<span class="sd">table, results/chain/chain.csv.</span>
+
+<span class="sd">Get the newest impact plan first (Terminal, in the LMGC90 folder): .venv/bin/python3 lab.py hera latest</span>
+
+<span class="sd">Run:  python my_scripts/chain_runs.py   (from the BASCO folder, after source tools/activate)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: the numbers of the system</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">PLAN</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;Library/CloudStorage/OneDrive-UCB-O365/CSML/Projects/LMGC90&quot;</span>
+<span class="n">PLAN</span> <span class="o">=</span> <span class="n">PLAN</span> <span class="o">/</span> <span class="s2">&quot;reports/labmac/hera/Hera_impact_plan.xlsx&quot;</span>
+<span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/chain&quot;</span><span class="p">)</span>
+<span class="n">SHAPES</span><span class="p">,</span> <span class="n">MASSES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">MASSES_KG</span>  <span class="c1"># the Hera shape models and masses</span>
+<span class="n">PERIOD_H</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">ORBIT_PERIOD_HERA_H</span>  <span class="c1"># Hera&#39;s orbit period: a mean over orbits,</span>
+<span class="n">MEAN_OVER_ORBITS</span> <span class="o">=</span> <span class="mi">6</span>  <span class="c1"># so the binary&#39;s mean over its first 6 orbits (3 days) is made that</span>
+
+<span class="c1"># The first impacts: these LMGC90 runs (None: every finished one), at every spot of step 2,</span>
+<span class="c1"># the boulder heading this way (clockwise from north; 90 is east).</span>
+<span class="n">FIRST_RUNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;A1-2.5&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-5&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-20&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-vertical&quot;</span><span class="p">,</span> <span class="s2">&quot;A1-10-70deg&quot;</span><span class="p">)</span>
+<span class="n">HEADING_DEG</span> <span class="o">=</span> <span class="mf">90.0</span>
+
+<span class="c1"># How far the chain goes, and where it stops.</span>
+<span class="n">GENERATIONS</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">BEDS</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># the beds a later impact may be matched to, e.g. (&quot;A1&quot;, &quot;A2&quot;); None: every bed</span>
+<span class="n">SMALLEST_M</span> <span class="o">=</span> <span class="mf">0.05</span>  <span class="c1"># shorter particles are not followed (the beds&#39; smallest stones are 8 cm)</span>
+<span class="n">FROUDE_FACTOR</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># nor impacts this many times slower than the slowest run or faster than</span>
+<span class="c1"># the fastest: no LMGC90 run says what they do</span>
+<span class="n">HOURS</span><span class="p">,</span> <span class="n">WORKERS</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">8</span>  <span class="c1"># each library is propagated for this long, so many batches at once</span>
+
+<span class="c1"># ---- Step 1. The finished LMGC90 impacts, and what each threw out of the bed.</span>
+<span class="n">runs</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">read_lmgc90_runs</span><span class="p">(</span><span class="n">PLAN</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">runs</span><span class="p">),</span> <span class="s2">&quot;finished LMGC90 runs&quot;</span><span class="p">)</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">runs</span> <span class="k">if</span> <span class="n">FIRST_RUNS</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">runs</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">FIRST_RUNS</span><span class="p">}</span>
+
+<span class="c1"># ---- Step 2. The binary, and the spots.</span>
+<span class="n">environment</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">didymos_environment</span><span class="p">(</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">&quot;AC2&quot;</span><span class="p">,</span> <span class="n">shapes</span><span class="o">=</span><span class="n">SHAPES</span><span class="p">,</span> <span class="n">masses</span><span class="o">=</span><span class="n">MASSES</span><span class="p">,</span> <span class="n">period_h</span><span class="o">=</span><span class="n">PERIOD_H</span><span class="p">,</span> <span class="n">mean_over_orbits</span><span class="o">=</span><span class="n">MEAN_OVER_ORBITS</span>
+<span class="p">)</span>
+<span class="n">facing</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">longitude_facing_other</span><span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">)</span>  <span class="c1"># Dimorphos&#39;s side facing Didymos</span>
+<span class="n">leading</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">longitude_leading</span><span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">)</span>  <span class="c1"># and the middle of its leading side</span>
+<span class="c1"># The point of Didymos&#39;s equator farthest from its centre of mass (tutorial 5), to 1 degree.</span>
+<span class="n">longitudes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">360.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="n">radius</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span><span class="o">.</span><span class="n">point</span><span class="p">)</span> <span class="k">for</span> <span class="n">lon</span> <span class="ow">in</span> <span class="n">longitudes</span><span class="p">]</span>
+<span class="n">farthest</span> <span class="o">=</span> <span class="n">longitudes</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">radius</span><span class="p">)]</span>
+<span class="n">SPOTS</span> <span class="o">=</span> <span class="p">{</span>  <span class="c1"># name (and folder): body, latitude, longitude [deg]</span>
+    <span class="s2">&quot;Dimorphos_facing_Didymos&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">facing</span><span class="p">),</span>
+    <span class="s2">&quot;Dimorphos_far_side&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">facing</span> <span class="o">+</span> <span class="mi">180</span><span class="p">),</span>
+    <span class="s2">&quot;Dimorphos_leading_side&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">leading</span><span class="p">),</span>
+    <span class="s2">&quot;Dimorphos_trailing_side&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Dimorphos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">leading</span> <span class="o">+</span> <span class="mi">180</span><span class="p">),</span>
+    <span class="s2">&quot;Didymos_farthest_equator_point&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">farthest</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="c1"># ---- Step 3. The first impacts: each LMGC90 run at each spot, at the spot&#39;s net pull.</span>
+<span class="n">impacts</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">spot</span><span class="p">,</span> <span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span> <span class="ow">in</span> <span class="n">SPOTS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="c1"># Up is the shape model&#39;s normal averaged over 2.5 m, half the side of the LMGC90 beds.</span>
+    <span class="n">site</span> <span class="o">=</span> <span class="n">environment</span><span class="o">.</span><span class="n">site</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">spot</span><span class="p">,</span> <span class="n">patch_radius_m</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">spot</span><span class="si">}</span><span class="s2">: net pull </span><span class="si">{</span><span class="n">environment</span><span class="o">.</span><span class="n">effective_gravity</span><span class="p">(</span><span class="n">site</span><span class="p">)</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> m/s^2&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">first</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="n">impacts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">bp</span><span class="o">.</span><span class="n">lmgc90_impact</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">run</span><span class="p">,</span> <span class="n">HEADING_DEG</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">spot</span> <span class="o">/</span> <span class="n">run</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="p">)</span>
+
+<span class="c1"># ---- Step 4. The chain: each generation follows the impacts of the one before.</span>
+<span class="n">froude</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">froude</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">generation</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">GENERATIONS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;generation </span><span class="si">{</span><span class="n">generation</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">impacts</span><span class="p">)</span><span class="si">}</span><span class="s2"> impacts&quot;</span><span class="p">)</span>
+    <span class="n">impacts</span><span class="p">,</span> <span class="n">new_rows</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">next_generation</span><span class="p">(</span>
+        <span class="n">impacts</span><span class="p">,</span>
+        <span class="n">runs</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="o">=</span><span class="n">HOURS</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">,</span>
+        <span class="n">beds</span><span class="o">=</span><span class="n">BEDS</span><span class="p">,</span>
+        <span class="n">smallest_m</span><span class="o">=</span><span class="n">SMALLEST_M</span><span class="p">,</span>
+        <span class="n">slowest_froude</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">froude</span><span class="p">)</span> <span class="o">/</span> <span class="n">FROUDE_FACTOR</span><span class="p">,</span>
+        <span class="n">fastest_froude</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">froude</span><span class="p">)</span> <span class="o">*</span> <span class="n">FROUDE_FACTOR</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">WORKERS</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rows</span> <span class="o">+=</span> <span class="n">new_rows</span>
+    <span class="n">bp</span><span class="o">.</span><span class="n">write_chain_table</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">)</span>  <span class="c1"># after every generation</span>
+
+<span class="c1"># ---- Step 5. The impacts of the last generation end the chain; the chain table.</span>
+<span class="n">rows</span> <span class="o">+=</span> <span class="p">[</span><span class="n">impact</span><span class="o">.</span><span class="n">row</span><span class="p">(</span><span class="n">stopped</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;after generation </span><span class="si">{</span><span class="n">GENERATIONS</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">impact</span> <span class="ow">in</span> <span class="n">impacts</span><span class="p">]</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">write_chain_table</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;wrote&quot;</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;chain.csv&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2"> impacts)&quot;</span><span class="p">)</span>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-lmgc90-ejecta.html"><span>← Previous</span>Tutorial 6: the LMGC90 impacts at chosen spots</a><a href="tutorial-talk-results.html"><span>Next →</span>Tutorial 8: results for a talk</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/d31058b13298db45262611c0b38ff575877358f6/src/basco/__init__.py">Source d31058b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-what-one-link-of-the-chain-does">Step 1. What one link of the chain does</a><a class="toc-h2" href="#step-2-where-the-chain-stops">Step 2. Where the chain stops</a><a class="toc-h2" href="#step-3-the-loop">Step 3. The loop</a><a class="toc-h2" href="#step-4-the-chain-table">Step 4. The chain table</a><a class="toc-h2" href="#step-5-run-it">Step 5. Run it</a><a class="toc-h2" href="#what-the-chain-rests-on">What the chain rests on</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#the-beds">The beds</a><a class="toc-h3" href="#where-the-chain-stops">Where the chain stops</a><a class="toc-h3" href="#start-from-other-impacts">Start from other impacts</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-chain-runs.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
