@@ -126,9 +126,11 @@ h2{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 4px;letter-sp
 #help dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
 #help dt{color:var(--muted);white-space:nowrap}
 #help dd{margin:0}
-#timeline{display:flex;align-items:center;gap:10px;padding:4px 12px;border-top:1px solid var(--line);flex:none;color:var(--muted)}
+#timeline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 12px;border-top:1px solid var(--line);flex:none;color:var(--muted)}
 #time{flex:1;min-width:120px}
-#tlabel{min-width:140px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#timeline label,#ratebox{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#rate{width:64px;border:1px solid var(--line);border-radius:6px;padding:2px 5px}
+#tlabel{min-width:92px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
 #handle{height:7px;cursor:row-resize;border-top:1px solid var(--line);background:var(--soft);flex:none;position:relative}
 #handle::after{content:"";position:absolute;left:50%;top:2px;width:34px;height:3px;margin-left:-17px;border-top:1px solid #c9c8c1;border-bottom:1px solid #c9c8c1}
 #tpanel{flex:none;height:250px;display:flex;flex-direction:column}
@@ -408,8 +410,10 @@ body.dragging #view::after{content:"Drop the folder to open it";position:absolut
     <div id="timeline">
       <button class="icon" id="play" title="Play"></button>
       <span id="tname">Time since launch</span>
-      <input type="range" id="time" min="0" max="1000" value="1000" step="1">
+      <input type="range" id="time" min="0" max="1000" value="1000" step="any">
       <span id="tlabel"></span>
+      <label>Time scale <select id="pace"><option value="up">Speeding up</option><option value="constant">Constant</option></select></label>
+      <span id="ratebox" hidden><input type="number" id="rate" min="0" step="any" aria-label="Simulated time per second"><select id="rateunit" aria-label="Unit of the simulated time"><option value="1">s</option><option value="60">min</option><option value="3600">h</option></select> per second</span>
     </div>
     <div id="handle" title="Drag to resize the table"></div>
     <div id="tpanel">
@@ -502,6 +506,8 @@ const S = {
   t: 1,                  // time since launch up to which trajectories are drawn [s]
   sort: null, desc: false,   // the column the table is sorted by
   rows: 'launch',        // the table: one row per launch, or one per run
+  pace: 'up',            // the time scale: speeding up ('up') or constant
+  rate: null,            // the constant time scale [simulated seconds per second]; null: not chosen yet
   lower: 'chain',        // under the 3D view, for a chain run: its tree, or the table
 };
 const picks = m => S.pickModels.has(m);  // is model m's run of the picked launch picked
@@ -2252,29 +2258,55 @@ function pick(i, m = null) {  // pick out the runs of launch i (only model m's, 
 }
 
 // ---- Time since launch ----------------------------------------------------------------------
-// The slider runs on the cube root of time, so that the first hours take more of its length.
-const toTime = v => T_END * Math.pow(v / 1000, 3);
+// Two time scales, for the slider and for playing. Speeding up: the slider runs on the cube root
+// of time, so that the first hours take more of its length, and playing takes 20 s in all.
+// Constant: the slider runs on time itself, and each second of playing is S.rate simulated seconds.
+const constant = () => S.pace === 'constant';
+const toTime = v => v >= 1000 ? T_END : T_END * Math.pow(v / 1000, constant() ? 1 : 3);
+const toSlider = t => 1000 * Math.pow(Math.min(1, t / T_END), constant() ? 1 : 1 / 3);
 const PLAY = '<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12" stroke-width="2.6"/></svg>';
 let playing = null;
+function clock(seconds) {  // "30 h 05 min", and the seconds when the time scale is slow
+  const two = v => String(v).padStart(2, '0'), s = Math.floor(seconds), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return (h ? h + ' h ' + two(m) : m) + ' min' + (S.rate < 60 ? ' ' + two(s % 60) + ' s' : '');
+}
 function showTime() {
-  $('tlabel').textContent = S.t >= T_END ? 'all ' + duration(T_END) : duration(S.t);
+  $('tlabel').textContent = S.t >= T_END ? 'all ' + duration(T_END) : constant() ? clock(S.t) : duration(S.t);
   $('play').innerHTML = playing ? PAUSE : PLAY;
 }
+function showPace() {  // the time scale's controls, and the slider where S.t is on that scale
+  if (S.rate === null) {  // at first, the whole time in about 30 s
+    const unit = T_END / 30 >= 3600 ? 3600 : T_END / 30 >= 60 ? 60 : 1;
+    $('rateunit').value = unit; $('rate').value = Number((T_END / 30 / unit).toPrecision(1));
+  }
+  $('pace').value = S.pace; $('ratebox').hidden = !constant();
+  $('time').value = toSlider(S.t);
+}
+function readRate() {  // an empty box, zero or less: the time scale stays as it was
+  const v = Number($('rate').value) * Number($('rateunit').value);
+  if (v > 0 && Number.isFinite(v)) S.rate = v;
+  showTime();
+}
+$('pace').addEventListener('change', () => { S.pace = $('pace').value; if (constant()) readRate(); showPace(); showTime(); });
+$('rate').addEventListener('input', readRate);
+$('rateunit').addEventListener('change', readRate);
+$('rate').addEventListener('change', () => { if (!(Number($('rate').value) > 0)) $('rate').value = Number((S.rate / Number($('rateunit').value)).toPrecision(4)); });
 $('time').addEventListener('input', () => {
   stopPlaying();
-  const v = Number($('time').value);
-  S.t = v >= 1000 ? T_END : toTime(v);
+  S.t = toTime(Number($('time').value));
   showTime(); queueDraw();
 });
 function stopPlaying() { if (playing) { cancelAnimationFrame(playing); playing = null; showTime(); } }
 $('play').addEventListener('click', () => {
   if (playing) { stopPlaying(); draw(); return; }
-  let v = Number($('time').value) >= 1000 ? 0 : Number($('time').value), before = performance.now();
+  if (S.t >= T_END) S.t = 0;
+  let before = performance.now();
   const step = now => {
-    v = Math.min(1000, v + (now - before) * 1000 / 20000);  // 20 s from launch to the end
+    const passed = clamp((now - before) / 1000, 0, 1);  // [s]
     before = now;
-    $('time').value = v; S.t = v >= 1000 ? T_END : toTime(v); showTime();
-    if (v < 1000) { draw(true); playing = requestAnimationFrame(step); } else { playing = null; showTime(); draw(); }
+    S.t = constant() ? Math.min(T_END, S.t + S.rate * passed) : toTime(toSlider(S.t) + 1000 * passed / 20);
+    $('time').value = toSlider(S.t);
+    if (S.t < T_END) { playing = requestAnimationFrame(step); showTime(); draw(true); } else { playing = null; showTime(); draw(); }
   };
   playing = requestAnimationFrame(step);
   showTime();
@@ -2989,7 +3021,7 @@ function treeSvg(width) {
   for (const g of G) {
     const count = CHAIN.runs.filter(r => r.gen === g).length, x = TREE_X + (g - G[0]) * step;
     h += '<g class="gen' + (listedGen(g) ? '' : ' off') + '" data-gen="' + g + '"><title>Show or hide generation ' + g + ' (Alt-click: only it)</title><rect x="' + f(x) + '" y="5" width="' + f(long) + '" height="20" rx="5" fill="' + genColor(g) + '"/>'
-      + '<text x="' + f(x + 8) + '" y="19" fill="#fff" font-weight="600">Generation ' + g + ' (' + count + ')</text><text x="' + f(x + long - 8) + '" y="19" fill="#fff" font-size="10.5" text-anchor="end">v1 → v2, time of flight</text></g>';
+      + '<text x="' + f(x + 8) + '" y="19" fill="#fff" font-weight="600">Generation ' + g + ' (' + count + ')</text><text x="' + f(x + long - 8) + '" y="19" fill="#fff" font-size="10.5" text-anchor="end">v1 → v2' + (long > 245 ? ', time of flight' : '') + '</text></g>';
   }
   const links = [], rows = [];
   for (const r of CHAIN.rows) {
@@ -3000,7 +3032,7 @@ function treeSvg(width) {
       links.push('<path class="lk" data-run="' + q.p.i + ',' + q.m + '" d="M' + f(end) + ' ' + f(yy) + (qy === yy ? 'H' + f(qx) : 'H' + f(mid - 6) + 'Q' + f(mid) + ' ' + f(yy) + ' ' + f(mid) + ' ' + f(yy + 6) + 'V' + f(qy - 6) + 'Q' + f(mid) + ' ' + f(qy) + ' ' + f(mid + 6) + ' ' + f(qy) + 'H' + f(qx)) + '" fill="none" stroke="' + genColor(q.gen) + '" stroke-width="1.8"/>');
     });
     // The facts are written whole; a long name is cut, its bounce kept.
-    const facts = runFacts(r), tail = bounceText(r), name = fitText(r.self.name, long - 22 - 5.2 * facts.length - 6.4 * tail.length) + tail;
+    const facts = runFacts(r), tail = bounceText(r), name = fitText(r.self.name, long - 12 - 5.1 * facts.length - 6 * tail.length) + tail;
     rows.push('<g class="run" data-run="' + r.p.i + ',' + r.m + '"><rect class="bg" x="' + f(x - 3) + '" y="' + f(yy - 17) + '" width="' + f(long + 10) + '" height="' + (ROW_H - 2) + '" rx="4" fill="#fff" fill-opacity="0"/>'
       + '<path d="M' + f(x) + ' ' + f(yy) + 'H' + f(end) + '" stroke="' + c + '" stroke-width="2.4"/>'
       + '<text x="' + f(x + 1) + '" y="' + f(yy - 5) + '" fill="#1f2433" font-weight="600">' + esc(name) + '</text><text x="' + f(end - 9) + '" y="' + f(yy - 5) + '" fill="#5d6271" font-size="10.5" text-anchor="end">' + esc(facts) + '</text>'
@@ -4233,7 +4265,7 @@ function start(libs) {
   ALL_PAIRS = [...new Set(P.map(pairOf))];
   S.pairs = new Set(ALL_PAIRS);
   S.pick = null; S.pickModels = new Set(); S.alone = false; S.marked = new Set(); S.onlyMarked = false;
-  S.t = T_END; $('time').value = 1000;
+  S.t = T_END; showPace();
   if (M.length < 2) S.rows = 'launch';
   S.sort = null; S.desc = false; hover = null; FILTERS = [];
   document.body.classList.remove('nodata'); $('start').hidden = true;
