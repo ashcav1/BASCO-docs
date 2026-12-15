@@ -621,6 +621,10 @@ const GLOSSARY = {
   impact_longitude_deg: ['Impact longitude', 'Where the run hit, in the fixed frame of the body hit: longitude from +x toward +y.'],
   max_distance_m: ['Farthest distance', 'The largest distance from the centre of the body launched from (from the barycentre for inertial initial conditions).'],
   final_energy_j_kg: ['Two-body energy', 'At the end, about the barycentre, with the binary as one point mass: negative is bound (in orbit), positive unbound (escape).', 'E = v²/2 − G (m₁ + m₂) / r'],
+  semi_major_axis_m: ['Semi-major axis', 'Of the osculating orbit at the end: the Kepler orbit about the barycentre, with the mass of the whole binary there, that has the run’s final position and velocity. Blank when unbound.', 'a = −G (m₁ + m₂) / (2E)'],
+  eccentricity: ['Eccentricity', 'Of the osculating orbit at the end, about the barycentre: 0 is a circle, 1 or more unbound.', 'e = |v × h / μ − r / |r||'],
+  inclination_deg: ['Inclination', 'Of the osculating orbit at the end, from the plane of the binary’s orbit at the start of the library: over 90° is retrograde.', 'cos i = h·z / |h|'],
+  periapsis_m: ['Periapsis distance', 'The nearest distance to the barycentre on the osculating orbit at the end.', 'r_p = h² / (μ (1 + e))'],
   body_frame: ['Body-fixed frame', 'Turns with one body, origin at its centre of mass, axes those of its shape model. The body stands still in it; the other body goes round.'],
   rotating: ['Rotating frame', 'The binary’s rotating (synodic) frame: x from the primary’s centre to the secondary’s, z along the orbit normal, origin at the barycentre. Both bodies stay nearly still in it.'],
   model_col: ['Model', 'The model of the run’s library.'],
@@ -1173,7 +1177,7 @@ function assemble(libs, title) {
 // a number (the outcome, the body hit, a column of words), and whether an input differs between
 // the models of a launch (perModel; then it has a column for each model, as outputs have).
 const SHOWN = new Set(['v1_cm_s', 'elevation_deg', 'azimuth_deg', 'diameter_cm', 'mass_g', 'area_to_mass_m2_kg', 'reflectivity', 'outcome', 'flight_time_h', 'v2_cm_s', 'impact_angle_deg', 'impact_distance_m', 'site', 'model']);
-const STANDARD = new Set(['name', 'x_m', 'y_m', 'z_m', 'vx_cm_s', 'vy_cm_s', 'vz_cm_s', 'v1_cm_s', 'elevation_deg', 'azimuth_deg', 'diameter_cm', 'mass_g', 'area_to_mass_m2_kg', 'reflectivity', 'outcome', 'impact_body', 'flight_time_h', 'v2_cm_s', 'impact_angle_deg', 'impact_distance_m', 'impact_latitude_deg', 'impact_longitude_deg', 'max_distance_m', 'final_energy_j_kg']);
+const STANDARD = new Set(['name', 'x_m', 'y_m', 'z_m', 'vx_cm_s', 'vy_cm_s', 'vz_cm_s', 'v1_cm_s', 'elevation_deg', 'azimuth_deg', 'diameter_cm', 'mass_g', 'area_to_mass_m2_kg', 'reflectivity', 'outcome', 'impact_body', 'flight_time_h', 'v2_cm_s', 'impact_angle_deg', 'impact_distance_m', 'impact_latitude_deg', 'impact_longitude_deg', 'max_distance_m', 'final_energy_j_kg', 'semi_major_axis_m', 'eccentricity', 'inclination_deg', 'periapsis_m']);
 
 function buildColumns(libs) {
   const quantities = {}, list = [];
@@ -2843,7 +2847,7 @@ $('pchoice').addEventListener('click', e => {
 // The points [x, y, launch, model] of the launches listed (of one site, and one model, when
 // given), with what was left out, in words.
 const NONE_WHY = {v2_cm_s: 'did not impact', impact_angle_deg: 'did not impact', impact_body: 'did not impact', impact_latitude_deg: 'did not impact',
-  impact_longitude_deg: 'did not impact', impact_distance_m: 'did not impact the body launched from', azimuth_deg: 'were launched straight up'};
+  impact_longitude_deg: 'did not impact', impact_distance_m: 'did not impact the body launched from', azimuth_deg: 'were launched straight up', semi_major_axis_m: 'were unbound at the end'};
 function pointsOf(cx, cy, site = null, model = null) {
   const each = cx.m === '*' || cy.m === '*', word = each ? 'runs' : 'launches';
   const models = each ? (model === null ? M.map((_, m) => m) : [model]) : [...new Set([cx.m, cy.m].filter(m => typeof m === 'number'))];
