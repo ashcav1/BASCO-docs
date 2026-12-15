@@ -1,16 +1,16 @@
 {
   "source": {
-    "revision": "7748711b9ca6a17d4bda0ae17e2fad48d1492ffb",
-    "source_sha256": "d5fd214de3e13c9d42c22277d48246ebd669b06133a3b696629602136bc5183c",
+    "revision": "054f6047f707c28a78a3987e4c36f83fbb7fa997",
+    "source_sha256": "62283eaff209e7b0b1cf5d893f0f934c261ca15ba10066f6c138816bfae3a4fc",
     "method": "Python AST; no BASCO import, native extension load, JAX import or numerical execution"
   },
   "coverage": {
-    "module_count": 166,
-    "symbol_count": 2038,
-    "definition_count": 1814,
-    "definition_nodes_covered": 1814,
-    "module_assignment_count": 224,
-    "class_field_count": 1287,
+    "module_count": 167,
+    "symbol_count": 2050,
+    "definition_count": 1825,
+    "definition_nodes_covered": 1825,
+    "module_assignment_count": 225,
+    "class_field_count": 1299,
     "export_count": 288,
     "top_level_export_count": 0,
     "unresolved_exports": [],
@@ -19,16 +19,16 @@
       "basco.dynamics.ad._jax.jnp"
     ],
     "by_kind": {
-      "class": 227,
-      "constant": 204,
-      "function": 754,
-      "method": 649,
-      "property": 184,
+      "class": 228,
+      "constant": 205,
+      "function": 761,
+      "method": 651,
+      "property": 185,
       "variable": 20
     },
     "by_tier": {
-      "advanced": 419,
-      "internal": 545,
+      "advanced": 429,
+      "internal": 547,
       "legacy": 411,
       "public": 663
     },
