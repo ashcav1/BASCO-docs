@@ -204,6 +204,19 @@ dialog h3{margin:0 0 12px;font-size:15px;font-weight:600}
 .markers button[aria-pressed=true]{background:var(--pick);border-color:#9cb7d6}
 .mkfoot{display:flex;align-items:center;gap:8px;margin-top:16px}
 #mk-why{flex:1;font-size:12px;color:#a3452f}
+/* A chain run's tree, in place of the table */
+#cbox{flex:1;overflow:auto;border-top:1px solid var(--line)}
+#cbox svg{display:block}
+#cbox .run,#cbox .gen{cursor:pointer}
+#cbox .run:hover .bg,#cbox .run.self .bg{fill:var(--pick);fill-opacity:1}
+#cbox .dim{opacity:.16}
+#cbox .lk.dim{opacity:.04}
+#cbox .gen.off{opacity:.3}
+#treepng{display:none}
+#tpanel.tree #treepng{display:block}
+#tpanel.tree :is(#rows,#pchoice,#mkbtn,#colbtn,#csv){display:none}
+.crow{display:grid;grid-template-columns:62px 1fr;gap:6px;margin:3px 0}
+.crow>span{color:var(--muted)}
 #elbtn{margin-left:6px;white-space:nowrap}
 .seg.wrap{display:flex;flex-wrap:wrap;gap:4px;border:none;border-radius:0;overflow:visible}
 .seg.wrap button{border:1px solid var(--line);border-radius:7px;padding:3px 10px}
@@ -400,8 +413,9 @@ body.dragging #view::after{content:"Drop the folder to open it";position:absolut
     </div>
     <div id="handle" title="Drag to resize the table"></div>
     <div id="tpanel">
-      <div id="tbar"><span id="tcount"></span><div class="seg" id="rows" hidden><button data-rows="launch" title="One row per launch, with each model's run side by side">Launches</button><button data-rows="run" title="One row per run">Runs</button></div><span id="pchoice"></span><button class="primary" id="mkbtn" disabled>Make plot</button><button id="elbtn" disabled>Plot elements</button><div class="grow"></div><button id="colbtn" title="Choose the columns shown">Columns</button><button id="csv" title="The rows listed, as a CSV file">Download CSV</button><button class="icon" id="tfold" title="Hide or show the table"></button></div>
+      <div id="tbar"><div class="seg" id="lower" hidden><button data-lower="chain" title="Which impact threw which particle">Chain</button><button data-lower="table">Table</button></div><span id="tcount"></span><div class="seg" id="rows" hidden><button data-rows="launch" title="One row per launch, with each model's run side by side">Launches</button><button data-rows="run" title="One row per run">Runs</button></div><span id="pchoice"></span><button class="primary" id="mkbtn" disabled>Make plot</button><button id="elbtn" disabled>Plot elements</button><div class="grow"></div><button id="treepng" title="Save the chain as a PNG picture">Save chain</button><button id="colbtn" title="Choose the columns shown">Columns</button><button id="csv" title="The rows listed, as a CSV file">Download CSV</button><button class="icon" id="tfold" title="Hide or show the table"></button></div>
       <div id="tbox"><table id="table"></table></div>
+      <div id="cbox" hidden></div>
     </div>
   </div>
 </main>
@@ -488,6 +502,7 @@ const S = {
   t: 1,                  // time since launch up to which trajectories are drawn [s]
   sort: null, desc: false,   // the column the table is sorted by
   rows: 'launch',        // the table: one row per launch, or one per run
+  lower: 'chain',        // under the 3D view, for a chain run: its tree, or the table
 };
 const picks = m => S.pickModels.has(m);  // is model m's run of the picked launch picked
 
@@ -1128,7 +1143,7 @@ function assemble(libs, title) {
 
   // The outcomes, in legend order: the body launched from first.
   const home = (sites[0].lib.data.home ?? 0), other = 1 - home;
-  const durations = new Set(Mx.map(x => x.duration));
+  const durations = new Set(libs.map(L => L.data.duration_s));
   const outcomeKey = (L, j) => {
     const o = L.col.outcome.values[j];
     return o === 'impact' ? 'impact_' + bodies.indexOf(L.col.impact_body.values[j]) : o;
@@ -1377,12 +1392,13 @@ function buildFilterList() {  // keeps what was chosen in a filter that stays
       // Many sites named by the line of impacts that led to them (a chain run's: "<spot>,
       // <particle> impact"): one button per spot, for every site that came from it.
       const spot = k => SITES[k].label.split(', ')[0], spots = [...new Set(values.map(spot))];
-      if (values.length > 24 && spots.length < values.length) {
+      if (CHAIN && spots.length === 1) continue;  // one spot: the generations say it
+      if ((CHAIN || values.length > 24) && spots.length < values.length) {
         f.groups = spots.map(name => ({name, sites: values.filter(k => spot(k) === name)}));
         f.head = 'Site';
       }
     }
-    f.range = !q.categories && values.length > 24;
+    f.range = !q.categories && key !== 'generation' && values.length > (CHAIN ? 6 : 24);  // a chain's particles differ in everything
     f.compass = key === 'azimuth_deg' && !f.range && values.every(v => v % 45 === 0);
     const old = before[key];
     f.chosen = old && !f.range ? new Set(values.filter(v => old.chosen.has(v))) : new Set(values);
@@ -1601,7 +1617,7 @@ function resetFilters() {
   changedFilters();
 }
 function changedFilters() {
-  showFilters(); showChanges(); showGrid(); renderTable(); showElementButton(); draw();
+  showFilters(); showChanges(); showGrid(); renderTable(); renderTree(); showElementButton(); draw();
   if (PL.shown !== 'view') showPlotPick();
 }
 </script>
@@ -1708,7 +1724,7 @@ function bodyPoints(all = S.frame === 'rotating') {  // vertices of the shapes d
 
 // ---- Words ----------------------------------------------------------------------------------
 function launchText(p) {  // its site, v1, elevation and azimuth
-  const parts = MANY ? [SITES[p.site].label] : [], v = key => Q[key] && !Q[key].perModel ? launchValue(p, key) : null;
+  const parts = MANY && !CHAIN ? [SITES[p.site].label] : [], v = key => Q[key] && !Q[key].perModel ? launchValue(p, key) : null;
   if (v('v1_cm_s') !== null) parts.push('v1 ' + num(v('v1_cm_s')) + ' cm/s');
   if (v('elevation_deg') !== null) parts.push(v('elevation_deg') === 90 ? 'straight up' : 'elevation ' + num(v('elevation_deg')) + '°');
   if (v('azimuth_deg') !== null && v('elevation_deg') !== 90) parts.push('azimuth ' + num(v('azimuth_deg')) + '° (' + compassPoint(v('azimuth_deg')) + ')');
@@ -1717,6 +1733,7 @@ function launchText(p) {  // its site, v1, elevation and azimuth
 function runText(r) {  // how a run ended
   if (!r) return 'No run';
   const label = OUTCOME[r.key].label, v = key => runValue(r, key);
+  if (CHAIN && r.key === 'in_orbit') return 'In orbit ' + duration(flownFor(r)) + ' later';
   if (!impacts(r)) return label;
   let text = label + ' after ' + duration(v('flight_time_h') * 3600);
   if (v('v2_cm_s') !== null) text += ', v2 ' + num(v('v2_cm_s')) + ' cm/s';
@@ -1727,12 +1744,12 @@ function runText(r) {  // how a run ended
 let SCALE = null;  // the colour scale of the quantity the trajectories are coloured by
 function colorRuns() {  // each run's colour for that quantity
   SCALE = null;
-  if (['model', 'outcome', 'site'].includes(S.color)) return;
+  if (['model', 'outcome', 'site'].includes(S.color) || CHAIN && S.color === 'generation') return;
   const key = S.color, runs = P.flatMap(p => p.runs.filter(Boolean));
   SCALE = colorScale(runs.map(r => runValue(r, key)), Q[key].log);
   for (const r of runs) { const v = runValue(r, key); r.c = v === null || !SCALE ? NO_VALUE : colormap(SCALE.place(v)); }
 }
-const lineColor = (m, r) => S.color === 'model' ? M[m].color : S.color === 'outcome' ? OUTCOME[r.key].color : S.color === 'site' ? SITES[r.p.site].color : r.c;
+const lineColor = (m, r) => CHAIN && S.color === 'generation' ? genColor(r.gen) : S.color === 'model' ? M[m].color : S.color === 'outcome' ? OUTCOME[r.key].color : S.color === 'site' ? SITES[r.p.site].color : r.c;
 const dashed = m => S.color !== 'model' && modelDash(m).length > 0;
 const sample = (m, color) => modelMark(m, color, dashed(m));
 
@@ -1750,7 +1767,7 @@ function basis() {
 const scale = (z = cam.z) => z * 0.5 * Math.min(W, H) / (1.15 * D.frames[S.frame].extent);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function homeView(key) {  // the launch site turned a little towards the viewer, seen from a little above
-  const F = D.frames[key], site = siteAt(mainModel(), key, S.t);
+  const F = D.frames[key], site = CHAIN && S.pick === null ? siteAt(mainModel(), key, S.t, firstImpact()) : siteAt(mainModel(), key, S.t);
   if (!site) return {a: -Math.PI / 4, e: Math.asin(1 / Math.sqrt(3)), c: F.centre.slice(), z: 1};
   return {a: Math.atan2(site.up[1], site.up[0]) - 0.35, e: 0.38, c: F.centre.slice(), z: 1};
 }
@@ -1814,6 +1831,7 @@ const TOOLS = {
   site: ['Look down on the launch site', () => goTo(siteView())],
   body: ['Fit the body', () => fitView(bodyPoints(), 0.85)],
   all: ['Fit every trajectory drawn', () => fitView(runsToDraw().filter(x => x.mode !== 1).map(x => x.p.runs[x.m].path[S.frame]).concat(bodyPoints(true)))],
+  thrown: ['Fit what the impacts threw', () => fitView(runsToDraw().filter(x => x.mode !== 1 && x.p.runs[x.m].parent).map(x => x.p.runs[x.m].path[S.frame]), 0.8)],
   home: ['Reset the view (R)', () => goTo(homeView(S.frame))],
 };
 
@@ -1840,10 +1858,11 @@ const ICONS = {
   site: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><path d="M10 1.5v3.5M10 15v3.5M1.5 10H5M15 10h3.5"/></svg>',
   body: '<svg viewBox="0 0 20 20"><path d="M2.5 6.5v-4h4M13.5 2.5h4v4M17.5 13.5v4h-4M6.5 17.5h-4v-4"/><ellipse cx="10" cy="10" rx="4.5" ry="3.6"/></svg>',
   all: '<svg viewBox="0 0 20 20"><path d="M2.5 6.5v-4h4M13.5 2.5h4v4M17.5 13.5v4h-4M6.5 17.5h-4v-4"/><circle cx="10" cy="10" r="1.7"/><g fill="currentColor" stroke="none"><circle cx="6.3" cy="7.2" r="1"/><circle cx="13.8" cy="6.6" r="1"/><circle cx="14" cy="13.2" r="1"/><circle cx="6.6" cy="13.6" r="1"/></g></svg>',
+  thrown: '<svg viewBox="0 0 20 20"><path d="M2 17h16M10 17C9 8 5 6 3 12M10 17c0-11 2-13 3-4M10 17c1-8 5-9 7-4"/></svg>',
   home: '<svg viewBox="0 0 20 20"><path d="M3 9.5 10 3.5l7 6M5 8v8.5h10V8"/></svg>',
 };
 function buildTools() {
-  const tools = Object.entries(TOOLS).filter(([k]) => k !== 'site' || SITES.some(s => s.lib.data.site));
+  const tools = Object.entries(TOOLS).filter(([k]) => k === 'thrown' ? CHAIN : k !== 'site' || SITES.some(s => s.lib.data.site));
   $('tools').innerHTML = Object.entries(VIEWS).map(([k, v]) => '<button data-view="' + k + '" data-tip="' + v[0] + '" aria-label="' + v[0] + '">' + cubeIcon(k) + '</button>').join('')
     + '<span class="sep"></span>' + tools.map(([k, v]) => '<button data-tool="' + k + '" data-tip="' + v[0] + '" aria-label="' + v[0] + '">' + ICONS[k] + '</button>').join('');
 }
@@ -1866,6 +1885,12 @@ function resize() {
 // marked. Alone: only the picked and the marked launches.
 function runsToDraw() {
   const out = [], pick = S.pick === null ? null : P[S.pick], marked = S.marked, any = !!pick || marked.size > 0;
+  // Of a chain: the run picked with the impacts that led to it and all that came of it.
+  const family = kinOfPicked();
+  if (family.size) {
+    for (const p of listed()) M.forEach((_, m) => { if (drawn(p, m)) { const r = p.runs[m], mine = family.has(r) || marked.has(p.i); if (mine || !S.alone) out.push({p, m, mode: mine ? 2 : 1, self: r.p === pick}); } });
+    return out.filter(item => S.t >= shift(item.p.runs[item.m].L)).sort((a, b) => a.mode - b.mode);
+  }
   const own = (p, m) => p === pick ? !!p.runs[m] && picks(m) : drawn(p, m);
   if (any && S.alone) {
     const list = [...new Set([...(pick ? [pick] : []), ...[...marked].map(i => P[i])])];
@@ -1913,8 +1938,9 @@ function project(item, view, stride) {
   item.ended = !extra && now >= t[n - 1];  // drawn to its end
   // The marker: where the particle is at the time shown. One that has impacted sits where it
   // impacted, on its body, and moves with it.
+  // In a chain it stays where the next trajectories start.
   item.mark = [X[count - 1], Y[count - 1], Z[count - 1]];
-  if (item.ended && run.landed) {
+  if (item.ended && run.landed && !CHAIN) {
     const w = placed(pose(run.L, run.landed[0], S.frame, now), run.landed.slice(1)), x = w[0] - c[0], y = w[1] - c[1], z = w[2] - c[2];
     item.mark = [W / 2 + s * (x * R[0] + y * R[1] + z * R[2]), H / 2 - s * (x * U[0] + y * U[1] + z * U[2]), x * C[0] + y * C[1] + z * C[2]];
   }
@@ -1978,7 +2004,12 @@ function draw(fast = false) {
     return fast ? FRONT : MIDDLE;
   };
   cache = [];
-  const stride = fast ? clamp(Math.round(list.length / 400), 3, 8) : 1;  // while the view moves, fewer points for many trajectories
+  // The hops of a chain are lower than the shape's triangles are wide: they are sorted with the
+  // triangles as if this much nearer, so that the ground under them does not cover them [m].
+  const lift = CHAIN ? 0.03 * D.frames[S.frame].extent : 0;
+  // While the view moves: every point of a few trajectories, fewer points of many.
+  const points = fast ? list.reduce((n, x) => n + x.p.runs[x.m].path[S.frame].length / 3, 0) : 0;
+  const stride = fast ? clamp(Math.round(points / 30000), 1, 8) : 1;
   for (const item of list) {
     project(item, view, stride);
     const X = item.X, Y = item.Y, Z = item.Z, n = X.length;
@@ -1997,19 +2028,20 @@ function draw(fast = false) {
           if (layer !== MIDDLE && k > start) (layer === BACK ? back : front).push([item, start, k]);
           start = k; layer = here;
         }
-        if (here === MIDDLE) middle.push({kind: 1, d: (Z[k] + Z[k + 1]) / 2, item, k});
+        if (here === MIDDLE) middle.push({kind: 1, d: (Z[k] + Z[k + 1]) / 2 + lift, item, k});
       }
       if (layer !== MIDDLE) (layer === BACK ? back : front).push([item, start, n - 1]);
     }
     if (S.markers) {
       const [x, y, z] = item.mark, here = where(x, y, z, x, y, z);
-      if (here === MIDDLE) middle.push({kind: 2, d: z + 0.01, item}); else (here === BACK ? backMarks : frontMarks).push(item);
+      if (here === MIDDLE) middle.push({kind: 2, d: z + 0.01 + lift, item}); else (here === BACK ? backMarks : frontMarks).push(item);
     }
   }
   const stroke = (item, i0, i1) => {
-    ctx.globalAlpha = item.mode === 1 ? 0.08 : item.mode === 2 ? 1 : style.alpha;
+    const later = CHAIN && item.mode === 0 && item.p.runs[item.m].parent;  // what the impacts threw: stronger than the launch
+    ctx.globalAlpha = item.mode === 1 ? 0.08 : item.mode === 2 || later && S.auto ? 1 : style.alpha;
     ctx.strokeStyle = item.color;
-    ctx.lineWidth = (item.mode === 2 ? 2.4 : style.width) * DPR;
+    ctx.lineWidth = (item.mode === 2 ? (CHAIN && !item.self ? 1.7 : 2.6) : later ? Math.max(1.8, style.width) : style.width) * DPR;
     if (item.dash) { ctx.setLineDash(item.dash.map(d => d * DPR)); ctx.lineDashOffset = item.along[i0]; } else ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(item.X[i0], item.Y[i0]);
     for (let k = i0 + 1; k <= i1; k++) ctx.lineTo(item.X[k], item.Y[k]);
@@ -2045,6 +2077,7 @@ function siteMark(g, x, y, size = 1, alpha = 1, color = INK) {  // the launch si
   g.globalAlpha = 1;
 }
 function marker(g, item, alpha, grow = 1) {  // model m's end marker: filled after impact, open in flight
+  if (CHAIN) { chainMark(g, item, alpha, grow); return; }
   const [x, y] = item.mark, r = (item.mode === 2 ? 4.3 : 3.1) * grow * DPR, kind = modelMarker(item.m);
   const filled = item.ended && impacts(item.p.runs[item.m]), path = new Path2D(markerPath(kind, x, y, r));
   g.globalAlpha = alpha; g.setLineDash([]);
@@ -2060,12 +2093,14 @@ function drawOverlay(fast = false) {
   if (!D || $('main').hidden) return;
   octx.clearRect(0, 0, W, H);
   if (hover && !fast) {
+    const family = CHAIN ? new Set(hover.p.runs.flatMap((r, m) => r && (hover.m === null || m === hover.m) ? [...kin(r)] : [])) : null;
     for (const item of cache) {
-      if (item.p !== hover.p || (hover.m !== null && item.m !== hover.m)) continue;
+      const self = item.p === hover.p && (hover.m === null || item.m === hover.m);
+      if (!self && !(family && family.has(item.p.runs[item.m]))) continue;
       const X = item.X, Y = item.Y, n = X.length;
       if (S.lines && n > 1) {
         octx.lineJoin = 'round';
-        for (const [color, width] of [['rgba(255,255,255,.85)', 4], [item.color, 2.2]]) {
+        for (const [color, width] of [['rgba(255,255,255,.85)', self ? 5 : 3.4], [item.color, self ? 2.8 : 1.8]]) {
           octx.strokeStyle = color; octx.lineWidth = width * DPR;
           octx.setLineDash(color === item.color && item.dash ? item.dash.map(d => d * DPR) : []);
           octx.beginPath(); octx.moveTo(X[0], Y[0]);
@@ -2079,11 +2114,12 @@ function drawOverlay(fast = false) {
   }
   // The launch sites chosen, over everything; faint where the body hides them (their vertical
   // faces away); in their site's colour when there are several.
-  for (const k of sitesShown()) for (const [m] of shapesDrawn().length ? shapesDrawn() : [[mainModel()]]) {
+  // Of a chain, only where it starts.
+  for (const k of sitesShown().filter(k => !CHAIN || CHAIN.first.has(k))) for (const [m] of shapesDrawn().length ? shapesDrawn() : [[mainModel()]]) {
     const site = siteAt(m, S.frame, S.t, k);
     if (!site) continue;
     const b = basis(), d = site.point.map((v, j) => v - cam.c[j]), s = scale();
-    siteMark(octx, W / 2 + s * dot(d, b.R), H / 2 - s * dot(d, b.U), 1, dot(site.up, b.C) > -0.05 || !shapesDrawn().length ? 1 : 0.35, MANY ? SITES[k].color : INK);
+    siteMark(octx, W / 2 + s * dot(d, b.R), H / 2 - s * dot(d, b.U), 1, dot(site.up, b.C) > -0.05 || !shapesDrawn().length ? 1 : 0.35, MANY && !CHAIN ? SITES[k].color : INK);
   }
   // Axes of the frame, bottom left: x red, y green, z blue, the nearer drawn over the farther;
   // a scale bar beside them; both on a white panel so that they read over the trajectories.
@@ -2126,16 +2162,18 @@ function legendItems() {  // what the key shows, for the page and for the saved 
   if (S.color === 'model') {
     for (const m of shown) items.push({kind: 'run', m, color: M[m].color, text: NAMES[m], body: body(m)});
   } else {
-    if (S.color === 'outcome') items.push({kind: 'swatches', list: OUT.filter(o => M.some((_, m) => S.on[m][o.key]) && o.key !== 'none').map(o => [o.color, o.label])});
+    if (CHAIN && S.color === 'generation') items.push({kind: 'swatches', list: chainLegend()});
+    else if (S.color === 'outcome') items.push({kind: 'swatches', list: OUT.filter(o => M.some((_, m) => S.on[m][o.key]) && o.key !== 'none').map(o => [o.color, o.label])});
     else if (S.color === 'site') items.push({kind: 'swatches', list: sitesShown().map(k => [SITES[k].color, SITES[k].label])});
     else {
       items.push({kind: 'bar', legend: barLegend()});
       if (P.some(p => p.runs.some(r => r && runValue(r, S.color) === null))) items.push({kind: 'swatches', list: [[NO_VALUE, NO_IMPACT.has(S.color) ? 'no impact' : 'no value']]});
     }
-    for (const m of shown) items.push({kind: 'run', m, color: MUTED, text: NAMES[m], body: body(m)});
+    if (!CHAIN || M.length > 1) for (const m of shown) items.push({kind: 'run', m, color: MUTED, text: NAMES[m], body: body(m)});
   }
-  if (SITES.some(site => site.lib.data.site)) items.push({kind: 'site', text: MANY && sitesShown().length > 1 ? 'Launch sites' : 'Launch site'});
-  if (S.markers) items.push({kind: 'note', text: 'Filled: after impact. Open: in flight at ' + (S.t >= T_END ? duration(T_END) : duration(S.t) + ' after ' + SINCE) + '.'});
+  if (SITES.some(site => site.lib.data.site)) items.push({kind: 'site', text: MANY && !CHAIN && sitesShown().length > 1 ? 'Launch sites' : 'Launch site'});
+  if (S.markers && CHAIN) items.push({kind: 'note', text: 'Disc: an impact that throws the next generation.'});
+  else if (S.markers) items.push({kind: 'note', text: 'Filled: after impact. Open: in flight at ' + (S.t >= T_END ? duration(T_END) : duration(S.t) + ' after ' + SINCE) + '.'});
   return items;
 }
 function barLegend() {  // the colour bar: 24 colours along the scale, and round ticks
@@ -2162,7 +2200,7 @@ function legendHtml() {
   }).join('');
 }
 function sitesWords() {  // " at 90° from Dimorphos", " at 4 sites", or nothing with one site
-  if (!MANY) return '';
+  if (!MANY || CHAIN) return '';
   const k = [...new Set(listed().map(p => p.site))];
   return k.length === 1 ? ' at ' + SITES[k[0]].label : k.length ? ' at ' + k.length + ' sites' : '';
 }
@@ -2172,23 +2210,25 @@ function pickedModel() {  // ' with <model>' when one model's run of the launch 
 function panels() {
   const shown = listed(), alone = S.alone && (S.pick !== null || S.marked.size);
   $('status').textContent = (alone ? (S.pick !== null && !S.marked.size ? 'Launch ' + P[S.pick].name + pickedModel() + ' alone' + (MANY ? ' at ' + SITES[P[S.pick].site].label : '') : 'The launches marked, alone')
-    : (shown.length === P.length ? 'All ' + P.length : shown.length + ' of ' + P.length) + ' launches' + sitesWords()) + ', ' + frameWords(S.frame);
+    : (shown.length === P.length ? 'All ' + P.length : shown.length + ' of ' + P.length) + (CHAIN ? ' trajectories' : ' launches') + sitesWords()) + ', ' + frameWords(S.frame);
   $('empty').hidden = shown.length > 0 || S.pick !== null;
   $('legend').innerHTML = legendHtml();
+  paintTree();
 }
 function showCard() {
   if (S.pick === null) { $('card').hidden = true; return; }
   const p = P[S.pick];
   $('card').hidden = false;
-  $('card').innerHTML = '<div class="top"><b>Launch ' + esc(p.name) + '</b><button class="x" id="card-x" title="Back to all launches (Esc)">&times;</button></div>'
+  $('card').innerHTML = '<div class="top"><b>' + esc(runTitle(p)) + '</b><button class="x" id="card-x" title="Back to all launches (Esc)">&times;</button></div>'
     + '<div class="what">' + esc(launchText(p)) + '</div>'
     + M.map((model, m) => !p.runs[m] ? '' : '<label class="mrow' + (picks(m) ? '' : ' off') + '"><input type="checkbox" data-m="' + m + '"' + (picks(m) ? ' checked' : '') + '>'
-      + sample(m, lineColor(m, p.runs[m])) + '<div>' + (M.length > 1 ? '<span class="name" style="color:' + model.color + '">' + esc(NAMES[m]) + '</span><br>' : '') + esc(runText(p.runs[m])) + '</div></label>').join('')
+      + sample(m, lineColor(m, p.runs[m])) + '<div>' + (M.length > 1 ? '<span class="name" style="color:' + model.color + '">' + esc(NAMES[m]) + '</span><br>' : '') + esc(runText(p.runs[m])) + '</div></label>' + (CHAIN ? chainWords(p.runs[m]) : '')).join('')
     + '<div class="act"><label><input type="checkbox" id="alone"' + (S.alone ? ' checked' : '') + '> Show ' + (S.marked.size ? 'it and the marked' : S.pickModels.size > 1 ? 'this launch' : 'it') + ' alone</label>'
     + '<label><input type="checkbox" id="card-mark"' + (S.marked.has(p.i) ? ' checked' : '') + '> Marked</label><button id="card-fit">Zoom to it</button><button id="card-el"' + (elementRuns().why ? ' disabled title="' + esc(elementRuns().why) + '"' : ' title="Its orbital elements against time' + (S.marked.size ? ', with those of the launches marked' : '') + '"') + '>Plot elements</button></div>';
 }
 $('card').addEventListener('click', e => {
   if (e.target.id === 'card-x') pick(null);
+  if (e.target.dataset.run) { const r = runOf(e.target.dataset.run); pick(r.p.i, M.length > 1 ? r.m : null); return; }
   if (e.target.id === 'card-el') makeElementPlot();
   if (e.target.id === 'card-fit') fitView(P[S.pick].runs.filter((r, m) => r && picks(m)).map(r => r.path[S.frame]), 0.8);
 });
@@ -2207,7 +2247,7 @@ function pick(i, m = null) {  // pick out the runs of launch i (only model m's, 
   S.pick = i;
   S.pickModels = i === null ? new Set() : m === null ? new Set(M.map((_, k) => k).filter(k => P[i].runs[k])) : new Set([m]);
   if (i === null) S.alone = false;
-  showPickedRow(); showCard(); showElementButton(); draw();
+  showPickedRow(); showCard(); showElementButton(); draw(); showRunInTree();
   if (PL.shown !== 'view') showPlotPick();
 }
 
@@ -2246,7 +2286,7 @@ function subtitle() {
   const when = S.t >= T_END ? '' : ', ' + duration(S.t) + ' after ' + SINCE;
   if (S.pick !== null && S.alone && !S.marked.size) return 'Launch ' + P[S.pick].name + pickedModel() + ' (' + launchText(P[S.pick]) + ')' + where + when;
   const n = listed().length;
-  return (n === P.length ? 'All ' + n : n + ' of ' + P.length) + ' launches' + sitesWords() + where + when;
+  return (n === P.length ? 'All ' + n : n + ' of ' + P.length) + (CHAIN ? ' trajectories' : ' launches') + sitesWords() + where + when;
 }
 $('png').addEventListener('click', () => {
   const hovered = hover; hover = null; draw();
@@ -2360,7 +2400,7 @@ function showTip(found, x, y) {
   const tip = $('tip');
   if (!found) { tip.hidden = true; return; }
   const p = found.item.p;
-  tip.innerHTML = '<div><b>Launch ' + esc(p.name) + '</b></div><div class="what">' + esc(launchText(p)) + '</div>'
+  tip.innerHTML = '<div><b>' + esc(runTitle(p)) + '</b></div><div class="what">' + esc(launchText(p)) + '</div>'
     + M.map((model, m) => !p.runs[m] ? '' : '<div class="mrow' + (m === found.item.m ? ' hit' : '') + '">' + sample(m, lineColor(m, p.runs[m])) + '<span>' + (M.length > 2 ? esc(model.name) + ': ' : '') + esc(runText(p.runs[m])) + '</span></div>').join('');
   tip.hidden = false;
   const box = $('view').getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
@@ -2368,6 +2408,7 @@ function showTip(found, x, y) {
   tip.style.top = (y + 18 + h > box.height ? Math.max(4, y - h - 12) : y + 18) + 'px';
 }
 function hoverRow(now) {  // the table row of the run under the pointer
+  paintTree();
   for (const tr of $('table').querySelectorAll('tbody tr.hov')) tr.classList.remove('hov');
   if (!now) return;
   const sel = S.rows === 'run' && M.length > 1 ? 'tbody tr[data-i="' + now.p.i + '"][data-m="' + now.m + '"]' : 'tbody tr[data-i="' + now.p.i + '"]';
@@ -2479,8 +2520,8 @@ function buildBar() {
     + esc(D.frames[k].name) + '</button>').join('');
   if (!$('frame').nextElementSibling || !$('frame').nextElementSibling.matches('.term')) $('frame').insertAdjacentHTML('afterend', termButton('frames', 'the frames'));
   const quantities = COLUMNS.filter(key => !Q[key].categories && !Q[key].text && colorScale(P.flatMap(p => p.runs.filter(Boolean).map(r => runValue(r, key))), Q[key].log));
-  $('color').innerHTML = (M.length > 1 ? '<option value="model">Model</option>' : '<option value="model">One colour</option>') + '<option value="outcome">Outcome</option>' + (MANY ? '<option value="site">Site</option>' : '')
-    + quantities.map(k => '<option value="' + k + '">' + esc(Q[k].label) + '</option>').join('');
+  $('color').innerHTML = (CHAIN ? '<option value="generation">Generation</option>' : '') + (M.length > 1 ? '<option value="model">Model</option>' : '<option value="model">One colour</option>') + '<option value="outcome">Outcome</option>' + (MANY ? '<option value="site">Site</option>' : '')
+    + quantities.filter(k => !CHAIN || k !== 'generation').map(k => '<option value="' + k + '">' + esc(Q[k].label) + '</option>').join('');
   if (![...$('color').options].some(o => o.value === S.color)) S.color = 'model';
   $('color').value = S.color;
   const others = M.length > 1 && M.some(m => m.look !== M[0].look);
@@ -2637,7 +2678,7 @@ function renderTable() {
     for (const cell of $('table').querySelectorAll('thead tr:nth-child(2) th')) cell.style.top = first + 'px';
   }
   const runs = S.rows === 'run' && M.length > 1, total = runs ? P.reduce((n, p) => n + p.runs.filter(Boolean).length, 0) : P.length;
-  $('tcount').textContent = (ROWS.length === total ? 'All ' + total : ROWS.length + ' of ' + total) + (runs ? ' runs' : ' launches');
+  if (!CHAIN || S.lower !== 'chain') $('tcount').textContent = (ROWS.length === total ? 'All ' + total : ROWS.length + ' of ' + total) + (runs ? ' runs' : ' launches');
   if (!ROWS.length) $('table').insertAdjacentHTML('beforeend', '<tbody><tr><td colspan="' + COLS.length + '" id="tempty" class="l">No ' + (runs ? 'run' : 'launch') + ' matches the filters.</td></tr></tbody>');
 }
 function rowHtml(row) {
@@ -2788,6 +2829,253 @@ $('csv').addEventListener('click', () => {
   const lines = [cols.map(c => csvCell(heading(c))).join(',')].concat(ROWS.map(row => cols.map(c => csvCell(cellText(c, row))).join(',')));
   save(new Blob(['﻿' + lines.join('\n') + '\n'], {type: 'text/csv'}), FILE() + (runs ? '_runs' : '_launches') + '.csv');
 });
+</script>
+<script>
+'use strict';
+// ---- Chains: which impact threw which particle -----------------------------------------------------
+// In a chain run every impact that is followed starts a library of its own: the particles the
+// impact threw (and the one that hit, bouncing off). Such a library's site is named by its line of
+// impacts, "<first site>, <particle> impact", "<first site>, <particle>, <particle> impact", ...
+// (impacts_in in chain.py), so a library whose site is "X, p impact" was started by the run named
+// p of a library at X. From these names every run gets
+//   r.parent   the run whose impact threw it (null: the first of a chain),
+//   r.thrown   the runs its own impact threw (none: the chain was not followed further),
+//   r.gen      its generation.
+// With links the page shows them: one colour per generation; each trajectory starting exactly
+// where its parent hit; a mark only where an impact goes on; the tree of the chain under the 3D
+// view. The run pointed at or picked is drawn with the line of impacts that led to it and
+// everything that came of it.
+
+let CHAIN = null;  // null, or {runs, first (sites where chains start), generations: [1, 2, ...], rows}
+const genColor = g => PALETTE[(g - CHAIN.generations[0]) % PALETTE.length];
+const flownFor = r => { const t = Object.values(r.t)[0]; return t[t.length - 1]; };
+const endOf = r => shift(r.L) + flownFor(r);  // on the page's clock
+
+function buildChain() {
+  const runs = P.flatMap(p => p.runs.filter(Boolean)), at = new Map();
+  const where = L => L.data.site ? L.data.site.name : '', line = r => where(r.L).replace(/ impact$/, '') + ', ' + r.p.name;
+  for (const r of runs) {
+    r.parent = null; r.thrown = [];
+    if (!impacts(r)) continue;
+    const key = line(r);
+    if (at.has(key)) at.get(key).push(r); else at.set(key, [r]);
+  }
+  let links = 0;
+  for (const r of runs) {
+    const name = where(r.L);
+    if (!name.endsWith(' impact')) continue;
+    // Of the runs with that line of impacts, the one that hit when this library starts.
+    const gap = q => Math.abs(endOf(q) - shift(r.L));
+    const from = (at.get(name.slice(0, -7)) || []).filter(q => q.m === r.m && q !== r).sort((a, b) => gap(a) - gap(b))[0];
+    if (from && gap(from) < 60) { r.parent = from; from.thrown.push(r); links++; }
+  }
+  if (!links) { CHAIN = null; return; }
+  const own = r => { const c = r.L.col.generation, v = c && c.values[r.j]; return Number.isFinite(v) ? v : 1; };
+  const number = (r, g) => { r.gen = g; for (const q of r.thrown) number(q, g + 1); };
+  const first = runs.filter(r => !r.parent);
+  for (const r of first) number(r, own(r));
+  // The particles an impact threw, largest first, and the one that bounced off before them.
+  const size = r => runValue(r, 'diameter_cm') ?? 0;
+  for (const r of runs) r.thrown.sort((a, b) => bounced(b) - bounced(a) || size(b) - size(a));
+  nameRuns(runs);
+  if (Q.generation) Q.generation.head = Q.generation.label = 'Generation';
+  // The stones of a bed start up to a few metres from the point of impact: each trajectory is
+  // drawn from that point itself, so that the two join.
+  for (const r of runs) {
+    const saved = r.L.data.runs[r.j];
+    if (!r.parent || !r.parent.landed || saved.joined) continue;
+    saved.joined = true;
+    for (const frame of Object.keys(saved.path)) {
+      const hit = placed(pose(r.L, r.parent.landed[0], frame, 0), r.parent.landed.slice(1));
+      const path = new Float32Array(saved.path[frame].length + 3), t = new Float32Array(saved.t[frame].length + 1);
+      path.set(hit); path.set(saved.path[frame], 3); t.set(saved.t[frame], 1);
+      saved.path[frame] = path; saved.t[frame] = t;
+    }
+  }
+  CHAIN = {runs, first: new Set(first.map(r => r.p.site)), generations: [...new Set(runs.map(r => r.gen))].sort((a, b) => a - b), rows: []};
+}
+
+// The line of impacts that led to a run, the run, and everything that came of it.
+function kin(r) {
+  const out = new Set(), down = q => { out.add(q); q.thrown.forEach(down); };
+  for (let q = r.parent; q; q = q.parent) out.add(q);
+  down(r);
+  return out;
+}
+const kinOfPicked = () => {
+  const out = new Set();
+  if (CHAIN && S.pick !== null) P[S.pick].runs.forEach((r, m) => { if (r && picks(m)) for (const q of kin(r)) out.add(q); });
+  return out;
+};
+
+// ---- Words --------------------------------------------------------------------------------------
+const bounced = r => /-boulder$/.test(r.p.name);  // the particle that hit, bouncing off
+// A particle keeps its name when it bounces: "d30cm", "d30cm, bounce", "d30cm, bounce 2". The stones
+// are numbered by family: stone 2 is the second the launched particle threw, stone 2.1 the first
+// that stone 2 threw, in any of its impacts. (The LMGC90 stones' own numbers are those of the
+// simulated bed, and repeat from impact to impact.)
+function nameRuns(runs) {
+  for (const r of [...runs].sort((a, b) => a.gen - b.gen || shift(a.L) - shift(b.L) || a.parent && a.parent === b.parent && a.parent.thrown.indexOf(a) - b.parent.thrown.indexOf(b))) {
+    if (!r.parent) { r.self = {name: r.p.name, under: /-(stone|boulder)/.test(r.p.name) ? r.p.name + '.' : 'stone ', stones: 0}; r.bounce = 0; continue; }
+    if (bounced(r)) { r.self = r.parent.self; r.bounce = r.parent.bounce + 1; continue; }
+    const name = r.parent.self.under + ++r.parent.self.stones;
+    r.self = {name, under: name + '.', stones: 0}; r.bounce = 0;
+  }
+}
+const bounceText = r => r.bounce ? ', bounce' + (r.bounce > 1 ? ' ' + r.bounce : '') : '';
+const particleName = r => r.self.name + bounceText(r);
+const lmgc90 = L => (L.data.label.match(/LMGC90 run (\S+)/) || [])[1] || null;
+const runTitle = p => {  // of a launch, for its card and the tip
+  const r = p.runs.find(Boolean);
+  return CHAIN && r ? 'Generation ' + r.gen + ': ' + particleName(r) : 'Launch ' + p.name;
+};
+function runFacts(r) {  // "3.1 → 2.9 cm/s, 1.2 h": v1, v2 and the time of flight
+  const v1 = runValue(r, 'v1_cm_s'), v2 = impacts(r) ? runValue(r, 'v2_cm_s') : null, short = v => String(Number(v.toPrecision(2)));
+  return (v1 === null ? '' : short(v1) + (v2 === null ? '' : ' → ' + short(v2)) + ' cm/s, ') + (impacts(r) ? duration(flownFor(r)) : OUTCOME[r.key].short.toLowerCase());
+}
+function chainWords(r) {  // for the card: where it came from, and what its impact threw, as buttons
+  const link = q => '<button class="link" data-run="' + q.p.i + ',' + q.m + '">' + esc(particleName(q)) + '</button>';
+  let h = '';
+  if (r.parent) h += '<div class="crow"><span>Thrown by</span><div>the impact of ' + link(r.parent) + (lmgc90(r.L) ? ' (LMGC90 run ' + esc(lmgc90(r.L)) + ')' : '') + '</div></div>';
+  if (r.thrown.length) h += '<div class="crow"><span>Its impact</span><div>' + (lmgc90(r.thrown[0].L) ? 'LMGC90 run ' + esc(lmgc90(r.thrown[0].L)) + ': ' : '') + r.thrown.map(link).join('; ') + '</div></div>';
+  return h;
+}
+
+// The impact a chain starts from: the site of what it threw (for the opening view).
+const firstImpact = () => { const r = CHAIN.runs.filter(q => !q.parent && q.thrown.length).sort((a, b) => b.thrown.length - a.thrown.length)[0]; return r ? r.thrown[0].p.site : undefined; };
+
+// ---- In the 3D view ---------------------------------------------------------------------------------
+// The mark at the end of a run: a disc in the colour of the generation its impact starts; a small
+// dot where the chain ends; an open ring in flight.
+function chainMark(g, item, alpha, grow = 1) {
+  const r = item.p.runs[item.m], hit = item.ended && impacts(r), on = hit && r.thrown.length > 0, [x, y] = item.mark;
+  g.globalAlpha = alpha; g.setLineDash([]);
+  g.beginPath(); g.arc(x, y, (on ? 5 : hit ? 2 : 3.2) * grow * DPR, 0, 2 * Math.PI);
+  g.fillStyle = on ? genColor(r.gen + 1) : hit ? item.color : '#fff'; g.fill();
+  if (hit && !on) return;
+  g.strokeStyle = on ? '#fff' : item.color; g.lineWidth = 1.5 * DPR; g.stroke();
+}
+function chainLegend() {
+  const shown = new Set(runsToDraw().map(x => x.p.runs[x.m].gen));
+  return CHAIN.generations.filter(g => shown.has(g)).map(g => [genColor(g), 'Generation ' + g]);
+}
+
+// ---- The tree ----------------------------------------------------------------------------------------
+// One column per generation, one row per branch. A run is a line in its generation's colour; its
+// impact is the disc at the line's end, from which the lines of what it threw go on.
+const ROW_H = 27, TREE_X = 14, TREE_Y = 34, GAP = 34;
+function buildTree() {  // each run's row: its first branch goes on in its own row
+  CHAIN.rows = [];
+  let row = 0;
+  const keeps = new Map(), keep = r => { const k = r.thrown.map(keep).some(Boolean) || (listedNow.has(r.p.i) && drawn(r.p, r.m)); keeps.set(r, k); return k; };
+  const listedNow = new Set(listed().map(p => p.i));
+  const put = r => {
+    r.row = row; CHAIN.rows.push(r);
+    const next = r.thrown.filter(q => keeps.get(q));
+    next.forEach((q, k) => { if (k) row++; put(q); });
+  };
+  for (const r of CHAIN.runs) if (!r.parent && keep(r)) { put(r); row++; }
+  CHAIN.height = TREE_Y + row * ROW_H + 8;
+}
+function fitText(text, width) {  // cut to a width, at 5.7 px a letter
+  const n = Math.floor(width / 5.7);
+  return text.length <= n ? text : text.slice(0, Math.max(1, n - 1)) + '…';
+}
+function treeSvg(width) {
+  const G = CHAIN.generations, w = Math.max(width, 190 * G.length + 2 * TREE_X), step = (w - 2 * TREE_X + GAP) / G.length, long = step - GAP;
+  const x0 = r => TREE_X + (r.gen - G[0]) * step, y = r => TREE_Y + r.row * ROW_H + 19, f = v => v.toFixed(1);
+  const listedGen = g => { const fl = FILTERS.find(q => q.key === 'generation'); return !fl || fl.chosen.has(g); };
+  let h = '<svg xmlns="http://www.w3.org/2000/svg" width="' + f(w) + '" height="' + CHAIN.height + '" viewBox="0 0 ' + f(w) + ' ' + CHAIN.height + '" font-family="-apple-system,Helvetica Neue,Arial,sans-serif" font-size="11.5">';
+  for (const g of G) {
+    const count = CHAIN.runs.filter(r => r.gen === g).length, x = TREE_X + (g - G[0]) * step;
+    h += '<g class="gen' + (listedGen(g) ? '' : ' off') + '" data-gen="' + g + '"><title>Show or hide generation ' + g + ' (Alt-click: only it)</title><rect x="' + f(x) + '" y="5" width="' + f(long) + '" height="20" rx="5" fill="' + genColor(g) + '"/>'
+      + '<text x="' + f(x + 8) + '" y="19" fill="#fff" font-weight="600">Generation ' + g + ' (' + count + ')</text><text x="' + f(x + long - 8) + '" y="19" fill="#fff" font-size="10.5" text-anchor="end">v1 → v2, time of flight</text></g>';
+  }
+  const links = [], rows = [];
+  for (const r of CHAIN.rows) {
+    const x = x0(r), yy = y(r), c = genColor(r.gen), end = x + long;
+    r.thrown.forEach(q => {
+      if (!CHAIN.rows.includes(q)) return;
+      const qy = y(q), qx = x0(q), mid = end + 12;
+      links.push('<path class="lk" data-run="' + q.p.i + ',' + q.m + '" d="M' + f(end) + ' ' + f(yy) + (qy === yy ? 'H' + f(qx) : 'H' + f(mid - 6) + 'Q' + f(mid) + ' ' + f(yy) + ' ' + f(mid) + ' ' + f(yy + 6) + 'V' + f(qy - 6) + 'Q' + f(mid) + ' ' + f(qy) + ' ' + f(mid + 6) + ' ' + f(qy) + 'H' + f(qx)) + '" fill="none" stroke="' + genColor(q.gen) + '" stroke-width="1.8"/>');
+    });
+    // The facts are written whole; a long name is cut, its bounce kept.
+    const facts = runFacts(r), tail = bounceText(r), name = fitText(r.self.name, long - 22 - 5.2 * facts.length - 6.4 * tail.length) + tail;
+    rows.push('<g class="run" data-run="' + r.p.i + ',' + r.m + '"><rect class="bg" x="' + f(x - 3) + '" y="' + f(yy - 17) + '" width="' + f(long + 10) + '" height="' + (ROW_H - 2) + '" rx="4" fill="#fff" fill-opacity="0"/>'
+      + '<path d="M' + f(x) + ' ' + f(yy) + 'H' + f(end) + '" stroke="' + c + '" stroke-width="2.4"/>'
+      + '<text x="' + f(x + 1) + '" y="' + f(yy - 5) + '" fill="#1f2433" font-weight="600">' + esc(name) + '</text><text x="' + f(end - 9) + '" y="' + f(yy - 5) + '" fill="#5d6271" font-size="10.5" text-anchor="end">' + esc(facts) + '</text>'
+      + (r.thrown.length ? '<circle cx="' + f(end) + '" cy="' + f(yy) + '" r="4.6" fill="' + genColor(r.gen + 1) + '" stroke="#fff" stroke-width="1.5"/>'
+        : impacts(r) ? '<circle cx="' + f(end) + '" cy="' + f(yy) + '" r="2.6" fill="' + c + '"/>' : '<circle cx="' + f(end) + '" cy="' + f(yy) + '" r="3.4" fill="#fff" stroke="' + c + '" stroke-width="1.5"/>') + '</g>');
+  }
+  return h + links.join('') + rows.join('') + '</svg>';
+}
+function renderTree() {
+  if (!CHAIN || S.lower !== 'chain') return;
+  buildTree();
+  $('cbox').innerHTML = treeSvg($('cbox').clientWidth - 2);
+  $('tcount').textContent = CHAIN.runs.length + ' trajectories, ' + CHAIN.generations.length + ' generations';
+  paintTree();
+}
+function paintTree() {  // the run pointed at or picked, with its kin; what has not started yet, faint
+  if (!CHAIN || S.lower !== 'chain') return;
+  const pointed = hover && hover.p.runs[hover.m ?? hover.p.runs.findIndex(Boolean)], on = pointed ? kin(pointed) : kinOfPicked();
+  for (const g of $('cbox').querySelectorAll('[data-run]')) {
+    const r = runOf(g.dataset.run), self = r === pointed || (r.p.i === S.pick && picks(r.m));
+    g.classList.toggle('dim', on.size > 0 && !on.has(r) || S.t < shift(r.L));
+    g.classList.toggle('self', self);
+  }
+}
+const runOf = text => { const [i, m] = text.split(',').map(Number); return P[i].runs[m]; };
+function showLower() {  // the tree or the table under the 3D view
+  const tree = !!CHAIN && S.lower === 'chain';
+  $('lower').hidden = !CHAIN;
+  for (const b of $('lower').children) b.setAttribute('aria-pressed', b.dataset.lower === S.lower);
+  $('tpanel').classList.toggle('tree', tree);
+  $('cbox').hidden = !tree; $('tbox').hidden = tree;
+  if (tree) renderTree(); else renderTable();
+}
+$('lower').addEventListener('click', e => {
+  const b = e.target.closest('[data-lower]');
+  if (b) { S.lower = b.dataset.lower; showLower(); }
+});
+$('cbox').addEventListener('click', e => {
+  const head = e.target.closest('[data-gen]'), run = e.target.closest('[data-run]');
+  if (head) {
+    const fl = FILTERS.find(q => q.key === 'generation'), g = Number(head.dataset.gen);
+    if (!fl) return;
+    if (e.altKey) fl.chosen = new Set([g]);
+    else if (fl.chosen.has(g)) { if (fl.chosen.size > 1) fl.chosen.delete(g); } else fl.chosen.add(g);
+    changedFilters();
+  } else if (run) {
+    const r = runOf(run.dataset.run);
+    if (S.pick === r.p.i && picks(r.m)) pick(null); else pick(r.p.i, M.length > 1 ? r.m : null);
+  }
+});
+$('cbox').addEventListener('mouseover', e => {
+  const g = e.target.closest('[data-run]'), r = g ? runOf(g.dataset.run) : null;
+  if ((hover && hover.p) === (r && r.p) && (hover && hover.m) === (r && r.m)) return;
+  hover = r ? {p: r.p, m: r.m, table: true} : null;
+  drawOverlay(); paintTree();
+});
+$('cbox').addEventListener('mouseleave', () => { if (hover && hover.table) { hover = null; drawOverlay(); paintTree(); } });
+function showRunInTree() {  // the run picked, scrolled into view
+  const g = $('cbox').querySelector('g.run.self');
+  if (!g || !hoverless()) return;
+  const box = $('cbox').getBoundingClientRect(), r = g.getBoundingClientRect();
+  if (r.top < box.top || r.bottom > box.bottom) $('cbox').scrollTop += r.top - box.top - box.height / 3;
+  if (r.left < box.left || r.right > box.right) $('cbox').scrollLeft += r.left - box.left - 20;
+}
+const hoverless = () => !(hover && hover.table);
+$('treepng').addEventListener('click', () => {
+  const svg = treeSvg(Math.max(1100, $('cbox').clientWidth)), size = svg.match(/width="([\d.]+)" height="([\d.]+)"/), k = 3, img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = size[1] * k; c.height = size[2] * k;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(blob => save(blob, FILE() + '_chain.png'));
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+});
+new ResizeObserver(() => { if (CHAIN && !$('cbox').hidden) renderTree(); }).observe($('cbox'));
 </script>
 <script>
 'use strict';
@@ -3936,6 +4224,8 @@ function start(libs) {
   for (const model of M) model.look = bodyLookKey(model.lib);
   ({quantities: Q, list: COLUMNS} = buildColumns(libs));
   addElementQuantities();
+  buildChain();
+  if (CHAIN) { T_END = Math.max(...CHAIN.runs.map(endOf)); if (S.color === 'model') S.color = 'generation'; }
   // What is chosen starts again; the frame, the colour, the rows and the columns stay.
   if (!FRAME_KEYS.includes(S.frame)) S.frame = FRAME_KEYS[0];
   S.on = M.map(() => Object.fromEntries(KEYS.map(k => [k, true])));
@@ -3950,15 +4240,17 @@ function start(libs) {
   document.title = D.title; $('title').textContent = D.title;
   chooseColumns(); buildBar(); colorRuns(); buildTools();
   buildFilterList(); buildFilters(); buildChanges(); buildGrid(); showRows();
+  if (CHAIN) setTable(Math.round(0.36 * window.innerHeight));
   STORE = storeKey(libs); PL.x = PL.y = null; loadPlots();
   resize(); Object.assign(cam, homeView(S.frame));
   showTab('view'); showChoice(); showTime();
+  showLower();
   changedFilters();
 }
 
 // No library shown: the page as it is before a folder is opened.
 function stopViewer() {
-  D = null; P = []; M = []; NAMES = []; SITES = []; COLUMNS = []; Q = {}; PL.plots = []; STORE = null;
+  D = null; CHAIN = null; P = []; M = []; NAMES = []; SITES = []; COLUMNS = []; Q = {}; PL.plots = []; STORE = null;
   document.body.classList.add('nodata');
   $('main').hidden = false; $('plotpage').hidden = true; $('tabs').hidden = true;
   $('card').hidden = $('tip').hidden = $('empty').hidden = true;

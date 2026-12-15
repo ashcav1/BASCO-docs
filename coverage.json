@@ -1,7 +1,7 @@
 {
   "source": {
-    "revision": "3e9fca4a671856dfdb485291de474328ad11e9c3",
-    "source_sha256": "9a10f8cce6081591345eca11a9e11d4662a4cc82083d44e81ec77bad3a7cecbb",
+    "revision": "886f035f61d45b1bb8e62283f34c1c3d5d2e0714",
+    "source_sha256": "1ebb62a11f8caec5ea1fd5ac83cc9750118f088b547868d4b1fe2a72d8caa497",
     "method": "Python AST; no BASCO import, native extension load, JAX import or numerical execution"
   },
   "coverage": {

@@ -104,6 +104,25 @@ appears when its library starts, and the bodies are drawn as they are at the tim
 </tr>
 </tbody>
 </table></div>
+<h3 id="chain-runs">Chain runs</h3>
+<p>When the libraries on the page are linked by impacts (<a href="tutorial-chain-runs.html">tutorial 7</a>),
+the viewer shows which impact threw which particle:</p>
+<ul>
+<li><strong>One colour per generation.</strong> Each trajectory starts where the one before it hit. A disc
+  marks an impact that throws the next generation, in that generation's colour; a small dot is
+  an impact that was not followed further.</li>
+<li><strong>Chain</strong>, under the view, is the chain as a tree: a column per generation, and for each
+  particle its v1 → v2 and its time of flight. The particle that hit keeps its name ("bounce",
+  "bounce 2"); the stones are numbered by family, so stone 2.1 is the first that stone 2 threw.</li>
+<li>Point at a trajectory, in the view or in the tree, to see the line of impacts that led to it
+  and everything that came of it, with the rest faded; click to keep it. Its card names the
+  impact it came from, the LMGC90 run used, and what it threw in turn.</li>
+<li>Click a generation's heading to hide or show it, or Alt-click it to see only that one. The
+  button that fits what the impacts threw zooms to the later generations.</li>
+<li><strong>Table</strong> goes back to the table, and <strong>Save chain</strong> writes the tree as PNG.</li>
+</ul>
+<p><a href="https://github.com/ashcav1/BASCO/blob/886f035f61d45b1bb8e62283f34c1c3d5d2e0714/examples/particles/14_chain_from_a_launch.py">14_chain_from_a_launch.py</a> makes such a page
+from one launch already saved.</p>
 <p>The buttons over the view give the standard views, the view down onto the launch site and a fit
 to the bodies or to every trajectory. <strong>Save image</strong> writes the view as PNG with two title lines
 and its key.</p>
@@ -145,20 +164,20 @@ what it means, with its equation where it has one.</p>
 <tbody>
 <tr>
 <td>Writing a page, with libraries or none</td>
-<td><a href="https://github.com/ashcav1/BASCO/blob/3e9fca4a671856dfdb485291de474328ad11e9c3/src/basco/particles/plots/viewer_page.py">plots/viewer_page.py</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/886f035f61d45b1bb8e62283f34c1c3d5d2e0714/src/basco/particles/plots/viewer_page.py">plots/viewer_page.py</a></td>
 </tr>
 <tr>
 <td>The page: skeleton, style and scripts</td>
-<td><a href="https://github.com/ashcav1/BASCO/blob/3e9fca4a671856dfdb485291de474328ad11e9c3/src/basco/particles/plots/viewer">plots/viewer/</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/886f035f61d45b1bb8e62283f34c1c3d5d2e0714/src/basco/particles/plots/viewer">plots/viewer/</a></td>
 </tr>
 <tr>
 <td>What a library gives the viewer</td>
-<td><a href="https://github.com/ashcav1/BASCO/blob/3e9fca4a671856dfdb485291de474328ad11e9c3/src/basco/particles/viewer_file.py">viewer_file.py</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/886f035f61d45b1bb8e62283f34c1c3d5d2e0714/src/basco/particles/viewer_file.py">viewer_file.py</a></td>
 </tr>
 <tr>
 <td>The explanations behind each <strong>?</strong></td>
-<td><a href="https://github.com/ashcav1/BASCO/blob/3e9fca4a671856dfdb485291de474328ad11e9c3/src/basco/particles/plots/viewer/glossary.js">plots/viewer/glossary.js</a></td>
+<td><a href="https://github.com/ashcav1/BASCO/blob/886f035f61d45b1bb8e62283f34c1c3d5d2e0714/src/basco/particles/plots/viewer/glossary.js">plots/viewer/glossary.js</a></td>
 </tr>
 </tbody>
-</table></div><nav class="page-pager" aria-label="Adjacent pages"><a href="write-your-own-libraries.html"><span>← Previous</span>Write your own libraries</a><a href="particle-simulation.html"><span>Next →</span>How the particle simulation works</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/3e9fca4a671856dfdb485291de474328ad11e9c3/src/basco/__init__.py">Source 3e9fca4</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#opening-libraries">Opening libraries</a><a class="toc-h2" href="#the-3d-view">The 3D view</a><a class="toc-h2" href="#filters">Filters</a><a class="toc-h2" href="#the-table">The table</a><a class="toc-h2" href="#plots">Plots</a><a class="toc-h2" href="#words">Words</a><a class="toc-h2" href="#where-the-code-is">Where the code is</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/trajectory-viewer.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</table></div><nav class="page-pager" aria-label="Adjacent pages"><a href="write-your-own-libraries.html"><span>← Previous</span>Write your own libraries</a><a href="particle-simulation.html"><span>Next →</span>How the particle simulation works</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/886f035f61d45b1bb8e62283f34c1c3d5d2e0714/src/basco/__init__.py">Source 886f035</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#opening-libraries">Opening libraries</a><a class="toc-h2" href="#the-3d-view">The 3D view</a><a class="toc-h3" href="#chain-runs">Chain runs</a><a class="toc-h2" href="#filters">Filters</a><a class="toc-h2" href="#the-table">The table</a><a class="toc-h2" href="#plots">Plots</a><a class="toc-h2" href="#words">Words</a><a class="toc-h2" href="#where-the-code-is">Where the code is</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/trajectory-viewer.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

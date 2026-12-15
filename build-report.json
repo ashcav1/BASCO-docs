@@ -1,11 +1,11 @@
 {
-  "source_revision": "3e9fca4a671856dfdb485291de474328ad11e9c3",
-  "source_hash": "9a10f8cce6081591345eca11a9e11d4662a4cc82083d44e81ec77bad3a7cecbb",
+  "source_revision": "886f035f61d45b1bb8e62283f34c1c3d5d2e0714",
+  "source_hash": "1ebb62a11f8caec5ea1fd5ac83cc9750118f088b547868d4b1fe2a72d8caa497",
   "guide_chapters": 62,
   "html_pages": 235,
   "api_symbols": 2057,
   "module_pages": 167,
-  "search_entries": 3934,
+  "search_entries": 3935,
   "copied_figures": [
     "docs/assets/hera/consider-histories/hera_consider_gravity.png",
     "docs/assets/hera/consider-histories/hera_mass_history.png",
@@ -126,7 +126,7 @@
   "trajectory_viewer": {
     "file": "viewer.html",
     "libraries_inside": 0,
-    "bytes": 416059
+    "bytes": 436114
   },
   "scientific_runs": 0,
   "scope": "documentation/ only",
