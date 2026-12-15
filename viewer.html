@@ -204,6 +204,14 @@ dialog h3{margin:0 0 12px;font-size:15px;font-weight:600}
 .markers button[aria-pressed=true]{background:var(--pick);border-color:#9cb7d6}
 .mkfoot{display:flex;align-items:center;gap:8px;margin-top:16px}
 #mk-why{flex:1;font-size:12px;color:#a3452f}
+#elbtn{margin-left:6px;white-space:nowrap}
+.seg.wrap{display:flex;flex-wrap:wrap;gap:4px;border:none;border-radius:0;overflow:visible}
+.seg.wrap button{border:1px solid var(--line);border-radius:7px;padding:3px 10px}
+#epick .top{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+#epick .top b{font-weight:600;font-size:12.5px}
+#epick .x{margin-left:auto;border:none;background:none;font-size:17px;line-height:1;padding:0 3px;color:var(--muted)}
+#epick .what{color:var(--muted);font-size:12px;margin:2px 0}
+#epick>button{margin-top:6px}
 /* A plot's page: its settings on the left, the plot on the right */
 #plotpage{flex:1;display:flex;min-height:0}
 #pfig{flex:1;position:relative;min-width:0;overflow:hidden;background:#fff}
@@ -392,7 +400,7 @@ body.dragging #view::after{content:"Drop the folder to open it";position:absolut
     </div>
     <div id="handle" title="Drag to resize the table"></div>
     <div id="tpanel">
-      <div id="tbar"><span id="tcount"></span><div class="seg" id="rows" hidden><button data-rows="launch" title="One row per launch, with each model's run side by side">Launches</button><button data-rows="run" title="One row per run">Runs</button></div><span id="pchoice"></span><button class="primary" id="mkbtn" disabled>Make plot</button><div class="grow"></div><button id="colbtn" title="Choose the columns shown">Columns</button><button id="csv" title="The rows listed, as a CSV file">Download CSV</button><button class="icon" id="tfold" title="Hide or show the table"></button></div>
+      <div id="tbar"><span id="tcount"></span><div class="seg" id="rows" hidden><button data-rows="launch" title="One row per launch, with each model's run side by side">Launches</button><button data-rows="run" title="One row per run">Runs</button></div><span id="pchoice"></span><button class="primary" id="mkbtn" disabled>Make plot</button><button id="elbtn" disabled>Plot elements</button><div class="grow"></div><button id="colbtn" title="Choose the columns shown">Columns</button><button id="csv" title="The rows listed, as a CSV file">Download CSV</button><button class="icon" id="tfold" title="Hide or show the table"></button></div>
       <div id="tbox"><table id="table"></table></div>
     </div>
   </div>
@@ -625,6 +633,7 @@ const GLOSSARY = {
   eccentricity: ['Eccentricity', 'Of the osculating orbit at the end, about the barycentre: 0 is a circle, 1 or more unbound.', 'e = |v × h / μ − r / |r||'],
   inclination_deg: ['Inclination', 'Of the osculating orbit at the end, from the plane of the binary’s orbit at the start of the library: over 90° is retrograde.', 'cos i = h·z / |h|'],
   periapsis_m: ['Periapsis distance', 'The nearest distance to the barycentre on the osculating orbit at the end.', 'r_p = h² / (μ (1 + e))'],
+  osculating: ['Osculating elements', 'At each moment, the elements of the Kepler orbit that has the run’s position and velocity then, as if all the mass were at the centre chosen: the whole binary’s at the barycentre, or the body’s own at the body. Angles are from the plane of the binary’s orbit at the start of the library; an angle that does not exist is left out. Near the bodies the elements change quickly.', 'a = −μ / (2E),  e = |v × h / μ − r / |r||'],
   body_frame: ['Body-fixed frame', 'Turns with one body, origin at its centre of mass, axes those of its shape model. The body stands still in it; the other body goes round.'],
   rotating: ['Rotating frame', 'The binary’s rotating (synodic) frame: x from the primary’s centre to the secondary’s, z along the orbit normal, origin at the barycentre. Both bodies stay nearly still in it.'],
   model_col: ['Model', 'The model of the run’s library.'],
@@ -725,6 +734,8 @@ async function readHeader(file) {
 function typed(data) {
   data.shapes = data.shapes.map(s => Float32Array.from(s));
   for (const run of data.runs) for (const frame in run.path) { run.path[frame] = Float32Array.from(run.path[frame]); run.t[frame] = Float32Array.from(run.t[frame]); }
+  // The orbital elements: null where an angle does not exist becomes NaN.
+  for (const run of data.runs) for (const history of Object.values(run.elements || {})) for (const key in history) history[key] = Array.from(history[key], v => v === null ? NaN : v);
   return data;
 }
 const ONEDRIVE = ' If the folder is in OneDrive, Dropbox or iCloud, make it available offline (“Always keep on this device”) and open it again.';
@@ -1143,7 +1154,7 @@ function assemble(libs, title) {
         const at = where[m].get(id);
         if (at === undefined) return;
         const [L, j] = at, r = L.data.runs[j];
-        p.runs[m] = {p, m, L, j, key: outcomeKey(L, j), t: r.t, path: r.path, landed: r.landed || null};
+        p.runs[m] = {p, m, L, j, key: outcomeKey(L, j), t: r.t, path: r.path, landed: r.landed || null, elements: r.elements || null};
       });
       Px.push(p);
     }
@@ -1590,7 +1601,7 @@ function resetFilters() {
   changedFilters();
 }
 function changedFilters() {
-  showFilters(); showChanges(); showGrid(); renderTable(); draw();
+  showFilters(); showChanges(); showGrid(); renderTable(); showElementButton(); draw();
   if (PL.shown !== 'view') showPlotPick();
 }
 </script>
@@ -2174,10 +2185,11 @@ function showCard() {
     + M.map((model, m) => !p.runs[m] ? '' : '<label class="mrow' + (picks(m) ? '' : ' off') + '"><input type="checkbox" data-m="' + m + '"' + (picks(m) ? ' checked' : '') + '>'
       + sample(m, lineColor(m, p.runs[m])) + '<div>' + (M.length > 1 ? '<span class="name" style="color:' + model.color + '">' + esc(NAMES[m]) + '</span><br>' : '') + esc(runText(p.runs[m])) + '</div></label>').join('')
     + '<div class="act"><label><input type="checkbox" id="alone"' + (S.alone ? ' checked' : '') + '> Show ' + (S.marked.size ? 'it and the marked' : S.pickModels.size > 1 ? 'this launch' : 'it') + ' alone</label>'
-    + '<label><input type="checkbox" id="card-mark"' + (S.marked.has(p.i) ? ' checked' : '') + '> Marked</label><button id="card-fit">Zoom to it</button></div>';
+    + '<label><input type="checkbox" id="card-mark"' + (S.marked.has(p.i) ? ' checked' : '') + '> Marked</label><button id="card-fit">Zoom to it</button><button id="card-el"' + (elementRuns().why ? ' disabled title="' + esc(elementRuns().why) + '"' : ' title="Its orbital elements against time' + (S.marked.size ? ', with those of the launches marked' : '') + '"') + '>Plot elements</button></div>';
 }
 $('card').addEventListener('click', e => {
   if (e.target.id === 'card-x') pick(null);
+  if (e.target.id === 'card-el') makeElementPlot();
   if (e.target.id === 'card-fit') fitView(P[S.pick].runs.filter((r, m) => r && picks(m)).map(r => r.path[S.frame]), 0.8);
 });
 $('card').addEventListener('change', e => {
@@ -2195,7 +2207,7 @@ function pick(i, m = null) {  // pick out the runs of launch i (only model m's, 
   S.pick = i;
   S.pickModels = i === null ? new Set() : m === null ? new Set(M.map((_, k) => k).filter(k => P[i].runs[k])) : new Set([m]);
   if (i === null) S.alone = false;
-  showPickedRow(); showCard(); draw();
+  showPickedRow(); showCard(); showElementButton(); draw();
   if (PL.shown !== 'view') showPlotPick();
 }
 
@@ -2791,7 +2803,8 @@ $('csv').addEventListener('click', () => {
 // model] (model -1: the launch's, of no one model). They stay as they were when the series was
 // made. All the series of a plot share its x quantity. A series goes on the plot's y-axis when
 // its y quantity is the plot's; a different y quantity goes on a second y-axis, at the right; a
-// plot has at most two. A plot is drawn as an SVG picture in the font of LaTeX (when the page
+// plot has at most two. The orbital elements against time are plots too, made and filled by
+// elements.js: their series are lines. A plot is drawn as an SVG picture in the font of LaTeX (when the page
 // was written on a computer with TeX), with plain axis labels as in the figures. Plots are kept
 // in this browser for the next visit, for the same libraries.
 //
@@ -2957,6 +2970,7 @@ function markerAttrs(s, solid) {  // fill and stroke of a series' markers (solid
   return ' fill="' + s.color + '" fill-opacity="' + (s.draw === 'both' ? 0.3 : 0.75) + '" stroke="' + s.color + '" stroke-width=".8"';
 }
 function sampleSvg(s, w = 30, h = 14) {  // a series as in the legend
+  if (s.draw === 'line') return '<svg width="' + w + '" height="' + h + '"><path d="M1 ' + h / 2 + 'H' + (w - 1) + '" stroke="' + s.color + '" stroke-width="2"/></svg>';
   const line = s.draw !== 'points' ? '<path d="M1 ' + h / 2 + 'H' + (w - 1) + '" stroke="' + s.color + '" stroke-width="2"/>' : '';
   return '<svg width="' + w + '" height="' + h + '">' + line + '<path d="' + markerPath(s.marker, w / 2, h / 2, 4) + '"' + markerAttrs(s, s.draw !== 'points') + '/></svg>';
 }
@@ -2993,9 +3007,11 @@ function defaultStyle() {  // a colour and a marker not yet used on the plot: th
 }
 function styleHtml(style, points, colourEach = '') {  // colour, marker and what is drawn, for the dialog and the series menu
   const cy = style.cy || columnOf(style.y), n = valuesOfX(points), median = medianOk(points, cy);  // style: the dialog's, or a series
-  return '<div class="mkrow"><span class="mklab">Colour</span>' + (colourEach ? '<span class="muted">' + colourEach + '</span></div>' : '<div class="colors">'
+  const colour = '<div class="mkrow"><span class="mklab">Colour</span>' + (colourEach ? '<span class="muted">' + colourEach + '</span></div>' : '<div class="colors">'
     + PALETTE.map(c => '<button type="button" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join('')
-    + '<input type="color" data-colorinput title="Any colour"></div></div>')
+    + '<input type="color" data-colorinput title="Any colour"></div></div>');
+  if (style.draw === 'line') return colour;  // a line has no marker, and is drawn one way
+  return colour
     + '<div class="mkrow"><span class="mklab">Marker</span>' + (colourEach && DLG.splitModels ? '<span class="muted">The model’s own</span></div>' : '<div class="markers">'
     + MARKERS.map(k => '<button type="button" data-marker="' + k + '" title="' + k + '"></button>').join('') + '</div></div>')
     + '<div class="mkrow"><span class="mklab">Draw</span><div class="seg">'
@@ -3162,7 +3178,7 @@ function scaleOf(ax, values, from, to) {  // pixels of the values on an axis fro
   for (const v of values) if (Number.isFinite(v) && (!log || v > 0)) { a = Math.min(a, f(v)); b = Math.max(b, f(v)); }
   if (a > b) { a = 0; b = 1; }
   if (a === b) { const d = log ? 0.3 : Math.abs(a) * 0.1 || 1; a -= d; b += d; }
-  const pad = 0.05 * (b - a), autoLo = cats ? -0.5 : g(a - pad), autoHi = cats ? cats.length - 0.5 : g(b + pad);
+  const pad = ax.q === 'el:t' ? 0 : 0.05 * (b - a), autoLo = cats ? -0.5 : g(a - pad), autoHi = cats ? cats.length - 0.5 : g(b + pad);
   let lo = ax.min !== null && (!log || ax.min > 0) ? ax.min : autoLo, hi = ax.max !== null && (!log || ax.max > 0) ? ax.max : autoHi;
   if (!(hi > lo)) { lo = autoLo; hi = autoHi; }
   const fl = f(lo), fh = f(hi);
@@ -3252,6 +3268,11 @@ function plotSvg(plot, w, h, file = false) {
   plot.series.forEach((s, k) => {
     if (s.hidden) return;
     const ys_ = sy[s.axis], ok = (x, y) => (!sx.log || x > 0) && (!ys_.log || y > 0), dx = shift[k] || 0, perRun = columnOf(s.x).m === '*';
+    if (s.draw === 'line') {
+      where.push(...alongLines(s.points, sx, ys_, ok).map(pt => ({...pt, s: k})));
+      out.push('<path d="' + linePath(s.points, sx.px, ys_.px, ok) + '" stroke="' + s.color + '" stroke-width="1.3" stroke-linejoin="round" fill="none"' + (s.runs.length > 1 ? ' stroke-opacity=".7"' : '') + '/>');
+      return;
+    }
     if (s.draw !== 'median') {
       let d = '';
       for (const [x, y, i, m] of s.points) {
@@ -3286,7 +3307,7 @@ function plotSvg(plot, w, h, file = false) {
   if (right) out.push('<text transform="translate(' + f(end + 10 + labelsWidth(yt[1]) + 12 + SIZE.label * 0.8) + ' ' + f((top + bottom) / 2) + ') rotate(-90)" text-anchor="middle" font-size="' + SIZE.label + '">' + txt(plot.y[1].label) + '</text>');
   // The legend.
   const entrySvg = (e, x, y) => {
-    const sample = e.diag ? '<path d="M' + f(x) + ' ' + f(y) + 'h24" stroke="#8a8f9c" stroke-width="1.2" stroke-dasharray="5 4"/>'
+    const sample = !e.diag && e.s.draw === 'line' ? '<path d="M' + f(x) + ' ' + f(y) + 'h24" stroke="' + e.s.color + '" stroke-width="2"/>' : e.diag ? '<path d="M' + f(x) + ' ' + f(y) + 'h24" stroke="#8a8f9c" stroke-width="1.2" stroke-dasharray="5 4"/>'
       : (e.s.draw !== 'points' ? '<path d="M' + f(x) + ' ' + f(y) + 'h24" stroke="' + e.s.color + '" stroke-width="2"/>' : '')
         + '<path d="' + markerPath(e.s.marker, x + 12, y, e.s.draw !== 'points' ? 4.2 : 3.8) + '"' + markerAttrs(e.s, e.s.draw !== 'points') + '/>';
     return sample + '<text x="' + f(x + 34) + '" y="' + f(y + SIZE.legend * 0.34) + '" font-size="' + SIZE.legend + '">' + txt(e.text) + '</text>';
@@ -3332,11 +3353,22 @@ new ResizeObserver(() => { if (PL.shown !== 'view') requestAnimationFrame(render
 // pointer, and the box being dragged to zoom.
 let plotHover = null, zoomBox = null;
 const pointPicked = pt => pt.i === S.pick && (pt.m < 0 || picks(pt.m));
+function pickedLines() {  // the lines of the launch picked, thick, over the others
+  const [l, t, r, b] = PG.box, {sx, sy, plot} = PG;
+  let h = '<clipPath id="pclip2"><rect x="' + l + '" y="' + t + '" width="' + (r - l) + '" height="' + (b - t) + '"/></clipPath><g clip-path="url(#pclip2)" fill="none" stroke-linejoin="round">';
+  for (const s of plot.series) {
+    if (s.hidden) continue;
+    const d = linePath(s.points, sx.px, sy[0].px, (x, y) => (!sx.log || x > 0) && (!sy[0].log || y > 0), (i, m) => i === S.pick && picks(m));
+    if (d) h += '<path d="' + d + '" stroke="#fff" stroke-width="6"/><path d="' + d + '" stroke="' + (s.runs.length > 1 ? INK : s.color) + '" stroke-width="3"/>';
+  }
+  return h + '</g>';
+}
 function drawPlotOver() {
   const g = $('pover');
   if (!g || !PG) return;
   let h = '';
-  if (S.pick !== null) for (const pt of PG.where) if (pt.i !== null && pointPicked(pt)) h += '<circle cx="' + pt.px.toFixed(1) + '" cy="' + pt.py.toFixed(1) + '" r="7.5" fill="none" stroke="' + INK + '" stroke-width="1.6"/>';
+  if (S.pick !== null && PG.plot.element) h += pickedLines();
+  else if (S.pick !== null) for (const pt of PG.where) if (pt.i !== null && pointPicked(pt)) h += '<circle cx="' + pt.px.toFixed(1) + '" cy="' + pt.py.toFixed(1) + '" r="7.5" fill="none" stroke="' + INK + '" stroke-width="1.6"/>';
   if (plotHover) h += '<circle cx="' + plotHover.px.toFixed(1) + '" cy="' + plotHover.py.toFixed(1) + '" r="6.5" fill="none" stroke="' + PG.plot.series[plotHover.s].color + '" stroke-width="2"/>';
   if (zoomBox) {
     const [x0, y0, x1, y1] = zoomBox;
@@ -3347,7 +3379,8 @@ function drawPlotOver() {
 function showPlotPick() {
   drawPlotOver();
   const card = $('pcard'), plot = currentPlot();
-  if (!plot || S.pick === null) { card.hidden = true; return; }
+  if (plot && plot.element) showElementPick(plot);  // at the left, so that no curve is covered
+  if (!plot || plot.element || S.pick === null) { card.hidden = true; return; }
   const p = P[S.pick], rows = [];
   for (const s of plot.series) {
     if (s.hidden) continue;
@@ -3380,7 +3413,7 @@ function showPlotTip(pt, x, y) {
     tip.innerHTML = head + '<div>Median ' + esc(qShort(plot.y[s.axis].q)) + ' ' + withUnit(plot.y[s.axis].q, pt.y) + ' of ' + pt.n + ' points at ' + esc(qShort(plot.x.q)) + ' ' + withUnit(plot.x.q, pt.x) + '</div>';
   } else {
     const p = P[pt.i], cols = [columnOf(s.x), columnOf(s.y)];
-    const models = pt.m >= 0 && cols.some(c => c.m === '*') ? [pt.m] : [...new Set(cols.map(c => c.m).filter(m => typeof m === 'number'))];
+    const models = pt.m >= 0 && (plot.element || cols.some(c => c.m === '*')) ? [pt.m] : [...new Set(cols.map(c => c.m).filter(m => typeof m === 'number'))];
     tip.innerHTML = head + '<div>' + esc(qShort(plot.x.q)) + ' ' + withUnit(plot.x.q, pt.x) + ', ' + esc(qShort(plot.y[s.axis].q)) + ' ' + withUnit(plot.y[s.axis].q, pt.y) + '</div>'
       + '<div class="what">Launch ' + esc(p.name) + ': ' + esc(launchText(p)) + '</div>'
       + models.map(m => '<div class="what">' + (M.length > 1 ? esc(NAMES[m]) + ': ' : '') + esc(runText(p.runs[m])) + '</div>').join('');
@@ -3468,6 +3501,7 @@ function axisHtml(key, ax, plot) {
     + '<input type="number" step="any" data-k="max" value="' + (ax.max ?? '') + '" title="The highest value shown (empty: from the data)"></div></div>';
 }
 function seriesNote(plot, s) {
+  if (plot.element) return s.runs.length > 1 ? s.runs.length + ' runs' + (s.points.length ? '' : ', none with a value') + '.' : runText(P[s.runs[0][0]].runs[s.runs[0][1]]) + (s.points.length ? '' : '; no value');
   const cx = columnOf(s.x), cy = columnOf(s.y), at = MANY ? sitesOf(s) : [], word = cx.m === '*' ? ' runs' : ' points';
   return s.points.length + word + (at.length === 1 ? ' at ' + SITES[at[0]].label : at.length > 1 ? ' at ' + at.length + ' sites' : '') + ': '
     + (Q[cy.key] ? colWords(cy, false) : s.y) + ' against ' + (Q[cx.key] ? colWords(cx, false) : s.x)
@@ -3478,6 +3512,7 @@ function renderSide() {
   if (!plot) return;
   const field = (label, key, value, hint) => '<label class="fld"><span>' + label + '</span><input data-k="' + key + '" value="' + esc(value) + '"' + (hint ? ' placeholder="' + hint + '"' : '') + ' spellcheck="false"></label>';
   let h = '<h2>Plot</h2>' + field('Name', 'name', plot.name) + field('Title', 'title0', plot.title[0], 'none') + field('', 'title1', plot.title[1], 'second line');
+  if (plot.element) h += elementSide(plot);
   h += '<h2>Series</h2>';
   plot.series.forEach((s, k) => {
     h += '<div class="srow' + (s.hidden ? ' hid' : '') + '" data-s="' + k + '"><button class="sty" data-act="style" title="Colour, marker and what is drawn">' + sampleSvg(s) + '</button>'
@@ -3486,17 +3521,19 @@ function renderSide() {
       + '<button class="x" data-act="remove" title="Remove this series">&times;</button></div>'
       + '<div class="snote">' + esc(seriesNote(plot, s)) + '</div>';
   });
+  if (plot.element) h += '<div id="epick"></div>';
   if (!plot.series.length) h += '<div class="snote" style="margin-left:0">None. Make plot in the 3D view adds one.</div>';
   if (plot.series.length) {
     h += '<h2>Axes</h2>' + axisHtml('x', plot.x, plot) + axisHtml('y', plot.y[0], plot) + (plot.y[1] ? axisHtml('y2', plot.y[1], plot) : '');
     h += '<h2>Show</h2><div class="opts"><label><input type="checkbox" data-k="grid"' + (plot.grid ? ' checked' : '') + '> Grid</label>'
       + (sameUnits(plot) ? '<label><input type="checkbox" data-k="diag"' + (plot.diag ? ' checked' : '') + '> Line y = x</label>' : '')
-      + (plot.series.length > 1 ? '<label title="Each series moved sideways a little, so that points at the same x do not hide each other"><input type="checkbox" data-k="dodge"' + (plot.dodge ? ' checked' : '') + '> Series side by side at each x</label>' : '')
+      + (plot.series.length > 1 && !plot.element ? '<label title="Each series moved sideways a little, so that points at the same x do not hide each other"><input type="checkbox" data-k="dodge"' + (plot.dodge ? ' checked' : '') + '> Series side by side at each x</label>' : '')
       + '<div class="optrow">Legend <div class="seg">' + [['right', 'Right'], ['below', 'Below'], ['none', 'None']].map(([k, t]) => '<button data-legend="' + k + '" aria-pressed="' + (plot.legend === k) + '">' + t + '</button>').join('') + '</div></div></div>';
-    h += '<h2>Save</h2><div class="btns"><button data-k="png" title="The plot as a picture, at three times the size on the screen">Image (PNG)</button><button data-k="svg" title="The plot as a vector picture">SVG</button><button data-k="csv" title="The points of every series">Data (CSV)</button></div>';
+    h += '<h2>Save</h2><div class="btns"><button data-k="png" title="The plot as a picture, at three times the size on the screen">Image (PNG)</button><button data-k="svg" title="The plot as a vector picture">SVG</button><button data-k="csv" title="' + (plot.element ? 'Every element of these runs against time' : 'The points of every series') + '">Data (CSV)</button></div>';
   }
   h += '<button class="wide danger" data-k="delete">Delete plot</button>';
   $('pside').innerHTML = h;
+  if (plot.element) showElementPick(plot);
 }
 const axisAt = (plot, key) => key === 'x' ? plot.x : plot.y[key === 'y' ? 0 : 1];
 $('pside').addEventListener('input', e => {
@@ -3582,6 +3619,7 @@ function savePlotPng(plot) {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(plotSvg(plot, w, h, true));
 }
 function savePlotCsv(plot) {
+  if (plot.element) { save(new Blob(['\ufeff' + elementCsv(plot).join('\n') + '\n'], {type: 'text/csv'}), plotFile(plot) + '.csv'); return; }
   const models = M.length > 1 && plot.series.some(s => s.points.some(q => q[3] >= 0));
   const head = ['Series'].concat(MANY ? ['Site'] : [], ['Launch'], models ? ['Model'] : [], [plot.x.label, plot.y[0].label], plot.y[1] ? [plot.y[1].label] : []);
   const lines = [head.map(csvCell).join(',')];
@@ -3604,10 +3642,13 @@ function savePlots() {
   clearTimeout(storeTimer);
   const key = STORE, kept = {next: PL.next, last: PL.last, plots: PL.plots};
   storeTimer = setTimeout(() => {
-    try { localStorage.setItem(key, JSON.stringify(kept)); } catch (error) { /* a browser that keeps nothing for this page */ }
+    // The points of the orbital elements are many and are in the libraries: they are not kept.
+    const text = JSON.stringify(kept, function (name, value) { return name === 'points' && this.runs ? undefined : value; });
+    try { localStorage.setItem(key, text); } catch (error) { /* a browser that keeps nothing for this page */ }
   }, 300);
 }
 function usable(plot) {  // a plot kept before that these libraries can show
+  if (plot && plot.element) return !!ELEMENTS[plot.element] && centresThere().includes(plot.centre) && plot.series.every(s => s.runs.every(([i, m]) => P[i] && P[i].runs[m] && P[i].runs[m].elements));
   return plot && plot.x && Q[plot.x.q] && Array.isArray(plot.y) && plot.y[0] && Q[plot.y[0].q] && (!plot.y[1] || Q[plot.y[1].q]) && Array.isArray(plot.series)
     && plot.series.every(s => Q[columnOf(s.x).key] && Q[columnOf(s.y).key] && s.points.every(q => P[q[2]] && (q[3] < 0 || q[3] < M.length)));
 }
@@ -3618,6 +3659,7 @@ function loadPlots() {
     if (!kept) kept = keptByOldPage();
     if (!kept || !Array.isArray(kept.plots)) return;
     PL.plots = kept.plots.filter(usable);
+    for (const plot of PL.plots) if (plot.element) fillElements(plot);
     PL.next = PL.plots.reduce((n, p) => Math.max(n, p.id + 1), 1);
     PL.last = kept.last;
   } catch (error) { /* nothing kept, or not readable */ }
@@ -3656,6 +3698,184 @@ window.addEventListener('storage', e => {
   if (PL.shown !== 'view') { closePop(); renderSide(); renderPlot(); }
 });
 if (document.fonts) document.fonts.load('15px PlotFont').then(() => { if (D && PL.shown !== 'view') renderPlot(); }, () => {});
+</script>
+<script>
+'use strict';
+// ---- Orbital elements against time --------------------------------------------------------------
+// Plot elements makes a plot of one osculating element of the runs against the time since launch:
+// of the launch picked and those marked, or with none, of every launch listed. The element and
+// the centre (the barycentre, or the primary) are chosen at the left of the plot. Up to ten runs
+// have a line and a colour each; more are drawn in one colour per outcome.
+//
+// Each run's viewer.json holds its elements at the times that shape their curves (see
+// element_history in viewer_file.py). Such a plot is one of plots.js, with centre and element
+// besides; its series are drawn as lines. A series keeps its runs [launch, model], and its points
+// are [time, value, launch, model, start], where start is true at the first point of a line: a
+// run's first, the first after a value that does not exist, and after an angle passes 360 deg.
+
+const ELEMENTS = {
+  a: {name: 'Semi-major axis', unit: 'm', of: h => h.rp.map((rp, k) => h.e[k] < 1 ? rp / (1 - h.e[k]) : NaN)},
+  e: {name: 'Eccentricity', unit: '', of: h => h.e},
+  i: {name: 'Inclination', unit: '°', of: h => h.i},
+  rp: {name: 'Periapsis distance', unit: 'm', of: h => h.rp},
+  ra: {name: 'Apoapsis distance', unit: 'm', of: h => h.rp.map((rp, k) => h.e[k] < 1 ? rp * (1 + h.e[k]) / (1 - h.e[k]) : NaN)},
+  node: {name: 'Longitude of the node', unit: '°', angle: true, of: h => h.node},
+  argp: {name: 'Argument of periapsis', unit: '°', angle: true, of: h => h.argp},
+};
+const ELEMENT_WORD = {a: 'a', e: 'e', i: 'i', rp: 'Periapsis', ra: 'Apoapsis', node: 'Node', argp: 'Arg. of periapsis'};
+const SEPARATE_RUNS = 10, MOST_RUNS = 300;
+let elementCentre = null, elementShown = 'a';  // as last chosen
+
+const centresThere = () => ['barycentre', D.body_names[0]];
+const centreWords = centre => centre === 'barycentre' ? 'the barycentre' : centre;
+const elementLabel = (key, centre) => ELEMENTS[key].name + ' about ' + centreWords(centre) + (ELEMENTS[key].unit ? ' (' + ELEMENTS[key].unit + ')' : '');
+// The quantities of the axes of these plots; not columns of the table.
+function addElementQuantities() {
+  Q['el:t'] = {label: 'Time since launch (h)', unit: 'h', log: false};
+  for (const [key, x] of Object.entries(ELEMENTS)) Q['el:' + key] = {label: x.name + (x.unit ? ' (' + x.unit + ')' : ''), unit: x.unit, log: false};
+}
+
+function elementPoints(runs, key, centre) {
+  const points = [];
+  for (const [i, m] of runs) {
+    const history = P[i].runs[m].elements && P[i].runs[m].elements[centre];
+    if (!history) continue;
+    const values = ELEMENTS[key].of(history);
+    let before = NaN;
+    values.forEach((v, k) => {
+      const t = history.t[k] / 3600;
+      if (ELEMENTS[key].angle && Math.abs(v - before) > 180) {  // past 360 deg: up to the edge, and on from the other
+        const up = v < before, t0 = history.t[k - 1] / 3600, way = up ? v + 360 - before : before + 360 - v;
+        const at = t0 + (t - t0) * (up ? 360 - before : before) / (way || 1);
+        points.push([at, up ? 360 : 0, i, m, false], [at, up ? 0 : 360, i, m, true], [t, v, i, m, false]);
+      } else if (Number.isFinite(v)) points.push([t, v, i, m, !Number.isFinite(before)]);
+      before = v;
+    });
+  }
+  return points;
+}
+function fillElements(plot) {  // the points of its series, for its element and centre
+  for (const s of plot.series) s.points = elementPoints(s.runs, plot.element, plot.centre);
+}
+function setElement(plot, element, centre) {
+  Object.assign(plot, {element, centre});
+  plot.y = [{q: 'el:' + element, label: elementLabel(element, centre), log: false, min: null, max: null}, null];
+  for (const s of plot.series) s.y = 'el:' + element;
+  elementShown = element; elementCentre = centre;
+  fillElements(plot);
+}
+
+// The runs Plot elements would draw: [launch, model], and which they are, in words.
+function elementRuns() {
+  const chosen = new Set(S.marked);
+  if (S.pick !== null) chosen.add(S.pick);
+  const some = chosen.size > 0, launches = some ? [...chosen].sort((a, b) => a - b).map(i => P[i]) : listed(), runs = [];
+  for (const p of launches) M.forEach((_, m) => {
+    if (some ? p.runs[m] && (p.i !== S.pick || S.marked.has(p.i) || picks(m)) : drawn(p, m)) runs.push([p.i, m]);
+  });
+  const what = !some ? 'the ' + launches.length + ' launches listed' : chosen.size > 1 ? 'the ' + chosen.size + ' launches marked or picked' : 'launch ' + launches[0].name;
+  const held = runs.filter(([i, m]) => P[i].runs[m].elements);
+  const why = !runs.length ? 'No launch is listed' : !held.length ? 'The viewer file of ' + (P[runs[0][0]].runs[runs[0][1]].L.data.label) + ' has no orbital elements. Write it again in Python: bp.write_viewer_files(folder, again=True)'
+    : held.length > MOST_RUNS ? held.length + ' runs are listed: filter, pick or mark ' + MOST_RUNS + ' or fewer to plot their elements' : '';
+  return {runs: held, what, why, left: runs.length - held.length};
+}
+function showElementButton() {
+  const {what, why, left} = elementRuns();
+  $('elbtn').disabled = !!why;
+  $('elbtn').title = why || 'Plot the orbital elements of ' + what + ' against time' + (left ? ' (' + left + ' have none in their viewer file)' : '');
+}
+function makeElementPlot() {
+  const {runs, why} = elementRuns();
+  if (why) return;
+  const centre = centresThere().includes(elementCentre) ? elementCentre : D.home === 0 ? D.body_names[0] : 'barycentre';
+  const plot = {id: PL.next, name: 'Elements ' + PL.next, title: ['', ''], x: {q: 'el:t', label: Q['el:t'].label, log: false, min: null, max: null}, y: [],
+    legend: 'right', grid: false, diag: false, dodge: false, series: []};
+  const add = (name, color, its) => plot.series.push({name, color, marker: 'circle', draw: 'line', axis: 0, hidden: false, x: 'el:t', y: '', runs: its, made: '', filters: null});
+  if (runs.length <= SEPARATE_RUNS) runs.forEach(([i, m], k) => {
+    const p = P[i];
+    add([p.name, M.length > 1 ? NAMES[m] : '', MANY ? SITES[p.site].label : ''].filter(Boolean).join(', '), PALETTE[k % PALETTE.length], [[i, m]]);
+  });
+  else for (const o of OUT) {  // the outcomes' colours; in orbit darker, as a line on white
+    const its = runs.filter(([i, m]) => P[i].runs[m].key === o.key);
+    if (its.length) add(o.label, o.key === 'in_orbit' ? '#8a8f9c' : o.color, its);
+  }
+  setElement(plot, elementShown, centre);
+  PL.next++; PL.plots.push(plot);
+  savePlots(); showTab(plot.id, true);
+}
+$('elbtn').addEventListener('click', makeElementPlot);
+
+// At the left of the plot: which element, about which centre.
+function elementSide(plot) {
+  const seg = (name, list, chosen) => '<div class="seg wrap">' + list.map(([k, text, title]) => '<button data-' + name + '="' + esc(k) + '" aria-pressed="' + (k === chosen) + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(text) + '</button>').join('') + '</div>';
+  return '<h2>Element<button class="term" data-term="osculating">?</button></h2>' + seg('element', Object.keys(ELEMENTS).map(k => [k, ELEMENT_WORD[k], ELEMENTS[k].name]), plot.element)
+    + '<h2>About</h2>' + seg('centre', centresThere().map(c => [c, c === 'barycentre' ? 'Barycentre' : c]), plot.centre);
+}
+$('pside').addEventListener('click', e => {
+  const b = e.target.closest('[data-element],[data-centre]'), plot = currentPlot();
+  if (!b || !plot || !plot.element) return;
+  setElement(plot, b.dataset.element || plot.element, b.dataset.centre || plot.centre);
+  savePlots(); renderTabs(); renderSide(); renderPlot();
+});
+
+// The launch picked, at the left of the plot: its name, and how its runs ended.
+function showElementPick(plot) {
+  const p = S.pick === null ? null : P[S.pick];
+  if (!$('epick')) return;
+  $('epick').innerHTML = !p ? '' : '<h2>Launch picked</h2><div class="top"><b>' + esc(p.name) + '</b><button class="x" data-unpick title="Let go of this launch (Esc)">&times;</button></div>'
+    + '<div class="what">' + esc(launchText(p)) + '</div>'
+    + p.runs.map((r, m) => !r || !picks(m) ? '' : '<div class="what">' + (M.length > 1 ? esc(NAMES[m]) + ': ' : '') + esc(runText(r)) + '</div>').join('')
+    + (plot.series.some(s => s.runs.some(([i, m]) => i === p.i && picks(m))) ? '' : '<div class="what">Not in this plot.</div>')
+    + '<button data-view3d>Show in the 3D view</button>';
+}
+$('pside').addEventListener('click', e => {
+  if (e.target.closest('[data-unpick]')) pick(null);
+  else if (e.target.closest('[data-view3d]')) showTab('view');
+});
+
+// A series as lines: the runs' lines; the run picked, thicker, is drawn over the plot.
+function linePath(points, px, py, ok, only = null) {
+  let d = '', on = false;
+  for (const [x, y, i, m, start] of points) {
+    if (only && !only(i, m)) { on = false; continue; }
+    if (!ok(x, y)) { on = false; continue; }
+    d += (on && !start ? 'L' : 'M') + px(x).toFixed(1) + ' ' + py(y).toFixed(1);
+    on = true;
+  }
+  return d;
+}
+
+// Where the lines can be pointed at: at their points, and every few pixels between two of them.
+function alongLines(points, sx, sy, ok) {
+  const out = [];
+  let last = null;
+  for (const [x, y, i, m, start] of points) {
+    if (!ok(x, y)) { last = null; continue; }
+    const px = sx.px(x), py = sy.px(y);
+    if (last && !start) {
+      const n = Math.min(60, Math.floor(Math.hypot(px - last.px, py - last.py) / 6));
+      for (let k = 1; k < n; k++) {
+        const qx = last.px + (px - last.px) * k / n, qy = last.py + (py - last.py) * k / n;
+        out.push({px: qx, py: qy, i, m, x: sx.inv(qx), y: sy.inv(qy)});
+      }
+    }
+    last = {px, py, i, m, x, y};
+    out.push(last);
+  }
+  return out;
+}
+
+// Every element of every run shown, at the times kept.
+function elementCsv(plot) {
+  const keys = Object.keys(ELEMENTS), many = M.length > 1;
+  const lines = [['Series'].concat(MANY ? ['Site'] : [], ['Launch'], many ? ['Model'] : [], [Q['el:t'].label], keys.map(k => elementLabel(k, plot.centre))).map(csvCell).join(',')];
+  for (const s of plot.series) for (const [i, m] of s.runs) {
+    const history = P[i].runs[m].elements[plot.centre], values = keys.map(k => ELEMENTS[k].of(history));
+    history.t.forEach((t, k) => lines.push([s.name].concat(MANY ? [SITES[P[i].site].label] : [], [P[i].name], many ? [NAMES[m]] : [],
+      [Number((t / 3600).toFixed(4))], values.map(v => Number.isFinite(v[k]) ? Number(v[k].toPrecision(6)) : '')).map(csvCell).join(',')));
+  }
+  return lines;
+}
 </script>
 <script>
 'use strict';
@@ -3715,6 +3935,7 @@ function start(libs) {
   $('tname').textContent = 'Time since ' + SINCE;
   for (const model of M) model.look = bodyLookKey(model.lib);
   ({quantities: Q, list: COLUMNS} = buildColumns(libs));
+  addElementQuantities();
   // What is chosen starts again; the frame, the colour, the rows and the columns stay.
   if (!FRAME_KEYS.includes(S.frame)) S.frame = FRAME_KEYS[0];
   S.on = M.map(() => Object.fromEntries(KEYS.map(k => [k, true])));

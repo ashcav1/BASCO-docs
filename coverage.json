@@ -1,16 +1,16 @@
 {
   "source": {
-    "revision": "0a04053911d821c292726cbaac43aa08ab782925",
-    "source_sha256": "9178e3c6cfed1b82d2085f489f34f82dd8b8a5b64f06640e173841e1d107f554",
+    "revision": "3e9fca4a671856dfdb485291de474328ad11e9c3",
+    "source_sha256": "9a10f8cce6081591345eca11a9e11d4662a4cc82083d44e81ec77bad3a7cecbb",
     "method": "Python AST; no BASCO import, native extension load, JAX import or numerical execution"
   },
   "coverage": {
     "module_count": 167,
-    "symbol_count": 2051,
-    "definition_count": 1826,
-    "definition_nodes_covered": 1826,
-    "module_assignment_count": 225,
-    "class_field_count": 1299,
+    "symbol_count": 2057,
+    "definition_count": 1831,
+    "definition_nodes_covered": 1831,
+    "module_assignment_count": 226,
+    "class_field_count": 1300,
     "export_count": 294,
     "top_level_export_count": 0,
     "unresolved_exports": [],
@@ -20,17 +20,17 @@
     ],
     "by_kind": {
       "class": 228,
-      "constant": 205,
-      "function": 762,
+      "constant": 206,
+      "function": 766,
       "method": 651,
-      "property": 185,
+      "property": 186,
       "variable": 20
     },
     "by_tier": {
-      "advanced": 424,
-      "internal": 547,
+      "advanced": 427,
+      "internal": 549,
       "legacy": 411,
-      "public": 669
+      "public": 670
     },
     "missing_definitions": []
   }
