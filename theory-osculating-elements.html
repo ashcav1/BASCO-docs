@@ -3,7 +3,7 @@
 <body data-page-title="Theory: osculating orbital elements"><a class="skip-link" href="#main-content">Skip to content</a>
 <aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Particle tutorials" open><summary>Particle tutorials</summary><a href="tutorial-first-library.html">Tutorial 1: your first library</a><a href="tutorial-inputs.html">Tutorial 2: up-to-date inputs</a><a href="tutorial.html">Tutorial 3: a first study, step by step</a><a href="tutorial-look.html">Tutorial 4: look at your libraries</a><a href="tutorial-farthest-point.html">Tutorial 5: the farthest point on the equator of Didymos</a><a href="tutorial-lmgc90-ejecta.html">Tutorial 6: the LMGC90 impacts at chosen spots</a><a href="tutorial-chain-runs.html">Tutorial 7: chain runs</a><a href="tutorial-talk-results.html">Tutorial 8: results for a talk</a><a href="tutorial-master-orbits.html">Tutorial 9: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial 10: compare ejecta with the catalogue</a><a href="tutorial-images.html">Tutorial 11: from an image download to a movie, with SPICE</a><a href="tutorial-library-in-the-camera.html">Tutorial 12: your particles in the camera&#x27;s images</a><a href="tutorial-scene-in-3d.html">Tutorial 13: an image as a scene in 3D</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="particle-simulation.html">How the particle simulation works</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-osculating-elements.html" aria-current="page">Theory: osculating orbital elements</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
 <div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Theory</span><span>/</span><span>Theory: osculating orbital elements</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-osculating-elements.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
-<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Theory: osculating orbital elements</h1><p>The code is in <a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/src/basco/particles/elements.py">elements.py</a>. The elements of any run can
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Theory: osculating orbital elements</h1><p>The code is in <a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/src/basco/particles/elements.py">elements.py</a>. The elements of any run can
 be <a href="#using-it">read and drawn from a script</a>, and those at the end of every run are columns of
 the <a href="#viewer">trajectory viewer</a>.</p>
 <p>A particle's trajectory near the binary is no conic: the two bodies are not points, one goes
@@ -13,6 +13,13 @@ vectors would fix a single conic (ellipse, parabola or hyperbola) through the pa
 elements are the <strong>osculating elements</strong> of that state. "Osculating" means touching: the conic
 has the same position and velocity as the trajectory at that instant, and leaves it right
 after.</p>
+<p>Nothing is fitted or averaged: six numbers go in and six come out, for one instant. The elements
+say the same as <span class="math-inline"> \mathbf r </span> and <span class="math-inline"> \mathbf v </span>, in a form that is easier to read.</p>
+<p><strong>Is the conic where the particle will go?</strong> Only for a short time. Three particles
+of <a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/examples/particles/2_orbits_around_the_binary.py">example 2</a>, started 1.8 km from the
+barycentre, were compared with the conic of their first state. After 1 hour they were within half a
+metre of it, after 6 hours 17 to 40 m away, and after a day 225 to 456 m. To know where a
+particle goes, propagate it. To describe the orbit it is on now, use the elements.</p>
 <p>This is useful for two questions.</p>
 <ul>
 <li><strong>Where is a particle going?</strong> The periapsis distance says whether its present orbit
@@ -65,6 +72,29 @@ little over 10 m along an arc about 1.2 km in radius, so straight-line interpola
 to a few centimetres.</p>
 <p>The other body's pull is left out of <span class="math-inline"> \mu </span>. That is the point of choosing a centre: inside
 Dimorphos's orbit Didymos dominates, and outside it the binary acts nearly as one mass.</p>
+<p><strong>Why not always Didymos, when it has nearly all the mass?</strong> Because it moves. Didymos goes round the
+barycentre as Dimorphos does, so a velocity measured from it carries a swing that is not the
+particle's own, and Dimorphos's pull is missing from <span class="math-inline"> \mu </span>. Take the particle of example 2 that
+stays outside Dimorphos's orbit, 1.8 to 4.5 km out. Over two days its semi-major axis changes by 2%
+about the barycentre and by 7% about Didymos. The particle is the same; the second centre adds the
+difference.</p>
+<p><strong>Why a point mass, when BASCO has the real shapes?</strong> Because only a point mass gives a conic. The
+shapes are not ignored: they are in the propagation, and they show as elements that change
+with time.</p>
+<p><strong>Is the barycentre really at rest?</strong> It falls around the Sun, and the particle falls with it. Only the
+difference between the two falls matters, the <a href="theory-solar.html#solar-tide">solar tide</a>, and the
+propagation includes it.</p>
+<p><strong>Does sunlight belong in <span class="math-inline"> \mu </span>?</strong> Not here. For dust on an orbit around the Sun, radiation
+pressure points away from the centre and weakens <span class="math-inline"> \mu </span>. Around the binary it points away from the
+Sun, which is not the centre, so no value of <span class="math-inline"> \mu </span> can stand for it. It too shows as a change
+of the elements.</p>
+<p><strong>Which masses?</strong> The ones the trajectory was made with. The same <span class="math-inline"> \mathbf r </span> and <span class="math-inline"> \mathbf v </span>
+with another <span class="math-inline"> \mu </span> give another orbit:</p>
+<pre class="math-source">\frac{\delta a}{a} = -\left(\frac{2a}{\lVert\mathbf r\rVert}-1\right)\frac{\delta\mu}{\mu}.</pre>
+<p>A <span class="math-inline"> \mu </span> that is 1% too large makes a circular orbit 1% too small, and an orbit of
+<span class="math-inline"> e = 0.5 </span> seen at periapsis 3% too small. So before two sets of elements are compared, check
+that their <span class="math-inline"> \mu </span> agree (<a href="tutorial-compare-with-catalogue.html#step-2-the-catalogue">tutorial 10, step 2</a>
+does it from the table itself).</p>
 <h2 id="reference-plane">The reference plane</h2>
 <p>Inclination, node and argument of periapsis need a plane and a direction in it. By default
 (<code>frame="orbit"</code>) these are:</p>
@@ -80,14 +110,27 @@ Dimorphos's orbit Didymos dominates, and outside it the binary acts nearly as on
 bodies are not spheres. So an inclination to it is good to no better than that: tutorial 10,
 which takes the pole at the last saved state, gives inclinations that differ from these by the
 swing in between.</p>
+<p><strong>Why this plane, and not the ecliptic or the equator?</strong> Because the orbits are shaped by the binary,
+and because "retrograde" turns around with the plane. Dimorphos's own orbit is upside down to the
+rest of the solar system: its pole points about 9° from the <em>south</em> pole of the ecliptic (JPL solution
+s542). So the inclination of Dimorphos itself is 171° to the ecliptic and 163° to the J2000
+equator. A particle that goes round the same way as Dimorphos, prograde here, is
+listed as strongly retrograde in J2000. An inclination without its plane says nothing.</p>
 <p>With <code>frame="inertial"</code> the elements use BASCO's inertial axes as they are. Neither choice is
 tied to J2000 or the ecliptic. So <span class="math-inline"> \Omega </span> and <span class="math-inline"> \omega </span> cannot be set beside J2000
-elements without first rotating into J2000. The quantities a, e, i (to Dimorphos's orbit),
-<span class="math-inline"> r_p </span> and <span class="math-inline"> r_a </span> can be compared with anything.</p>
+elements without first rotating into J2000. The quantities a, e, <span class="math-inline"> r_p </span> and
+<span class="math-inline"> r_a </span> come from lengths and speeds, which no turn of the axes changes, so they can be compared with
+anything without a conversion. So can the inclination to Dimorphos's orbit: it is the angle
+between two vectors, and is the same in any axes that hold both.</p>
 <p>Libraries started from the same binary at other times, with <code>environment.restarted</code>, share
 the inertial axes. So their <span class="math-inline"> \Omega </span> and <span class="math-inline"> \omega </span> are measured from the same
 <span class="math-inline"> \hat{\mathbf x} </span>.</p>
 <h2 id="equations">The equations</h2>
+<p><strong>Which velocity?</strong> The inertial one, always. A velocity seen from axes that turn gives elements that
+look like numbers and mean nothing. Didymos turns once in 2.26 h, so 3 km out its axes sweep past at
+2.3 m/s, while a circular orbit there has 0.11 m/s. With the velocity in Didymos's axes, that circular
+orbit comes out as a fast hyperbola. <code>trajectories.inertial</code> holds the right states, and the functions
+below use it whatever frame you draw in.</p>
 <p>Both vectors are first resolved in the reference frame:
 <span class="math-inline"> \mathbf r \leftarrow R^{\mathsf T}\mathbf r </span> and <span class="math-inline"> \mathbf v \leftarrow R^{\mathsf T}\mathbf v </span>,
 where the columns of <span class="math-inline"> R </span> are <span class="math-inline"> \hat{\mathbf x}, \hat{\mathbf y}, \hat{\mathbf z} </span>.
@@ -110,7 +153,13 @@ T = 2\pi\sqrt{a^3/\mu}\ (e&lt;1),\qquad
   per unit mass, the same one that decides <a href="theory-propagator.html">escape</a> when the
   centre is the barycentre.</li>
 <li><span class="math-inline"> \mathbf e </span>, the eccentricity vector, points to periapsis.</li>
-<li><span class="math-inline"> a &lt; 0 </span> for a hyperbola. <span class="math-inline"> E = 0 </span> (a parabola, <span class="math-inline"> a </span> infinite) gives NaN.</li>
+<li><span class="math-inline"> a &lt; 0 </span> for a hyperbola. That is the formula, not an error. <span class="math-inline"> E = 0 </span> (a parabola,
+  <span class="math-inline"> a </span> infinite) gives NaN.</li>
+<li><span class="math-inline"> a </span> is not how far away the particle is. On one orbit the distance goes from <span class="math-inline"> r_p </span> to
+  <span class="math-inline"> r_a </span>, and its average over time is <span class="math-inline"> a(1+e^2/2) </span>.</li>
+<li><span class="math-inline"> a </span> reacts strongly to speed, <span class="math-inline"> \delta a/a = 2\,(2a/\lVert\mathbf r\rVert-1)\,\delta v/v </span>. On a
+  circular orbit at 3 km, 1 mm/s more speed is 2% more <span class="math-inline"> a </span>. Small differences in <span class="math-inline"> a </span> between
+  two sources may be no more than that.</li>
 <li><span class="math-inline"> r_p = p/(1+e) </span> is the periapsis distance for every kind of conic. Unlike
   <span class="math-inline"> a(1-e) </span>, it stays finite and exact for <span class="math-inline"> e </span> near 1.</li>
 </ul>
@@ -162,14 +211,27 @@ zero, so a plot shows a gap rather than a made-up value:</p>
 small change of state turns them a lot. That is the conic's doing, not the code's.</p>
 <h2 id="meaning">What the elements mean near a binary</h2>
 <ul>
-<li><strong>The elements are not constant.</strong> Even with the Sun off, the bodies' shapes, Dimorphos's
+<li><strong>The elements are not constant.</strong> Why not, when gravity has no friction? Because the field moves.
+  Dimorphos goes round and Didymos turns, and they give a particle energy or take it, as a planet does
+  in a flyby. One particle of example 2 dips inside Dimorphos's orbit, and its <span class="math-inline"> a </span> goes between
+  1.0 and 1.5 km in two days; the one that stays outside changes by 2%. Even with the Sun off, the bodies' shapes, Dimorphos's
   motion and Didymos's spin change them at every step. Close to a body, <span class="math-inline"> \omega </span> and
   <span class="math-inline"> \Omega </span> can turn many degrees in one orbit. That is real, and it is why lofted material
   can be raised or lowered without any push from outside.</li>
 <li><strong>Periapsis below the surface.</strong> With <code>centre="Didymos"</code>, a periapsis <span class="math-inline"> r_p </span> smaller than
-  the body's radius in that direction means the present conic hits Didymos. A lofted particle
-  with <span class="math-inline"> r_p </span> below the surface will come down within the orbit, unless Dimorphos or the
-  Sun changes it first. This is the quick test for "will it come down right away".</li>
+  the body's radius in that direction means the present conic hits Didymos. That is where the particle
+  is heading, unless something changes the orbit first.</li>
+<li><strong>Then how does anything launched from the surface stay up?</strong> Every launch starts on
+  such an orbit. The conic passes through the launch site, so its periapsis cannot be
+  higher than the site. About a lone point mass, whatever does not escape comes back to where it left.
+  Around the binary it often does not, because <span class="math-inline"> r_p </span> is raised on the way. Of 592 launches from
+  Didymos's equator (example 5, one day, gravity only), 427 started on an ellipse with a period under a
+  day. Only 98 of them hit a body within that period. After a day 223 had, and 204 were still in
+  orbit.</li>
+<li><strong>Bound is not the same as staying, nor unbound as leaving.</strong> <span class="math-inline"> e &lt; 1 </span> describes this
+  instant. In the same library 10 launches started unbound and were in orbit a day later. With the Sun,
+  an ellipse that reaches past the <a href="to-add-escape.html#hill-radius">Hill radius</a>, tens of kilometres
+  out, need not come back.</li>
 <li><strong>Barycentre elements near Dimorphos's orbit.</strong> There one body's pull is much stronger than
   the other's, so the barycentre's conic says little. Use a body as the centre, or read the
   elements only after the particle has left.</li>
@@ -194,7 +256,7 @@ small change of state turns them a lot. That is the conic's doing, not the code'
 <span class="n">bp</span><span class="o">.</span><span class="n">plot_elements</span><span class="p">(</span><span class="n">trajectories</span><span class="p">,</span> <span class="n">runs</span><span class="o">=</span><span class="p">[</span><span class="n">run</span><span class="p">],</span> <span class="n">centre</span><span class="o">=</span><span class="s2">&quot;Didymos&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="s2">&quot;elements.png&quot;</span><span class="p">)</span>
 </code></pre></div>
 
-<p>The functions, all in <a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/src/basco/particles/elements.py">elements.py</a>:</p>
+<p>The functions, all in <a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/src/basco/particles/elements.py">elements.py</a>:</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -249,7 +311,7 @@ choose</p>
 run. The viewer file keeps only the times that shape the curves, so that a straight line
 between two of them is within 0.002 of <span class="math-inline"> \ln r_p </span>, of <span class="math-inline"> e/(1+e) </span> and of the components
 <span class="math-inline"> \sin i </span> and <span class="math-inline"> e/(1+e) </span> along the node and the periapsis (see <code>element_history</code> in
-<a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/src/basco/particles/viewer_file.py">viewer_file.py</a>); <code>elements_along</code> gives every saved
+<a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/src/basco/particles/viewer_file.py">viewer_file.py</a>); <code>elements_along</code> gives every saved
 state.</p>
 <p>A library saved before 2026-12-15 has no such curves until its viewer file is written again.
 Nothing is propagated:</p>
@@ -259,7 +321,7 @@ Nothing is propagated:</p>
 <p>A page made with <code>write_viewer_page</code> is then made again.</p>
 <h2 id="checks">How it is checked</h2>
 <p>The first four and the last are tests that run with the rest
-(<a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/tests/particles/test_elements.py">test_elements.py</a>).</p>
+(<a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/tests/particles/test_elements.py">test_elements.py</a>).</p>
 <ol>
 <li><strong>A textbook case.</strong> Vallado's worked example for RV2COE gives back the printed a, e, i,
    <span class="math-inline"> \Omega </span>, <span class="math-inline"> \omega </span> and <span class="math-inline"> \nu </span>.</li>
@@ -273,5 +335,5 @@ Nothing is propagated:</p>
    is taken at the same time.</li>
 <li><strong>A point mass.</strong> A particle propagated for more than one orbit about a point mass, with a
    companion too light to matter, keeps its elements to one part in a million.</li>
-</ol><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-libraries.html"><span>← Previous</span>Theory: libraries</a><a href="theory-covariance.html"><span>Next →</span>Theory: covariance analysis</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/src/basco/__init__.py">Source e74e732</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#centre">The centre and its GM</a><a class="toc-h2" href="#reference-plane">The reference plane</a><a class="toc-h2" href="#equations">The equations</a><a class="toc-h2" href="#undefined-angles">Angles that do not exist</a><a class="toc-h2" href="#meaning">What the elements mean near a binary</a><a class="toc-h2" href="#using-it">Using it</a><a class="toc-h2" href="#viewer">In the trajectory viewer</a><a class="toc-h2" href="#checks">How it is checked</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-osculating-elements.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</ol><nav class="page-pager" aria-label="Adjacent pages"><a href="theory-libraries.html"><span>← Previous</span>Theory: libraries</a><a href="theory-covariance.html"><span>Next →</span>Theory: covariance analysis</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/src/basco/__init__.py">Source 789f098</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#centre">The centre and its GM</a><a class="toc-h2" href="#reference-plane">The reference plane</a><a class="toc-h2" href="#equations">The equations</a><a class="toc-h2" href="#undefined-angles">Angles that do not exist</a><a class="toc-h2" href="#meaning">What the elements mean near a binary</a><a class="toc-h2" href="#using-it">Using it</a><a class="toc-h2" href="#viewer">In the trajectory viewer</a><a class="toc-h2" href="#checks">How it is checked</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/theory-osculating-elements.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

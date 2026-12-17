@@ -21,7 +21,11 @@ set and <code>dimorphos_orbit.json</code> exists for this observation. Nothing i
 <h2 id="the-one-idea">The one idea</h2>
 <p>A camera measures <strong>directions</strong>. Everything along one line from the camera falls on the same pixel,
 whether it is near or far. So a particle in an image is not a point in space. It is a line, its
-<strong>line of sight</strong>, and the particle is somewhere on it.</p>
+<strong>line of sight</strong>, and the particle is somewhere on it. Two particles side by side in the image need not be
+close to each other: one can be in front of Didymos and the other far behind it.</p>
+<p><strong>Does a brighter particle mean a nearer one?</strong> Not safely. The camera is far away compared with the
+distances between the particles, so being nearer adds some percent. Twice the diameter makes it four
+times as bright.</p>
 <p>The bodies are different: SPICE knows their distance and the shape models their form. They go into the
 scene as they are. The particles go in as lines.</p>
 <div class="table-scroll"><table>
@@ -128,6 +132,8 @@ the principal axes.</p>
 <p>The first moves Dimorphos along its orbit to where the images have it. The second shifts the whole
 picture. They are different errors: one is in the position of a body, the other in where the camera
 pointed. Both matter here, because everything after this step inherits them.</p>
+<p><strong>Why in this order?</strong> <code>align</code> lays the predicted image on the real one, and both bodies are in it. With
+Dimorphos in the wrong place, it would shift the whole picture a little towards that error.</p>
 <p><strong>Check.</strong> The match should be above about 0.6, and the shift no more than some tens of pixels. If you
 have no <code>dimorphos_orbit.json</code>, run
 <a href="tutorial-images.html#where-dimorphos-really-is"><code>3b_where_dimorphos_is.py</code></a> first.</p>
@@ -136,6 +142,7 @@ have no <code>dimorphos_orbit.json</code>, run
 <span class="n">bodies</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">bright_bodies</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
 <span class="n">snr</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">signal_to_noise</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">bodies</span><span class="p">)</span>
 <span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">peak</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">snr</span><span class="p">,</span> <span class="n">THRESHOLD</span><span class="p">)</span>
+<span class="c1"># Glare that is left near a body looks like points, so points near a body are left out.</span>
 <span class="n">clear</span> <span class="o">=</span> <span class="n">ndimage</span><span class="o">.</span><span class="n">distance_transform_edt</span><span class="p">(</span><span class="o">~</span><span class="n">bodies</span><span class="p">)</span>  <span class="c1"># pixels to the nearest body</span>
 <span class="n">keep</span> <span class="o">=</span> <span class="n">clear</span><span class="p">[</span><span class="n">rows</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">columns</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)]</span> <span class="o">&gt;</span> <span class="n">GLARE_PX</span>
 <span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">peak</span> <span class="o">=</span> <span class="n">columns</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">peak</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
@@ -154,8 +161,11 @@ surface is lost with them, so this is a choice, not a fact: say which <code>GLAR
 <p>Here is the heart of it. <code>lines_of_sight</code> runs the camera backwards: it takes the pointing shift off,
 undoes the lens distortion, and turns the result from the camera's axes into J2000. You get a unit
 vector <span class="math-inline"> \mathbf{u} </span> for each point, from the camera towards the particle.</p>
+<p><strong>Why J2000, and not Didymos's axes?</strong> SPICE gives every position in J2000, and those axes do not turn.
+<code>write_scene</code> turns the result into each body's axes at the moment of the image.</p>
 <div class="codehilite"><pre><span></span><code><span class="c1"># ---- 5. From pixels to lines of sight, and a place on each.</span>
-<span class="n">u</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">lines_of_sight</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>  <span class="c1"># (n, 3)</span>
+<span class="c1"># An image gives directions, not distances: u is known, how far along it the particle is, is not.</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">lines_of_sight</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>  <span class="c1"># (n, 3) unit vectors, J2000</span>
 <span class="n">to_didymos</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">towards</span><span class="p">(</span><span class="s2">&quot;DIDYMOS&quot;</span><span class="p">)</span>  <span class="c1"># (3,) metres, from the camera to Didymos</span>
 </code></pre></div>
 
@@ -181,8 +191,10 @@ a line is the length of a cross product with the line's unit vector. NumPy works
 <p>From <span class="math-inline"> (s\mathbf{u}-\mathbf{T})\cdot\mathbf{T}=0 </span> follows
 <span class="math-inline"> s = \mathbf{T}\cdot\mathbf{T} \,/\, \mathbf{u}\cdot\mathbf{T} </span>, and the least distance is
 <span class="math-inline"> |\mathbf{T}\times\mathbf{u}| </span>.</p>
-<div class="codehilite"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="n">to_didymos</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">u</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span>
+<div class="codehilite"><pre><span></span><code><span class="c1"># The place is a choice: where the line crosses the plane through Didymos that faces the camera.</span>
+<span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="n">to_didymos</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">u</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span>  <span class="c1"># metres from the camera</span>
 <span class="n">points</span> <span class="o">=</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">u</span> <span class="o">-</span> <span class="n">to_didymos</span>
+<span class="c1"># The least distance is no choice: wherever it is on its line, the particle cannot be nearer.</span>
 <span class="n">nearest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">to_didymos</span><span class="p">,</span> <span class="n">u</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 
@@ -197,8 +209,9 @@ pixels they came from:</p>
 <p><strong>Check.</strong> The first number must be tiny, far below 0.001. If it is not, a sign or a row and a column are
 swapped. It says nothing about the distance, though: try <code>points = 1.01 * s[:, None] * u - to_didymos</code>.
 The places move by 1% of the camera's distance and the check still passes. That <em>is</em> the missing dimension.</p>
-<p>The smallest <code>nearest</code> should be larger than Didymos's radius in that direction. If it is not, the line
-goes through the body, and the particle must be in front of it.</p>
+<p><strong>Then why can <code>nearest</code> be quoted?</strong> It belongs to the line alone. Wherever the particle is on its line,
+it cannot be nearer to Didymos's centre. It can be much farther. If <code>nearest</code> is smaller than Didymos's
+radius there, the line goes through the body, and the particle must be in front of it.</p>
 <h2 id="step-6-write-the-scene">Step 6. Write the scene</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1"># ---- 6. The scene, and a page that shows it.</span>
 <span class="n">scene</span> <span class="o">=</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;scene&quot;</span>
@@ -232,7 +245,8 @@ no time slider, no v1 or v2 and no orbit, and every particle has the outcome <em
    before you believe anything else.</li>
 <li><strong>Every line is a dot.</strong> You are looking along all of them at once. That is what the image knew.</li>
 <li><strong>Drag to turn.</strong> Now the dots become lines. Look from the side (90° from the camera) to see
-   how little one image says about depth.</li>
+   how little one image says about depth. The markers lie in one flat sheet. That is no structure around
+   Didymos: you put them there in step 5.</li>
 <li><strong>Click the camera button</strong> to go back to the camera's place.</li>
 <li><strong>Colour by S/N</strong>, or by the least distance. Click a particle to see which row of the table it
    is; click a heading to sort by it.</li>
@@ -318,24 +332,6 @@ them, at each time, and few orbits are.</p>
 </tr>
 </tbody>
 </table></div>
-<h2 id="check-your-understanding">Check your understanding</h2>
-<details>
-<summary>1. Two particles are side by side in the image. Are they close to each other?</summary>
-<p>Not necessarily. Their lines are close, but one can be in front of Didymos and the other far behind it.</p>
-</details>
-<details>
-<summary>2. The markers lie in one flat sheet when you look from the side. Is that a real structure?</summary>
-<p>No. You put them there in step 5: the sheet is the plane through Didymos that faces the camera.</p>
-</details>
-<details>
-<summary>3. Why must the orbit correction come before <code>align</code>?</summary>
-<p><code>align</code> lays the predicted image on the real one, and both bodies are in it. With Dimorphos in the wrong
-place, it would pull the shift a little towards that error.</p>
-</details>
-<details>
-<summary>4. Why can the least distance be quoted, when the distance is not known?</summary>
-<p>It is a property of the line alone. Wherever the particle is on its line, it cannot be nearer.</p>
-</details>
 <h2 id="the-whole-script">The whole script</h2>
 <details>
 <summary>To compare with yours</summary>
@@ -390,16 +386,20 @@ place, it would pull the shift a little towards that error.</p>
 <span class="n">bodies</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">bright_bodies</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
 <span class="n">snr</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">signal_to_noise</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">bodies</span><span class="p">)</span>
 <span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">peak</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">snr</span><span class="p">,</span> <span class="n">THRESHOLD</span><span class="p">)</span>
+<span class="c1"># Glare that is left near a body looks like points, so points near a body are left out.</span>
 <span class="n">clear</span> <span class="o">=</span> <span class="n">ndimage</span><span class="o">.</span><span class="n">distance_transform_edt</span><span class="p">(</span><span class="o">~</span><span class="n">bodies</span><span class="p">)</span>  <span class="c1"># pixels to the nearest body</span>
 <span class="n">keep</span> <span class="o">=</span> <span class="n">clear</span><span class="p">[</span><span class="n">rows</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">columns</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)]</span> <span class="o">&gt;</span> <span class="n">GLARE_PX</span>
 <span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">peak</span> <span class="o">=</span> <span class="n">columns</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">peak</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s2"> points in the sky, </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">~</span><span class="n">keep</span><span class="p">)</span><span class="si">}</span><span class="s2"> on or near a body left out&quot;</span><span class="p">)</span>
 
 <span class="c1"># ---- 5. From pixels to lines of sight, and a place on each.</span>
-<span class="n">u</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">lines_of_sight</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>  <span class="c1"># (n, 3)</span>
+<span class="c1"># An image gives directions, not distances: u is known, how far along it the particle is, is not.</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">lines_of_sight</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>  <span class="c1"># (n, 3) unit vectors, J2000</span>
 <span class="n">to_didymos</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">towards</span><span class="p">(</span><span class="s2">&quot;DIDYMOS&quot;</span><span class="p">)</span>  <span class="c1"># (3,) metres, from the camera to Didymos</span>
-<span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="n">to_didymos</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">u</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span>
+<span class="c1"># The place is a choice: where the line crosses the plane through Didymos that faces the camera.</span>
+<span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="n">to_didymos</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">u</span> <span class="o">@</span> <span class="n">to_didymos</span><span class="p">)</span>  <span class="c1"># metres from the camera</span>
 <span class="n">points</span> <span class="o">=</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">u</span> <span class="o">-</span> <span class="n">to_didymos</span>
+<span class="c1"># The least distance is no choice: wherever it is on its line, the particle cannot be nearer.</span>
 <span class="n">nearest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">to_didymos</span><span class="p">,</span> <span class="n">u</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">back</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">pixels</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="s2">&quot;DIDYMOS&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;back in the image within </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">back</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">columns</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><span class="p">]))</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2"> pixels&quot;</span><span class="p">)</span>
@@ -423,5 +423,5 @@ place, it would pull the shift a little towards that error.</p>
 <h2 id="next">Next</h2>
 <p>Use it on other images of the observation. To see which of your simulated particles would fall on
 these lines, put a library into the same images with
-<a href="tutorial-library-in-the-camera.html">tutorial 12</a>.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-library-in-the-camera.html"><span>← Previous</span>Tutorial 12: your particles in the camera&#x27;s images</a><a href="write-your-own-libraries.html"><span>Next →</span>Write your own libraries</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/src/basco/__init__.py">Source e74e732</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#the-one-idea">The one idea</a><a class="toc-h2" href="#step-1-choose-an-image-and-start-the-script">Step 1. Choose an image and start the script</a><a class="toc-h2" href="#step-2-two-versions-of-each-shape-model">Step 2. Two versions of each shape model</a><a class="toc-h2" href="#step-3-the-two-corrections-in-this-order">Step 3. The two corrections, in this order</a><a class="toc-h2" href="#step-4-pick-the-particles">Step 4. Pick the particles</a><a class="toc-h2" href="#step-5-from-pixels-to-lines-in-space">Step 5. From pixels to lines in space</a><a class="toc-h2" href="#step-6-write-the-scene">Step 6. Write the scene</a><a class="toc-h2" href="#step-7-the-image-to-hold-beside-it">Step 7. The image, to hold beside it</a><a class="toc-h2" href="#step-8-look">Step 8. Look</a><a class="toc-h2" href="#what-the-scene-can-and-cannot-tell-you">What the scene can and cannot tell you</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#when-it-stops-with-an-error">When it stops with an error</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#the-whole-script">The whole script</a><a class="toc-h2" href="#next">Next</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-scene-in-3d.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<a href="tutorial-library-in-the-camera.html">tutorial 12</a>.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-library-in-the-camera.html"><span>← Previous</span>Tutorial 12: your particles in the camera&#x27;s images</a><a href="write-your-own-libraries.html"><span>Next →</span>Write your own libraries</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/src/basco/__init__.py">Source 789f098</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#the-one-idea">The one idea</a><a class="toc-h2" href="#step-1-choose-an-image-and-start-the-script">Step 1. Choose an image and start the script</a><a class="toc-h2" href="#step-2-two-versions-of-each-shape-model">Step 2. Two versions of each shape model</a><a class="toc-h2" href="#step-3-the-two-corrections-in-this-order">Step 3. The two corrections, in this order</a><a class="toc-h2" href="#step-4-pick-the-particles">Step 4. Pick the particles</a><a class="toc-h2" href="#step-5-from-pixels-to-lines-in-space">Step 5. From pixels to lines in space</a><a class="toc-h2" href="#step-6-write-the-scene">Step 6. Write the scene</a><a class="toc-h2" href="#step-7-the-image-to-hold-beside-it">Step 7. The image, to hold beside it</a><a class="toc-h2" href="#step-8-look">Step 8. Look</a><a class="toc-h2" href="#what-the-scene-can-and-cannot-tell-you">What the scene can and cannot tell you</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#when-it-stops-with-an-error">When it stops with an error</a><a class="toc-h2" href="#the-whole-script">The whole script</a><a class="toc-h2" href="#next">Next</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-scene-in-3d.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

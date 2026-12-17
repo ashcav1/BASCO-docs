@@ -81,6 +81,8 @@ enough: <code>HOURS = 168</code> in <code>chain_runs.py</code> leaves time for m
 others to settle into orbits.</p>
 <h2 id="step-2-the-catalogue">Step 2. The catalogue</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 2. The catalogue: a [km], e, and i to Dimorphos&#39;s orbit plane [deg], bound orbits.</span>
+<span class="c1"># Nothing is converted: a and e are the same in any axes, and i_dimo_deg is already measured from</span>
+<span class="c1"># the plane of step 3. (i_deg is not: it is from the J2000 equator.)</span>
 <span class="k">with</span> <span class="n">TABLE</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;a_km&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;e&quot;</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">]</span>
 <span class="n">catalogue_a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;a_km&quot;</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span>
@@ -91,8 +93,29 @@ others to settle into orbits.</p>
 <p>Only bound orbits are kept: eccentricity under 1, with a semi-major axis. <code>a_km</code> and <code>e</code> are
 about the barycentre; <code>i_dimo_deg</code> is the inclination to Dimorphos's orbit plane, which is what
 step 3 computes for the simulated particles.</p>
+<p><strong>Must the table be turned from J2000 into BASCO's axes first?</strong> No. a and e depend on
+lengths and speeds only, and the inclination here is an angle between two directions, the
+particle's orbit pole and Dimorphos's. Turn all the vectors together and none of the three changes. Only
+the node and the argument of periapsis would need it, and they are not compared.</p>
+<p><strong>Why not the column <code>i_deg</code>?</strong> It is measured from the J2000 equator, and Dimorphos's own orbit is nearly
+upside down there, at about 163°. An object that goes round <em>with</em> Dimorphos has an <code>i_deg</code> far
+over 90° and would be counted as retrograde
+(<a href="theory-osculating-elements.html#reference-plane">the reference plane</a>).</p>
+<p><strong>Do both sides use the same GM?</strong> They must, since another GM turns the same motion into another a. The
+table does not print its GM, but each row holds it: with r and v the lengths of the position and the
+velocity, v² = GM (2/r − 1/a). Add this after step 3 and compare the two numbers:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">row</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;x_m&quot;</span><span class="p">,</span> <span class="s2">&quot;y_m&quot;</span><span class="p">,</span> <span class="s2">&quot;z_m&quot;</span><span class="p">)])</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;vx_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vy_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vz_m_s&quot;</span><span class="p">)])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;GM of the table:  &quot;</span><span class="p">,</span> <span class="n">speed</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">/</span> <span class="n">distance</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;a_km&quot;</span><span class="p">]))))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;GM of the library:&quot;</span><span class="p">,</span> <span class="n">GM</span><span class="p">)</span>  <span class="c1"># m^3/s^2</span>
+</code></pre></div>
+
+<p>If they differ by 1%, so does a, or by several percent for an object near its periapsis.</p>
 <h2 id="step-3-the-same-for-the-simulated-particles">Step 3. The same for the simulated particles</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 3. The same for every particle in orbit at the end of each library.</span>
+<span class="c1"># r and v are from the barycentre, in axes that do not turn. The GM is of both bodies, since both</span>
+<span class="c1"># pull on a particle outside Dimorphos&#39;s orbit, and is the one the library was propagated with.</span>
 <span class="n">a_km</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">LIBRARIES</span><span class="p">:</span>
     <span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">load_trajectories</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
@@ -109,7 +132,8 @@ step 3 computes for the simulated particles.</p>
         <span class="n">energy</span> <span class="o">=</span> <span class="n">v</span> <span class="o">@</span> <span class="n">v</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">GM</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
         <span class="n">a_km</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="n">GM</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">energy</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">)</span>
         <span class="n">e</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">GM</span> <span class="o">-</span> <span class="n">r</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)))</span>
-        <span class="n">i</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">h</span> <span class="o">@</span> <span class="n">n</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">h</span><span class="p">))))</span>
+        <span class="n">cosine</span> <span class="o">=</span> <span class="n">h</span> <span class="o">@</span> <span class="n">n</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>  <span class="c1"># rounding can put it just past 1, hence the clip</span>
+        <span class="n">i</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">cosine</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))))</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="n">i</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;No particle is in orbit at the end of these libraries: propagate longer.&quot;</span><span class="p">)</span>
 <span class="n">a_km</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">a_km</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
@@ -119,18 +143,31 @@ step 3 computes for the simulated particles.</p>
 <ul>
 <li><strong>The final states.</strong> <code>trajectories.inertial</code> holds every saved state, end to end;
   <code>offsets[1:] - 1</code> picks each particle's last one. Those whose outcome is <code>"in_orbit"</code> (no
-  impact, and bound at the end) are kept. They are in BASCO's inertial axes, from the
-  barycentre, in m and m/s.</li>
+  impact, and bound at the end) are kept, since one that hit or left has no orbit to compare. They
+  are in BASCO's inertial axes, from the barycentre, in m and m/s. Do not use the states in a
+  body-fixed frame here, even if you drew the trajectories in one: their velocity includes the
+  turning of the body.</li>
 <li><strong>The pole of Dimorphos's orbit.</strong> <code>body_poses()</code> gives the two bodies' centres at every saved
   time; Dimorphos's position from Didymos at the last two, crossed, points along the pole, since
-  Dimorphos moves forward between them.</li>
+  Dimorphos moves forward between them. This holds for an orbit of any shape. Why the last times and not
+  the first? The plane swings by a fraction of a degree, and the particles' states are from the
+  end.</li>
 <li><strong>The elements</strong> of a two-body orbit about the barycentre, with GM the whole binary's, as in
   the script's docstring: a = −GM / (2E) from the energy E = v²/2 − GM/|r|; e the length of the
   eccentricity vector v × h / GM − r/|r|; i the angle between h = r × v and the pole, over 90°
   retrograde. They describe the orbit well a few kilometres out; close to the bodies, their own
-  shapes and Dimorphos's pull make the orbit far from a two-body one. Comparing whole
-  populations with the catalogue: <a href="to-add-ejecta-populations.html#comparison">ejecta populations</a>.</li>
+  shapes and Dimorphos's pull make the orbit far from a two-body one.</li>
 </ul>
+<p><strong>Why write the formulas out, when BASCO has them?</strong> So that you can see them once.
+<code>bp.elements_of_runs(trajectories)</code> returns the same a and e for every run, and an inclination that
+differs by the swing of the plane, since it takes the pole at the start of the library.</p>
+<p><strong>Does it matter where on its orbit a particle is when the library ends?</strong> Hardly. Position changes fast
+along an orbit and the elements slowly, which is the reason to compare elements and not positions. They
+still wander: by about 2% in two days for a particle that stays outside Dimorphos's orbit, and by tens
+of percent for one that comes inside it
+(<a href="theory-osculating-elements.html#meaning">what the elements mean</a>). So two objects whose a differ by a
+few percent may be on the same kind of orbit. For the same reason it is no problem that every object of
+the table has its own epoch.</p>
 <h2 id="step-4-the-numbers-and-the-figure">Step 4. The numbers and the figure</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 4. The numbers, and one figure.</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">eccentricity</span><span class="p">,</span> <span class="n">inclination</span> <span class="ow">in</span> <span class="p">(</span>
@@ -144,6 +181,7 @@ step 3 computes for the simulated particles.</p>
 <span class="k">with</span> <span class="n">bp</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
     <span class="n">figure</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
     <span class="n">bins</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">181</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="c1"># density=True: each set&#39;s bars add up to 1, so sets of different sizes can be compared.</span>
     <span class="n">left</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">catalogue_i</span><span class="p">,</span> <span class="n">bins</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.75&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;catalogue&quot;</span><span class="p">)</span>
     <span class="n">left</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">bins</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">histtype</span><span class="o">=</span><span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;C0&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;simulated&quot;</span><span class="p">)</span>
     <span class="n">left</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">90</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>  <span class="c1"># retrograde to the right</span>
@@ -168,19 +206,32 @@ semi-major axes, the median eccentricity and the share that is retrograde. The f
 inclinations on the left, as the share per degree in 10° bins (the catalogue shaded, the
 simulated particles as an outline, retrograde to the right of the dotted line), and the
 inclination against the semi-major axis on the right.</p>
+<p><strong>Is a hump around 90° a discovery?</strong> Not by itself. There are many more ways to tilt an orbit by about
+90° than by about 0°. If the orbits were tilted entirely at random, 17% of them would lie between 80°
+and 100°, only 1.5% below 10°, and half would be retrograde. Compare the histogram with that before you
+read a cause into it.</p>
+<p><strong>Does a taller bar mean more boulders?</strong> No. Both histograms are shares. And neither set is a
+fair sample: the catalogue has the objects that a camera could see and follow long enough to fit, some of
+them twice; the simulated set has what you chose to launch. So ask whether the simulated particles
+<em>reach</em> the same orbits. Whether they do so in the right numbers takes weights
+(<a href="to-add-ejecta-populations.html#comparison">ejecta populations</a>).</p>
 <h2 id="step-5-run-it">Step 5. Run it</h2>
 <div class="codehilite"><pre><span></span><code>python<span class="w"> </span>my_scripts/compare_with_catalogue.py
 open<span class="w"> </span>results/chain/figures/compare_with_catalogue.png
 </code></pre></div>
 
-<p>It reads the libraries; it propagates nothing, so it takes seconds.</p>
+<p>It reads the libraries; it propagates nothing, so it takes seconds, and you can change the figure and
+run it again as often as you like.</p>
 <h2 id="what-it-takes-to-go-retrograde">What it takes to go retrograde</h2>
-<p>Dimorphos moves at about 18 cm/s around the barycentre, and a stone leaves with that motion
+<p>Retrograde here means against Dimorphos's motion, whatever the direction is in J2000. Dimorphos moves at
+about 18 cm/s around the barycentre, and a stone leaves with that motion
 plus its throw. Its orbit is retrograde when its angular momentum about the barycentre points
 against the orbit's. For a throw along the orbit, that needs the stone going backward faster
 than about 18 cm/s relative to the ground, a little faster to climb out of Dimorphos's own
 gravity. A slower stone can still turn over later, in a close pass by Didymos or Dimorphos. A
-throw north or south tilts the orbit but does not turn it over by itself. In <code>chain_runs.py</code>
+throw north or south tilts the orbit but does not turn it over by itself, however fast: at 30 cm/s due
+north the stone still has Dimorphos's 18 cm/s forward, and the orbit is tilted by about
+atan(30/18) = 59°. In <code>chain_runs.py</code>
 (<a href="tutorial-lmgc90-ejecta.html">tutorial 6</a>):</p>
 <ul>
 <li><strong>Throw backward.</strong> On the side of Dimorphos facing Didymos, east is backward along the
@@ -202,20 +253,6 @@ throw north or south tilts the orbit but does not turn it over by itself. In <co
   the same range of distances, add <code>and float(row["a_km"]) &lt; 10</code> (km) to the condition in the
   first line of step 2.</li>
 </ul>
-<h2 id="check-your-understanding">Check your understanding</h2>
-<details>
-<summary>1. Which simulated particles enter the comparison?</summary>
-<p>Those in orbit at the end of each library: the ones that neither impacted nor escaped.</p>
-</details>
-<details>
-<summary>2. A stone is thrown north at 30 cm/s. Does its orbit go retrograde?</summary>
-<p>Not by the throw alone: a throw north or south tilts the orbit but does not turn it over. It
-takes a throw backward along the orbit faster than about 18 cm/s, or a close pass later.</p>
-</details>
-<details>
-<summary>3. You change <code>FIGURE</code> and run again. Is anything propagated?</summary>
-<p>No. The script only reads libraries; it takes seconds.</p>
-</details>
 <h2 id="where-to-go-from-here">Where to go from here</h2>
 <ul>
 <li><a href="tutorial-images.html">Tutorial 11: from an image download to a movie, with SPICE</a>, and
@@ -258,6 +295,8 @@ takes a throw backward along the orbit faster than about 18 cm/s, or a close pas
 <span class="n">FIGURE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/chain/figures/compare_with_catalogue.png&quot;</span><span class="p">)</span>
 
 <span class="c1"># ---- Step 2. The catalogue: a [km], e, and i to Dimorphos&#39;s orbit plane [deg], bound orbits.</span>
+<span class="c1"># Nothing is converted: a and e are the same in any axes, and i_dimo_deg is already measured from</span>
+<span class="c1"># the plane of step 3. (i_deg is not: it is from the J2000 equator.)</span>
 <span class="k">with</span> <span class="n">TABLE</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;a_km&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;e&quot;</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">]</span>
 <span class="n">catalogue_a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;a_km&quot;</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span>
@@ -265,6 +304,8 @@ takes a throw backward along the orbit faster than about 18 cm/s, or a close pas
 <span class="n">catalogue_i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;i_dimo_deg&quot;</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span>
 
 <span class="c1"># ---- Step 3. The same for every particle in orbit at the end of each library.</span>
+<span class="c1"># r and v are from the barycentre, in axes that do not turn. The GM is of both bodies, since both</span>
+<span class="c1"># pull on a particle outside Dimorphos&#39;s orbit, and is the one the library was propagated with.</span>
 <span class="n">a_km</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">LIBRARIES</span><span class="p">:</span>
     <span class="n">trajectories</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">load_trajectories</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
@@ -281,7 +322,8 @@ takes a throw backward along the orbit faster than about 18 cm/s, or a close pas
         <span class="n">energy</span> <span class="o">=</span> <span class="n">v</span> <span class="o">@</span> <span class="n">v</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">GM</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
         <span class="n">a_km</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="n">GM</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">energy</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">)</span>
         <span class="n">e</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">GM</span> <span class="o">-</span> <span class="n">r</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)))</span>
-        <span class="n">i</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">h</span> <span class="o">@</span> <span class="n">n</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">h</span><span class="p">))))</span>
+        <span class="n">cosine</span> <span class="o">=</span> <span class="n">h</span> <span class="o">@</span> <span class="n">n</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>  <span class="c1"># rounding can put it just past 1, hence the clip</span>
+        <span class="n">i</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">cosine</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))))</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="n">i</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;No particle is in orbit at the end of these libraries: propagate longer.&quot;</span><span class="p">)</span>
 <span class="n">a_km</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">a_km</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
@@ -298,6 +340,7 @@ takes a throw backward along the orbit faster than about 18 cm/s, or a close pas
 <span class="k">with</span> <span class="n">bp</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
     <span class="n">figure</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
     <span class="n">bins</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">181</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="c1"># density=True: each set&#39;s bars add up to 1, so sets of different sizes can be compared.</span>
     <span class="n">left</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">catalogue_i</span><span class="p">,</span> <span class="n">bins</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.75&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;catalogue&quot;</span><span class="p">)</span>
     <span class="n">left</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">bins</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">histtype</span><span class="o">=</span><span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;C0&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;simulated&quot;</span><span class="p">)</span>
     <span class="n">left</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">90</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>  <span class="c1"># retrograde to the right</span>
@@ -315,5 +358,5 @@ takes a throw backward along the orbit faster than about 18 cm/s, or a close pas
     <span class="p">)</span>
     <span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">FIGURE</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;tight&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;wrote&quot;</span><span class="p">,</span> <span class="n">FIGURE</span><span class="p">)</span>
-</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-master-orbits.html"><span>← Previous</span>Tutorial 9: propagate the master orbit table</a><a href="tutorial-images.html"><span>Next →</span>Tutorial 11: from an image download to a movie, with SPICE</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/src/basco/__init__.py">Source e74e732</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-the-catalogue">Step 2. The catalogue</a><a class="toc-h2" href="#step-3-the-same-for-the-simulated-particles">Step 3. The same for the simulated particles</a><a class="toc-h2" href="#step-4-the-numbers-and-the-figure">Step 4. The numbers and the figure</a><a class="toc-h2" href="#step-5-run-it">Step 5. Run it</a><a class="toc-h2" href="#what-it-takes-to-go-retrograde">What it takes to go retrograde</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#where-to-go-from-here">Where to go from here</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-compare-with-catalogue.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-master-orbits.html"><span>← Previous</span>Tutorial 9: propagate the master orbit table</a><a href="tutorial-images.html"><span>Next →</span>Tutorial 11: from an image download to a movie, with SPICE</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/src/basco/__init__.py">Source 789f098</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-the-catalogue">Step 2. The catalogue</a><a class="toc-h2" href="#step-3-the-same-for-the-simulated-particles">Step 3. The same for the simulated particles</a><a class="toc-h2" href="#step-4-the-numbers-and-the-figure">Step 4. The numbers and the figure</a><a class="toc-h2" href="#step-5-run-it">Step 5. Run it</a><a class="toc-h2" href="#what-it-takes-to-go-retrograde">What it takes to go retrograde</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#where-to-go-from-here">Where to go from here</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-compare-with-catalogue.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>

@@ -143,7 +143,8 @@ middle of its 30°.</p>
 <p>Names that start with <code>hera.</code> come from the <a href="tutorial-inputs.html#the-hera-system-file">Hera system file</a>,
 <code>data/hera_system.py</code>: change a number there and every script follows.</p>
 <p>Epochs are in seconds TDB from J2000 (2000-01-01 12:00 TDB), as in the table's
-<code>sol_et_tdb_s</code> and in SPICE.</p>
+<code>sol_et_tdb_s</code> and in SPICE. TDB is not UTC: it is 69 s ahead, in which Dimorphos moves about 12 m. Take
+the epoch from <code>sol_et_tdb_s</code>, not from the date in <code>date_sol_utc</code>.</p>
 <h2 id="step-2-where-dimorphos-is">Step 2. Where Dimorphos is</h2>
 <p>The script needs Dimorphos's position from Didymos at one epoch, in J2000 axes. It takes every
 other epoch from there with the orbit period. The SPICE kernels the table was fitted with (the
@@ -190,6 +191,10 @@ the more an error in the period adds up (and BASCO's binary does not keep <code>
   them as columns.</li>
 </ul>
 <h2 id="step-4-each-object-placed-and-grouped">Step 4. Each object, placed and grouped</h2>
+<p><strong>Why the states, when the table also has orbital elements?</strong> A propagation starts from a position and a
+velocity. The elements were computed from these same states, with a GM that the table does not print, so
+going back through them could only lose something
+(<a href="theory-osculating-elements.html">what the elements are</a>).</p>
 <div class="codehilite"><pre><span></span><code><span class="c1"># ---- Step 4. Each object: Dimorphos&#39;s direction d at its epoch, then the object&#39;s state in</span>
 <span class="c1"># the axes (d, p x d, p), which are put on BASCO&#39;s (e1, e2, n).</span>
 <span class="n">groups</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># group -&gt; rows of [name, position, velocity, extra columns]</span>
@@ -201,6 +206,7 @@ the more an error in the period adds up (and BASCO's binary does not keep <code>
         <span class="n">angle</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">-</span> <span class="n">DIMORPHOS_EPOCH_S</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">PERIOD_H</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">)</span>
         <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">d0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d0</span><span class="p">)</span>
         <span class="n">axes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">d</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">p</span><span class="p">])</span>  <span class="c1"># rows: the object&#39;s orbit axes</span>
+        <span class="c1"># A turn changes no length and no angle: a, e and the tilt to the orbit stay the same.</span>
         <span class="n">turn</span> <span class="o">=</span> <span class="n">BASCO_AXES</span> <span class="o">@</span> <span class="n">axes</span> <span class="o">@</span> <span class="n">J2000_TO_ECLIPTIC</span>  <span class="c1"># J2000 -&gt; BASCO</span>
         <span class="n">position</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;x_m&quot;</span><span class="p">,</span> <span class="s2">&quot;y_m&quot;</span><span class="p">,</span> <span class="s2">&quot;z_m&quot;</span><span class="p">)]</span>
         <span class="n">velocity</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;vx_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vy_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vz_m_s&quot;</span><span class="p">)]</span>
@@ -224,7 +230,13 @@ the more an error in the period adds up (and BASCO's binary does not keep <code>
 <li><strong>The object's orbit axes</strong> are d, p × d and p. The object's coordinates along them, put on
   BASCO's e1, e2 and n, are its state in BASCO's axes. In one matrix, J2000 to BASCO:
   <code>BASCO_AXES @ axes @ J2000_TO_ECLIPTIC</code>. Velocities turn the same way: both sets of axes are
-  fixed in space, and both have their origin at the barycentre.</li>
+  fixed in space, and both have their origin at the barycentre. If one of them turned with a body, a
+  term ω × r would have to be added.</li>
+<li><strong>Does this change the object's orbit?</strong> No. A turn keeps every length, so the object is as far out
+  and as fast as in the table, and a and e are the same. The pole p goes onto BASCO's n, so the
+  inclination to Dimorphos's orbit is kept too, up to the difference between the pole in this script and
+  the one the table used. Only the direction in space changes, and after it the Sun's, which is what
+  the groups are for.</li>
 <li><strong>The Sun.</strong> From the binary, the Sun is at minus Didymos's position from the Sun, here at
   the object's epoch. Its longitude from Dimorphos, measured in the direction of the orbit, is
   atan2(s · (p × d), s · d), and decides the object's group: 0 for 0° to 30°, 1 for 30° to
@@ -319,7 +331,8 @@ exact, and slower (<a href="theory-solar.html#shadow">shadows</a>). It matters f
 <p><code>DAYS</code>: try 7, then 30: which objects stay, which impact a body, which escape, and whether the
 retrograde ones stay retrograde. <code>TIER = ""</code> takes every object; mind the duplicates.</p>
 <h3 id="the-grouping">The grouping</h3>
-<p><code>SUN_GROUPS = 24</code> puts the Sun within 7.5° of its true longitude instead of 15°. If the
+<p><code>SUN_GROUPS = 24</code> puts the Sun within 7.5° of its true longitude instead of 15°, with twice as many
+libraries. If the
 outcomes barely change, 30° groups are fine.</p>
 <h3 id="where-dimorphos-is">Where Dimorphos is</h3>
 <p>Paste Dimorphos's position at another epoch into step 2, or change <code>PERIOD_H</code> by 0.001 h. How
@@ -340,23 +353,6 @@ much the outcomes move says how much they depend on where Dimorphos is.</p>
   <code>dyn_model</code> column). BASCO uses the shape models for gravity, so the trajectories are BASCO's,
   not the fit's own predictions.</li>
 </ul>
-<h2 id="check-your-understanding">Check your understanding</h2>
-<details>
-<summary>1. Why can the objects not all go into one library with one Sun?</summary>
-<p>Every run of a library starts at the same moment, with one fixed Sun. The objects have their own
-epochs, with the Sun at other longitudes seen from Dimorphos; turning each object about the pole
-puts Dimorphos right but not the Sun. So the objects are grouped by the Sun's longitude.</p>
-</details>
-<details>
-<summary>2. What does <code>SUN_GROUPS = 24</code> change?</summary>
-<p>Groups of 15° instead of 30°: the Sun within 7.5° of its true longitude instead of 15°, and twice
-as many libraries.</p>
-</details>
-<details>
-<summary>3. It stops with "initial particle … is inside body …". What do you do?</summary>
-<p>That object sits inside a body as placed: put its <code>ndo_id</code> in <code>SKIP</code>, or check where Dimorphos is
-in step 2.</p>
-</details>
 <h2 id="next">Next</h2>
 <p><a href="tutorial-compare-with-catalogue.html">Tutorial 10: compare ejecta with the catalogue</a>: the
 orbits of the simulated ejecta next to those of the catalogue.</p>
@@ -438,6 +434,7 @@ orbits of the simulated ejecta next to those of the catalogue.</p>
         <span class="n">angle</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">-</span> <span class="n">DIMORPHOS_EPOCH_S</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">PERIOD_H</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">)</span>
         <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">d0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d0</span><span class="p">)</span>
         <span class="n">axes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">d</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">p</span><span class="p">])</span>  <span class="c1"># rows: the object&#39;s orbit axes</span>
+        <span class="c1"># A turn changes no length and no angle: a, e and the tilt to the orbit stay the same.</span>
         <span class="n">turn</span> <span class="o">=</span> <span class="n">BASCO_AXES</span> <span class="o">@</span> <span class="n">axes</span> <span class="o">@</span> <span class="n">J2000_TO_ECLIPTIC</span>  <span class="c1"># J2000 -&gt; BASCO</span>
         <span class="n">position</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;x_m&quot;</span><span class="p">,</span> <span class="s2">&quot;y_m&quot;</span><span class="p">,</span> <span class="s2">&quot;z_m&quot;</span><span class="p">)]</span>
         <span class="n">velocity</span> <span class="o">=</span> <span class="n">turn</span> <span class="o">@</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;vx_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vy_m_s&quot;</span><span class="p">,</span> <span class="s2">&quot;vz_m_s&quot;</span><span class="p">)]</span>
@@ -483,5 +480,5 @@ orbits of the simulated ejecta next to those of the catalogue.</p>
         <span class="n">folder</span><span class="o">=</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;sun_</span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">03.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Sun at </span><span class="si">{</span><span class="n">centre</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg:&quot;</span><span class="p">,</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
-</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-talk-results.html"><span>← Previous</span>Tutorial 8: results for a talk</a><a href="tutorial-compare-with-catalogue.html"><span>Next →</span>Tutorial 10: compare ejecta with the catalogue</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/e74e732563b109f3dec26dca21db152259097382/src/basco/__init__.py">Source e74e732</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-where-dimorphos-is">Step 2. Where Dimorphos is</a><a class="toc-h2" href="#step-3-the-axes">Step 3. The axes</a><a class="toc-h2" href="#step-4-each-object-placed-and-grouped">Step 4. Each object, placed and grouped</a><a class="toc-h2" href="#step-5-one-library-per-group">Step 5. One library per group</a><a class="toc-h2" href="#step-6-run-it">Step 6. Run it</a><a class="toc-h2" href="#step-7-look-at-them">Step 7. Look at them</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#how-much-the-push-of-sunlight-matters">How much the push of sunlight matters</a><a class="toc-h3" href="#the-distance-from-the-sun">The distance from the Sun</a><a class="toc-h3" href="#one-effect-at-a-time">One effect at a time</a><a class="toc-h3" href="#the-shadow">The shadow</a><a class="toc-h3" href="#longer-and-all-of-them">Longer, and all of them</a><a class="toc-h3" href="#the-grouping">The grouping</a><a class="toc-h3" href="#where-dimorphos-is">Where Dimorphos is</a><a class="toc-h2" href="#what-this-does-not-match">What this does not match</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-master-orbits.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+</code></pre></div><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-talk-results.html"><span>← Previous</span>Tutorial 8: results for a talk</a><a href="tutorial-compare-with-catalogue.html"><span>Next →</span>Tutorial 10: compare ejecta with the catalogue</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/789f0984cd38c651b3678826853ec0a819d89c23/src/basco/__init__.py">Source 789f098</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#step-1-the-settings">Step 1. The settings</a><a class="toc-h2" href="#step-2-where-dimorphos-is">Step 2. Where Dimorphos is</a><a class="toc-h2" href="#step-3-the-axes">Step 3. The axes</a><a class="toc-h2" href="#step-4-each-object-placed-and-grouped">Step 4. Each object, placed and grouped</a><a class="toc-h2" href="#step-5-one-library-per-group">Step 5. One library per group</a><a class="toc-h2" href="#step-6-run-it">Step 6. Run it</a><a class="toc-h2" href="#step-7-look-at-them">Step 7. Look at them</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h3" href="#how-much-the-push-of-sunlight-matters">How much the push of sunlight matters</a><a class="toc-h3" href="#the-distance-from-the-sun">The distance from the Sun</a><a class="toc-h3" href="#one-effect-at-a-time">One effect at a time</a><a class="toc-h3" href="#the-shadow">The shadow</a><a class="toc-h3" href="#longer-and-all-of-them">Longer, and all of them</a><a class="toc-h3" href="#the-grouping">The grouping</a><a class="toc-h3" href="#where-dimorphos-is">Where Dimorphos is</a><a class="toc-h2" href="#what-this-does-not-match">What this does not match</a><a class="toc-h2" href="#next">Next</a><a class="toc-h2" href="#the-script-in-full">The script in full</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-master-orbits.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
