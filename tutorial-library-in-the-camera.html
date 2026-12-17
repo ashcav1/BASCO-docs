@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial 12: your particles in the camera&#x27;s images · BASCO</title><meta name="description" content="Give a saved BASCO library a date, and draw its particles where the camera would have seen them, on the real images."><meta name="theme-color" content="#192439"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script>try{const t=JSON.parse(localStorage.getItem('basco:manual:theme'));if(t)document.documentElement.dataset.theme=t;}catch{}</script><script src="assets/search-index.js" defer></script><script src="assets/search.js" defer></script><script src="assets/katex/katex.min.js" defer></script><script src="assets/site.js" defer></script></head>
+<body data-page-title="Tutorial 12: your particles in the camera&#x27;s images"><a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar" aria-label="Documentation navigation"><a class="brand" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="10" fill="none" stroke="#9a8ebd" transform="rotate(-29 24 24)"/><ellipse cx="19" cy="26" rx="10" ry="13" fill="#a696cf" transform="rotate(-29 19 26)"/><ellipse cx="38" cy="16" rx="5" ry="4" fill="#e5aa72"/></svg><b>BASCO</b></a><button class="nav-search" data-search-open><span>Search documentation</span><kbd>⌘ K</kbd></button><nav><details class="nav-group" data-group="Getting started" open><summary>Getting started</summary><a href="index.html">Overview</a><a href="quickstart.html">Installation and first scripts</a><a href="covariance-tutorial.html">How the covariance analysis works</a><a href="hera-start.html">Run and customize the Hera analysis</a><a href="workflow.html">Analysis setup</a></details><details class="nav-group" data-group="Particle tutorials" open><summary>Particle tutorials</summary><a href="tutorial-first-library.html">Tutorial 1: your first library</a><a href="tutorial-inputs.html">Tutorial 2: up-to-date inputs</a><a href="tutorial.html">Tutorial 3: a first study, step by step</a><a href="tutorial-look.html">Tutorial 4: look at your libraries</a><a href="tutorial-farthest-point.html">Tutorial 5: the farthest point on the equator of Didymos</a><a href="tutorial-lmgc90-ejecta.html">Tutorial 6: the LMGC90 impacts at chosen spots</a><a href="tutorial-chain-runs.html">Tutorial 7: chain runs</a><a href="tutorial-talk-results.html">Tutorial 8: results for a talk</a><a href="tutorial-master-orbits.html">Tutorial 9: propagate the master orbit table</a><a href="tutorial-compare-with-catalogue.html">Tutorial 10: compare ejecta with the catalogue</a><a href="tutorial-images.html">Tutorial 11: from an image download to a movie, with SPICE</a><a href="tutorial-library-in-the-camera.html" aria-current="page">Tutorial 12: your particles in the camera&#x27;s images</a><a href="write-your-own-libraries.html">Write your own libraries</a><a href="trajectory-viewer.html">Trajectory viewer</a><a href="particle-simulation.html">How the particle simulation works</a></details><details class="nav-group" data-group="Models and parameters" open><summary>Models and parameters</summary><a href="bodies-and-states.html">Bodies and states</a><a href="parameters.html">Gravity and estimated parameters</a><a href="shapes-and-kaula.html">Shapes and Kaula priors</a></details><details class="nav-group" data-group="Covariance analysis" open><summary>Covariance analysis</summary><a href="observations.html">Observations and schedules</a><a href="statistics.html">Noise, a priori information and solvers</a><a href="consider-and-histories.html">Consider parameters and covariance histories</a><a href="near-field-gravity.html">Local-field gravity covariance</a><a href="multi-arc.html">Multi-arc covariance and estimation</a><a href="results.html">Results and exports</a><a href="reuse-and-trades.html">Model comparisons</a></details><details class="nav-group" data-group="Examples" open><summary>Examples</summary><a href="hera.html">Hera paper reproduction</a><a href="tumbling-playground.html">Dimorphos tumbling playground</a><a href="ejecta-trajectories.html">Particle trajectories</a><a href="examples.html">Example scripts</a><a href="landing-covariance.html">Particle and impact covariance</a><a href="landing-visualization.html">3D approach and impact covariance</a><a href="long-trajectories.html">Long approaches and flybys</a><a href="surface-closeups.html">Surface close-ups</a></details><details class="nav-group" data-group="How it works: theory" open><summary>How it works: theory</summary><a href="theory.html">Theory</a><a href="theory-frames.html">Theory: frames, states and units</a><a href="theory-binary.html">Theory: the binary</a><a href="theory-gravity.html">Theory: gravity on a particle</a><a href="theory-particle-motion.html">Theory: how a particle moves</a><a href="theory-propagator.html">Theory: the propagator</a><a href="theory-solar.html">Theory: the Sun</a><a href="theory-libraries.html">Theory: libraries</a><a href="theory-osculating-elements.html">Theory: osculating orbital elements</a><a href="theory-covariance.html">Theory: covariance analysis</a><a href="sanity-check.html">Sanity and logic check</a></details><details class="nav-group" data-group="Capabilities to add" open><summary>Capabilities to add</summary><a href="to-add.html">Capabilities to add</a><a href="to-add-binary-state.html">To add: binary states that match the measured orbit</a><a href="to-add-accuracy.html">To add: accuracy settings and convergence</a><a href="to-add-escape.html">To add: escape and the Hill sphere</a><a href="to-add-moving-sun.html">To add: a Sun from an ephemeris</a><a href="to-add-didymos-radiation.html">To add: radiation pressure from Didymos</a><a href="to-add-shadow.html">To add: penumbra and smooth shadows</a><a href="to-add-impacts.html">To add: what happens at an impact</a><a href="to-add-ejecta-populations.html">To add: ejecta populations and the catalogue</a><a href="to-add-estimation.html">To add: estimation and filters</a></details><details class="nav-group" data-group="Reference" open><summary>Reference</summary><a href="api.html">API reference</a><a href="modules.html">Modules</a><a href="concepts.html">Equations and conventions</a><a href="glossary.html">Glossary and notation</a><a href="handbook.html">PDF handbook</a></details><details class="nav-group" data-group="Validation and development" open><summary>Validation and development</summary><a href="derivatives.html">Derivative validation</a><a href="coverage.html">Documentation and validation records</a><a href="extending.html">Extension interfaces</a><a href="capabilities.html">Capabilities and limits</a><a href="troubleshooting.html">Troubleshooting</a></details></nav><div class="side-footer"><a href="viewer.html">Open the trajectory viewer</a><a href="basco-handbook.pdf">Download PDF</a><a href="coverage.html">Version and source information</a></div></aside>
+<div class="mobile-backdrop"></div><header class="topbar"><button class="icon-button menu-button" data-menu aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumbs"><a href="index.html">Manual</a><span>/</span><span>Particle tutorials</span><span>/</span><span>Tutorial 12: your particles in the camera&#x27;s images</span></div><div class="top-actions"><button class="icon-button" data-back aria-label="Go back" title="Go back">←</button><button class="icon-button" data-forward aria-label="Go forward" title="Go forward">→</button><button class="icon-button" data-theme-toggle aria-label="Use dark theme" title="Toggle theme">◐</button><button class="icon-button" data-search-open aria-label="Search" title="Search (Ctrl/⌘ K)">⌕</button><a class="header-source" href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-library-in-the-camera.md" target="_blank" rel="noopener">View source ↗</a></div><div class="reading-progress"></div></header>
+<div class="page-layout"><main class="article" id="main-content" tabindex="-1"><div class="resume" aria-label="Saved reading position"></div><h1>Tutorial 12: your particles in the camera&#x27;s images</h1><p><strong>The goal.</strong> A library knows where its particles are, but not on which day. The images know the
+day, but not which particles they show. This page gives the library a date and draws its particles
+on the real images, so that the two can be compared side by side.</p>
+<p><strong>What you will learn.</strong></p>
+<ul>
+<li>To find the dates at which the real binary stood as BASCO's did at the start of a library.</li>
+<li>What changes hands between BASCO and SPICE, and in which axes.</li>
+<li>Which particles the camera could have seen: in the image, not behind a body, not in shadow.</li>
+<li>What such a comparison can and cannot show.</li>
+</ul>
+<p><strong>Before you start.</strong> <a href="tutorial-images.html">Tutorial 11</a> up to step 5: the outlines and the hills
+must fit first. Any saved library with Didymos as the primary; a launch from its surface is the
+natural choice (<a href="tutorial-farthest-point.html">tutorial 5</a> makes some). Nothing is propagated here.</p>
+<h2 id="the-one-idea">The one idea</h2>
+<p>BASCO's clock starts at 0 with Dimorphos over some longitude of Didymos. The real Dimorphos is over
+that longitude once per turn of Didymos as seen from Dimorphos, so several times a day. <strong>Each of
+those moments is a possible start of the library.</strong> Choose one, and time 0 has a date.</p>
+<p>From then on the two share the work:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Comes from BASCO</th>
+<th>Comes from SPICE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where each particle is <strong>from Didymos, in axes that turn with it</strong></td>
+<td>Where the camera is, and how it is turned</td>
+</tr>
+<tr>
+<td>When it launched, and when it impacted</td>
+<td>How Didymos is turned at that date</td>
+</tr>
+<tr>
+<td></td>
+<td>Where the Sun and Dimorphos are</td>
+</tr>
+</tbody>
+</table></div>
+<p>The particles are handed over in the axes that turn with Didymos. A particle launched from a site
+then starts from the same boulder in the image, and small differences between BASCO's rotation and
+the real one do not move it along the surface.</p>
+<h2 id="step-1-three-sets-of-axes">Step 1. Three sets of axes</h2>
+<p>All three are fixed in Didymos, and all three are different:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Axes</th>
+<th>Origin and directions</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The shape file's</td>
+<td>As its authors chose</td>
+<td>The OBJ file</td>
+</tr>
+<tr>
+<td>SPICE's</td>
+<td>The same pole; longitude turned by <code>turn_deg</code></td>
+<td>The kernels</td>
+</tr>
+<tr>
+<td>BASCO's</td>
+<td>The centre of mass, and x, y, z along the principal axes of the shape</td>
+<td>Every library</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>BodyShape</code> knows all three, if you give it the shape model that the <strong>library was propagated
+with</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">didymos</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">BodyShape</span><span class="p">(</span><span class="s2">&quot;DIDYMOS&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">FULL_DIDYMOS</span><span class="p">,</span> <span class="s2">&quot;DIDYMOS_CK&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_TURN_DEG</span><span class="p">,</span>
+                       <span class="n">hera</span><span class="o">.</span><span class="n">FULL_SHAPES_SCALE_TO_M</span><span class="p">,</span> <span class="n">LIBRARY_SHAPES</span> <span class="o">/</span> <span class="s2">&quot;didymos.obj&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The first file is the one that is drawn, at full resolution. The last, <code>library_shape</code>, says what
+BASCO's axes are. It may have fewer facets, but must be a version of the same model. With another
+model the particles land at wrong places, and nothing warns you.</p>
+<h2 id="step-2-the-settings">Step 2. The settings</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">LIBRARY</span> <span class="o">=</span> <span class="s2">&quot;results/lofting_farthest_point/dimorphos_over_lon000&quot;</span>  <span class="c1"># already propagated</span>
+<span class="n">LIBRARY_SHAPES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">SHAPES</span>  <span class="c1"># the shape models that the library was propagated with</span>
+<span class="n">EXPOSURE_MS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+<span class="n">RELEASE</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># UTC time of the library&#39;s start; None lists the possible ones, takes the first</span>
+<span class="n">ON_IMAGES</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># False draws the particles on the predicted images instead</span>
+<span class="n">FRAMES_PER_SECOND</span> <span class="o">=</span> <span class="mi">8</span>
+</code></pre></div>
+
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What to do with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LIBRARY</code></td>
+<td>The folder of any saved library.</td>
+</tr>
+<tr>
+<td><code>LIBRARY_SHAPES</code></td>
+<td>The same <code>shapes=</code> as in the script that made it.</td>
+</tr>
+<tr>
+<td><code>RELEASE</code></td>
+<td>Leave <code>None</code> the first time: the script prints the possible dates. Then paste one, as a text: <code>"2027-01-31T04:30:00"</code>.</td>
+</tr>
+<tr>
+<td><code>ON_IMAGES</code></td>
+<td><code>False</code> is easier to read: the particles on clean predicted images, also where the sky is empty.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-3-run-it">Step 3. Run it</h2>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>examples/images/5_library_in_the_camera.py
+</code></pre></div>
+
+<p>It prints the longitude of Didymos that Dimorphos is over at the library's start, the dates when
+the real one was there, and writes <code>results/images/&lt;NAME&gt;/library.mp4</code>. Each frame says how long
+after the release it was taken, and how many particles are in sight.</p>
+<p>Before the release and after the last saved time there is nothing to draw, and the count is 0. Pick
+a release shortly before the images you care about. The particles have to have had time to rise.</p>
+<h2 id="step-4-what-the-script-does">Step 4. What the script does</h2>
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;A particle library as the camera would see it: its particles on the real images.</span>
+
+<span class="sd">The library&#39;s start gets a date: a time when Dimorphos was over the same longitude of Didymos</span>
+<span class="sd">as at the library&#39;s start. From then on SPICE gives the camera, the Sun and the turning of</span>
+<span class="sd">Didymos, and the library gives the particles.</span>
+
+<span class="sd">Run:  python examples/images/5_library_in_the_camera.py   (about 3 s per image)</span>
+<span class="sd">Then open results/images/&lt;NAME&gt;/library.mp4.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: where the images and kernels are</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">images</span> <span class="k">as</span> <span class="n">bi</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles</span> <span class="k">as</span> <span class="n">bp</span>
+
+<span class="n">NAME</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">OBSERVATION</span>  <span class="c1"># or the name of another; the results go to results/images/NAME</span>
+<span class="n">DOWNLOADS</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DOWNLOADS</span><span class="p">[</span><span class="n">NAME</span><span class="p">]</span>  <span class="c1"># every zip of it</span>
+<span class="n">LIBRARY</span> <span class="o">=</span> <span class="s2">&quot;results/lofting_farthest_point/dimorphos_over_lon000&quot;</span>  <span class="c1"># already propagated</span>
+<span class="n">LIBRARY_SHAPES</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">SHAPES</span>  <span class="c1"># the shape models that the library was propagated with</span>
+<span class="n">EXPOSURE_MS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+<span class="n">RELEASE</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># UTC time of the library&#39;s start; None lists the possible ones, takes the first</span>
+<span class="n">ON_IMAGES</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># False draws the particles on the predicted images instead</span>
+<span class="n">FRAMES_PER_SECOND</span> <span class="o">=</span> <span class="mi">8</span>
+
+<span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/images&quot;</span><span class="p">)</span> <span class="o">/</span> <span class="n">NAME</span>
+
+<span class="c1"># ---- The images, SPICE, and the shape models with BASCO&#39;s axes (library_shape).</span>
+<span class="n">frames</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">DOWNLOADS</span><span class="p">)</span>
+<span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span> <span class="k">if</span> <span class="n">EXPOSURE_MS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">1e3</span> <span class="o">*</span> <span class="n">f</span><span class="o">.</span><span class="n">exposure_s</span> <span class="o">&lt;=</span> <span class="n">EXPOSURE_MS</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">bi</span><span class="o">.</span><span class="n">load_kernels</span><span class="p">(</span><span class="n">hera</span><span class="o">.</span><span class="n">META_KERNEL</span><span class="p">)</span>
+<span class="n">camera</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">Camera</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">instrument</span><span class="p">)</span>
+<span class="n">didymos</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">BodyShape</span><span class="p">(</span><span class="s2">&quot;DIDYMOS&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">FULL_DIDYMOS</span><span class="p">,</span> <span class="s2">&quot;DIDYMOS_CK&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_TURN_DEG</span><span class="p">,</span>
+                       <span class="n">hera</span><span class="o">.</span><span class="n">FULL_SHAPES_SCALE_TO_M</span><span class="p">,</span> <span class="n">LIBRARY_SHAPES</span> <span class="o">/</span> <span class="s2">&quot;didymos.obj&quot;</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<span class="n">dimorphos</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">BodyShape</span><span class="p">(</span><span class="s2">&quot;DIMORPHOS&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">FULL_DIMORPHOS</span><span class="p">,</span> <span class="s2">&quot;DIMORPHOS_CK&quot;</span><span class="p">,</span>
+                         <span class="n">scale_to_m</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">FULL_SHAPES_SCALE_TO_M</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+
+<span class="c1"># ---- The library, and the dates when Dimorphos stood as at its start.</span>
+<span class="n">library</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">load_trajectories</span><span class="p">(</span><span class="n">LIBRARY</span><span class="p">)</span>
+<span class="n">centres</span><span class="p">,</span> <span class="n">rotations</span> <span class="o">=</span> <span class="n">library</span><span class="o">.</span><span class="n">body_poses</span><span class="p">()</span>
+<span class="n">toward</span> <span class="o">=</span> <span class="n">rotations</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">centres</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">centres</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># to Dimorphos, Didymos&#39;s axes</span>
+<span class="n">longitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">toward</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">toward</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+<span class="n">possible</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">times_over</span><span class="p">(</span><span class="n">longitude</span><span class="p">,</span> <span class="n">didymos</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Dimorphos is over longitude </span><span class="si">{</span><span class="n">longitude</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> deg of Didymos at:&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">possible</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">  &quot;</span><span class="p">)</span>
+<span class="n">release</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">View</span><span class="p">(</span><span class="n">RELEASE</span> <span class="ow">or</span> <span class="n">possible</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">camera</span><span class="p">)</span><span class="o">.</span><span class="n">time_tdb</span>
+
+<span class="c1"># ---- One frame of the movie per image.</span>
+<span class="k">with</span> <span class="n">bi</span><span class="o">.</span><span class="n">Movie</span><span class="p">(</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;library.mp4&quot;</span><span class="p">,</span> <span class="n">FRAMES_PER_SECOND</span><span class="p">)</span> <span class="k">as</span> <span class="n">movie</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">bodies</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">bright_bodies</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ON_IMAGES</span> <span class="ow">and</span> <span class="n">bi</span><span class="o">.</span><span class="n">sky_is_empty</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">bodies</span><span class="p">):</span>
+            <span class="k">continue</span>  <span class="c1"># nothing faint is in this image</span>
+        <span class="n">view</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">View</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">camera</span><span class="p">)</span>
+        <span class="n">bi</span><span class="o">.</span><span class="n">align</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="p">[</span><span class="n">didymos</span><span class="p">,</span> <span class="n">dimorphos</span><span class="p">])</span>
+        <span class="n">predicted</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="p">[</span><span class="n">didymos</span><span class="p">,</span> <span class="n">dimorphos</span><span class="p">])</span>
+        <span class="n">hours</span> <span class="o">=</span> <span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">time_tdb</span> <span class="o">-</span> <span class="n">release</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3600</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">particles_at</span><span class="p">(</span><span class="n">library</span><span class="p">,</span> <span class="mi">3600</span> <span class="o">*</span> <span class="n">hours</span><span class="p">,</span> <span class="s2">&quot;Didymos&quot;</span><span class="p">)</span>
+        <span class="n">seen</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">in_sight</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">didymos</span><span class="p">,</span> <span class="n">predicted</span><span class="p">)</span>
+        <span class="n">columns</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">didymos</span><span class="o">.</span><span class="n">pixels</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">points</span><span class="p">)</span>
+
+        <span class="n">background</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">predicted</span><span class="o">.</span><span class="n">brightness</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ON_IMAGES</span><span class="p">:</span>
+            <span class="n">background</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">picture</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">bi</span><span class="o">.</span><span class="n">signal_to_noise</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">bodies</span><span class="p">),</span> <span class="n">bodies</span><span class="p">)</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">time_utc</span><span class="si">}</span><span class="s2"> UTC   </span><span class="si">{</span><span class="n">hours</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2"> h from the release   </span><span class="si">{</span><span class="n">seen</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> in sight&quot;</span>
+        <span class="n">axis</span> <span class="o">=</span> <span class="n">movie</span><span class="o">.</span><span class="n">new_frame</span><span class="p">(</span><span class="n">background</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="n">seen</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="n">seen</span><span class="p">],</span> <span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">&quot;C1&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">mew</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
+        <span class="n">movie</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;library.mp4&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>The longitude at the start.</strong> <code>body_poses</code> gives where both bodies are, and how they are turned,
+at every saved time. The direction from Didymos to Dimorphos at time 0, in Didymos's own axes, has
+a longitude. That is what the images must match.</p>
+<p><strong>The dates.</strong> <code>times_over</code> asks SPICE for the longitude of the real Dimorphos along the observation
+and returns each moment at which it passes the wanted one. The longitudes are BASCO's, not SPICE's:
+<code>didymos</code> converts them.</p>
+<p><strong>The particles at the time of an image.</strong> <code>particles_at</code> takes the saved states before and after,
+and goes along the straight line between them. With a state saved every minute, as in the tutorials,
+the error is far below a pixel. A library saved every ten minutes is too coarse for particles close
+to the surface.</p>
+<p><strong>Who is in sight.</strong> <code>in_sight</code> leaves out particles that are outside the image, behind a body, or in
+Didymos's shadow. The shadow is that of a sphere with the body's mean radius, so a particle near its
+edge may be on the wrong side. Particles that impacted are gone from the moment they did.</p>
+<h2 id="step-5-compare">Step 5. Compare</h2>
+<p>Look for agreement in this order, from what the model knows best to what it knows least:</p>
+<ol>
+<li><strong>Where the material leaves.</strong> Does the real streamer start at the launch site?</li>
+<li><strong>Which way it bends.</strong> Didymos turns under the particles, so they fall behind. That depends only
+   on the rotation and on the launch velocity.</li>
+<li><strong>How high it goes, and when it is back.</strong> This measures the launch speed.</li>
+<li><strong>How it is spread out.</strong> This depends on the range of speeds and directions you launched.</li>
+</ol>
+<p>Change the library rather than the date until these fit: another site, speed or direction. The date
+is not free. It can only be one of the moments in the list, plus the time between the library's
+start and the launch.</p>
+<h3 id="what-it-does-not-show">What it does not show</h3>
+<ul>
+<li><strong>Brightness.</strong> Every particle is a circle of the same size. How bright a real one is depends on
+  its size, its reflectivity, the phase angle and the distance. Many particles that you draw would
+  be too faint to see.</li>
+<li><strong>A third dimension.</strong> An image gives a direction, not a distance. Two very different trajectories
+  can draw the same line. Compare at several times: the camera and Didymos both move.</li>
+<li><strong>The other angle.</strong> Matching the longitude of Dimorphos does not match its rotation, nor the
+  place of the Sun in a library that has one. For small particles under radiation pressure, make
+  the library with the Sun where it was on the day (<a href="tutorial.html">tutorial 3</a>).</li>
+<li><strong>A proof.</strong> That one set of launches looks like a streamer does not exclude others. Say which ones
+  you tried.</li>
+</ul>
+<h2 id="try-changing-this">Try changing this</h2>
+<ul>
+<li><strong>Every possible release.</strong> Run once per date of the list. Does any look better than the others?
+  If not, the images do not tell you when it happened.</li>
+<li><strong>Dimorphos elsewhere.</strong> Use a library that starts with Dimorphos over another longitude, the same
+  launch site and the same speeds. How much does Dimorphos matter?</li>
+<li><strong>A view that was never taken.</strong> <code>bi.View("2027-01-31T04:30:00", camera)</code> takes a time instead of an
+  image. With <code>predict</code> it gives the picture the camera would have taken, as long as the kernels
+  cover the date.</li>
+<li><strong>One particle.</strong> Colour one in the movie: inside the loop, add
+  <code>axis.plot(columns[7], rows[7], "o", color="C3")</code>.</li>
+</ul>
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details>
+<summary>1. Why can the release not be at just any time?</summary>
+<p>The library was propagated with Dimorphos over one longitude at its start. Only when the real
+Dimorphos is over that longitude are the two arrangements the same. For another time, make a library
+that starts with Dimorphos where it was then.</p>
+</details>
+<details>
+<summary>2. The particles start from the wrong side of Didymos, but the outline fits. What do you check?</summary>
+<p><code>DIDYMOS_TURN_DEG</code> (tutorial 11, step 5), then <code>LIBRARY_SHAPES</code>: it must be what the library was
+propagated with.</p>
+</details>
+<details>
+<summary>3. The count says 0 in sight in many frames. Is something broken?</summary>
+<p>Not if those frames are before the release, after the end of the library, or after all particles
+impacted. Particles behind Didymos or in its shadow are not counted either.</p>
+</details>
+<details>
+<summary>4. Your particles follow the streamer in one image. Is it the right launch?</summary>
+<p>Not yet. One image gives only directions. It must also fit the images before and after, with the same
+release.</p>
+</details>
+<h2 id="next">Next</h2>
+<p><a href="write-your-own-libraries.html">Write your own libraries</a>: launches of your own, to compare with the
+images.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-images.html"><span>← Previous</span>Tutorial 11: from an image download to a movie, with SPICE</a><a href="write-your-own-libraries.html"><span>Next →</span>Write your own libraries</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/a39f63b795aac67100e8f6529e1cbf5eb89d8b29/src/basco/__init__.py">Source a39f63b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#the-one-idea">The one idea</a><a class="toc-h2" href="#step-1-three-sets-of-axes">Step 1. Three sets of axes</a><a class="toc-h2" href="#step-2-the-settings">Step 2. The settings</a><a class="toc-h2" href="#step-3-run-it">Step 3. Run it</a><a class="toc-h2" href="#step-4-what-the-script-does">Step 4. What the script does</a><a class="toc-h2" href="#step-5-compare">Step 5. Compare</a><a class="toc-h3" href="#what-it-does-not-show">What it does not show</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-library-in-the-camera.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
