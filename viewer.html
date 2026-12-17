@@ -357,7 +357,7 @@ body.dragging #view::after{content:"Drop the folder to open it";position:absolut
 <input type="file" id="pickdir" webkitdirectory multiple hidden>
 <main id="main">
   <aside id="side">
-    <div class="shead"><h2>Launches<button class="term" data-term="launch">?</button></h2></div>
+    <div class="shead"><h2><span id="whatlisted">Launches</span><button class="term" data-term="launch">?</button></h2></div>
     <input id="find" type="search" placeholder="Find a launch by name" autocomplete="off" spellcheck="false">
     <div class="mark" id="marked" hidden></div>
     <div id="filters"></div>
@@ -377,6 +377,7 @@ body.dragging #view::after{content:"Drop the folder to open it";position:absolut
       <label>Bodies <select id="shape"></select></label>
       <label class="check"><input type="checkbox" id="lines" checked> Trajectories</label>
       <label class="check"><input type="checkbox" id="markers" checked> End points</label>
+      <label class="check" id="sunbox" title="The bodies lit from where the Sun was, without the shadows they cast" hidden><input type="checkbox" id="sunlight" checked> Sunlight</label>
       <label>Opacity <input type="range" id="alpha" min="4" max="100"></label>
       <label class="check" title="Opacity set by the number of trajectories drawn"><input type="checkbox" id="auto" checked> auto</label>
     </div>
@@ -460,7 +461,7 @@ body.dragging #view::after{content:"Drop the folder to open it";position:absolut
 </form></dialog>
 <script>
 'use strict';
-const CONST = {"title": null, "colormap": ["#030f1d", "#030f1e", "#03101f", "#031020", "#031121", "#031121", "#031121", "#031222", "#031223", "#031324", "#031325", "#031326", "#041426", "#041427", "#041427", "#041528", "#041529", "#04162a", "#04162b", "#04172c", "#04172d", "#04182e", "#05192f", "#05192f", "#051a30", "#051a31", "#051b33", "#051c34", "#061c35", "#061d36", "#061e37", "#061e37", "#061f39", "#061f3a", "#07203b", "#07213c", "#07223d", "#07223f", "#072340", "#082441", "#082441", "#082442", "#082543", "#082645", "#092746", "#092747", "#092848", "#092949", "#092a4b", "#092a4b", "#0a2a4c", "#0a2b4d", "#0a2c4e", "#0a2d4f", "#0a2d51", "#0b2e52", "#0b2f53", "#0b2f53", "#0b2f54", "#0b3055", "#0c3157", "#0c3258", "#0c3259", "#0c335a", "#0c345b", "#0d355d", "#0d355d", "#0d355e", "#0d365f", "#0e3760", "#103861", "#113863", "#123964", "#143a65", "#143a65", "#153b66", "#163b68", "#183c69", "#193d6a", "#1a3e6b", "#1b3f6c", "#1d3f6e", "#1e406f", "#1e406f", "#1f4170", "#214271", "#224273", "#234374", "#254475", "#264576", "#274677", "#274677", "#294679", "#2a477a", "#2b487b", "#2d497c", "#2e497e", "#2f4a7f", "#314b80", "#324c81", "#324c81", "#334d82", "#354d84", "#364e85", "#374f86", "#385087", "#3a5089", "#3b518a", "#3c528b", "#3c528b", "#3e538c", "#3f548d", "#40548f", "#425590", "#435691", "#445792", "#465793", "#465793", "#475894", "#495995", "#4a5996", "#4c5a97", "#4d5a98", "#4f5b99", "#505c9a", "#525c9b", "#525c9b", "#535d9c", "#555e9d", "#565e9e", "#585f9f", "#5960a0", "#5b60a1", "#5c61a2", "#5c61a2", "#5e61a3", "#5f62a3", "#6163a4", "#6263a5", "#6464a6", "#6565a7", "#6765a8", "#6866a9", "#6866a9", "#6a67aa", "#6b67ab", "#6d68ac", "#6e68ad", "#7069ae", "#716aaf", "#736ab0", "#746bb1", "#746bb1", "#766cb2", "#776cb3", "#796db3", "#7a6eb4", "#7c6eb5", "#7d6fb6", "#7f6fb7", "#7f6fb7", "#8070b8", "#8271b9", "#8371ba", "#8572bb", "#8673bb", "#8773bb", "#8874bc", "#8975bc", "#8975bc", "#8a75bc", "#8b76bc", "#8d77bc", "#8e77bd", "#8f78bd", "#9079bd", "#917abd", "#917abd", "#927abd", "#937bbd", "#947cbe", "#957cbe", "#967dbe", "#977ebe", "#987ebe", "#9a7fbf", "#9a7fbf", "#9b80bf", "#9c80bf", "#9d81bf", "#9e82bf", "#9f82c0", "#a083c0", "#a184c0", "#a184c0", "#a284c0", "#a385c0", "#a486c0", "#a586c1", "#a787c1", "#a888c1", "#a989c1", "#aa89c1", "#aa89c1", "#ab8ac2", "#ac8bc2", "#ad8bc2", "#ae8cc2", "#af8dc2", "#b08dc3", "#b18ec3", "#b28fc3", "#b28fc3", "#b48fc2", "#b690c1", "#b790bf", "#b991be", "#bb91bc", "#bc92bb", "#be93ba", "#be93ba", "#c093b8", "#c194b7", "#c394b5", "#c595b4", "#c695b2", "#c896b1", "#ca96af", "#cb97ae", "#cb97ae", "#cd97ac", "#cf98ab", "#d098a9", "#d299a8", "#d49aa7", "#d59aa5", "#d79ba4", "#d79ba4", "#d99ba2", "#da9ca1", "#dc9c9f", "#de9d9e", "#df9d9c", "#e19e9b", "#e39e99", "#e49f98", "#e49f98", "#e6a097", "#e8a095", "#e9a194", "#eba192", "#eda291", "#eea28f", "#f0a38e", "#f0a38e", "#f2a38c"], "palette": ["#0D365F", "#E0703F", "#1C9A98", "#B8344A", "#6E8B2E", "#8574BF", "#D69A1E", "#5D6271", "#C25F9A", "#3F7FBF"], "site_colors": ["#18A2A0", "#D9A21B", "#B83A4B", "#6A8F2E", "#5B6FB5", "#8C5A3C"], "outcomes": {"impact_home": "#0D365F", "impact_other": "#8572BB", "escape": "#F28E6B", "in_orbit": "#C3C8D4", "domain_exit": "#7A8194", "none": "#D9DBE1"}, "no_value": "#A4A9B5", "ink": "#1F2433"};
+const CONST = {"title": null, "colormap": ["#030f1d", "#030f1e", "#03101f", "#031020", "#031121", "#031121", "#031121", "#031222", "#031223", "#031324", "#031325", "#031326", "#041426", "#041427", "#041427", "#041528", "#041529", "#04162a", "#04162b", "#04172c", "#04172d", "#04182e", "#05192f", "#05192f", "#051a30", "#051a31", "#051b33", "#051c34", "#061c35", "#061d36", "#061e37", "#061e37", "#061f39", "#061f3a", "#07203b", "#07213c", "#07223d", "#07223f", "#072340", "#082441", "#082441", "#082442", "#082543", "#082645", "#092746", "#092747", "#092848", "#092949", "#092a4b", "#092a4b", "#0a2a4c", "#0a2b4d", "#0a2c4e", "#0a2d4f", "#0a2d51", "#0b2e52", "#0b2f53", "#0b2f53", "#0b2f54", "#0b3055", "#0c3157", "#0c3258", "#0c3259", "#0c335a", "#0c345b", "#0d355d", "#0d355d", "#0d355e", "#0d365f", "#0e3760", "#103861", "#113863", "#123964", "#143a65", "#143a65", "#153b66", "#163b68", "#183c69", "#193d6a", "#1a3e6b", "#1b3f6c", "#1d3f6e", "#1e406f", "#1e406f", "#1f4170", "#214271", "#224273", "#234374", "#254475", "#264576", "#274677", "#274677", "#294679", "#2a477a", "#2b487b", "#2d497c", "#2e497e", "#2f4a7f", "#314b80", "#324c81", "#324c81", "#334d82", "#354d84", "#364e85", "#374f86", "#385087", "#3a5089", "#3b518a", "#3c528b", "#3c528b", "#3e538c", "#3f548d", "#40548f", "#425590", "#435691", "#445792", "#465793", "#465793", "#475894", "#495995", "#4a5996", "#4c5a97", "#4d5a98", "#4f5b99", "#505c9a", "#525c9b", "#525c9b", "#535d9c", "#555e9d", "#565e9e", "#585f9f", "#5960a0", "#5b60a1", "#5c61a2", "#5c61a2", "#5e61a3", "#5f62a3", "#6163a4", "#6263a5", "#6464a6", "#6565a7", "#6765a8", "#6866a9", "#6866a9", "#6a67aa", "#6b67ab", "#6d68ac", "#6e68ad", "#7069ae", "#716aaf", "#736ab0", "#746bb1", "#746bb1", "#766cb2", "#776cb3", "#796db3", "#7a6eb4", "#7c6eb5", "#7d6fb6", "#7f6fb7", "#7f6fb7", "#8070b8", "#8271b9", "#8371ba", "#8572bb", "#8673bb", "#8773bb", "#8874bc", "#8975bc", "#8975bc", "#8a75bc", "#8b76bc", "#8d77bc", "#8e77bd", "#8f78bd", "#9079bd", "#917abd", "#917abd", "#927abd", "#937bbd", "#947cbe", "#957cbe", "#967dbe", "#977ebe", "#987ebe", "#9a7fbf", "#9a7fbf", "#9b80bf", "#9c80bf", "#9d81bf", "#9e82bf", "#9f82c0", "#a083c0", "#a184c0", "#a184c0", "#a284c0", "#a385c0", "#a486c0", "#a586c1", "#a787c1", "#a888c1", "#a989c1", "#aa89c1", "#aa89c1", "#ab8ac2", "#ac8bc2", "#ad8bc2", "#ae8cc2", "#af8dc2", "#b08dc3", "#b18ec3", "#b28fc3", "#b28fc3", "#b48fc2", "#b690c1", "#b790bf", "#b991be", "#bb91bc", "#bc92bb", "#be93ba", "#be93ba", "#c093b8", "#c194b7", "#c394b5", "#c595b4", "#c695b2", "#c896b1", "#ca96af", "#cb97ae", "#cb97ae", "#cd97ac", "#cf98ab", "#d098a9", "#d299a8", "#d49aa7", "#d59aa5", "#d79ba4", "#d79ba4", "#d99ba2", "#da9ca1", "#dc9c9f", "#de9d9e", "#df9d9c", "#e19e9b", "#e39e99", "#e49f98", "#e49f98", "#e6a097", "#e8a095", "#e9a194", "#eba192", "#eda291", "#eea28f", "#f0a38e", "#f0a38e", "#f2a38c"], "palette": ["#0D365F", "#E0703F", "#1C9A98", "#B8344A", "#6E8B2E", "#8574BF", "#D69A1E", "#5D6271", "#C25F9A", "#3F7FBF"], "site_colors": ["#18A2A0", "#D9A21B", "#B83A4B", "#6A8F2E", "#5B6FB5", "#8C5A3C"], "outcomes": {"impact_home": "#0D365F", "impact_other": "#8572BB", "escape": "#F28E6B", "in_orbit": "#C3C8D4", "domain_exit": "#7A8194", "observed": "#E0703F", "none": "#D9DBE1"}, "no_value": "#A4A9B5", "ink": "#1F2433"};
 const EMBEDDED = [];
 </script>
 <script>
@@ -490,6 +491,7 @@ let M = [], NAMES = [];  // the models: {name, color, key, libs: {site: first li
 let SITES = [], MANY = false;  // the sites: {label, color, body, libs}; MANY: more than one
 let OUT = [], KEYS = [], OUTCOME = {};  // the outcomes that occur, in legend order
 let FRAME_KEYS = [], T_END = 1, T0 = 0;  // T0: the earliest start of the libraries chosen (see startOf)
+let SCENE = null;        // when every library chosen is the scene of an image (basco.images.write_scene): the first; else null
 let SINCE = 'launch';  // what the time counts from: 'the first launch' when a library starts later (a chain run's)
 let Q = {};              // each quantity (a column of values): label, unit, log, categories
 let COLUMNS = [];        // every column there is, inputs first (see assemble.js)
@@ -637,6 +639,7 @@ const GLOSSARY = {
   reflectivity: ['Reflectivity C_R', 'How sunlight pushes the particle: 1 absorbs all of it, 2 reflects it all straight back. The acceleration at distance d from the Sun:', 'a = C_R P(1 au) (1 au / d)² A/m'],
   outcome: ['Outcome', 'How the run ended: impact on a body, in orbit at the end, escape, or entered a Brillouin sphere.'],
   impact: ['Impact', 'The particle reached a body’s surface (found by event detection on the shape model).'],
+  observed: ['Observed', 'A point picked in an image, with its line of sight. The particle is somewhere on the line: one image does not say where.'],
   in_orbit: ['In orbit', 'No impact by the end, and bound to the binary: two-body energy E < 0.'],
   escape: ['Escape', 'No impact by the end, and unbound: two-body energy E > 0.'],
   domain_exit: ['Brillouin sphere', 'The smallest sphere about a body’s centre of mass that encloses the body. The Hou gravity series is valid only outside it, so a run that enters it stops there.'],
@@ -928,6 +931,7 @@ function libMeta(L) {
   const h = L.header;
   if (!h || L.status !== 'ok') return '';
   const env = h.environment || {};
+  if (h.image) return h.count + ' lines of sight, ' + h.image.time_utc.replace('T', ' ');
   return [h.count !== undefined ? h.count + ' runs' : '', duration(h.duration_s), env.gravity || '', env.sun ? 'Sun' : ''].filter(Boolean).join(', ');
 }
 function renderLibs() {
@@ -996,9 +1000,10 @@ function showInfo(L) {
     + row('fingerprint', 'Fingerprint', h.fingerprint ? h.fingerprint.slice(0, 16) + '…' : 'none: saved before libraries recorded their inputs') + '</dl>';
   body += '<h4>Site</h4><dl>' + (site ? row('site', 'Name', site.name) + row('', 'Body', bodies[site.body]) + row('site_latitude_deg', 'Latitude', n(site.latitude_deg) + '°') + row('site_longitude_deg', 'Longitude', n(site.longitude_deg) + '°')
     : row('', 'None', h.home === null ? 'initial conditions in the inertial frame' : 'initial conditions in the fixed frame of ' + bodies[h.home])) + '</dl>';
-  body += '<h4>Propagation</h4><dl>' + row('duration_s', 'Duration', duration(h.duration_s)) + row('cadence_s', 'Cadence', set.cadence_s + ' s') + row('max_step_s', 'Largest step', set.max_step_s + ' s')
+  if (!h.image) body += '<h4>Propagation</h4><dl>' + row('duration_s', 'Duration', duration(h.duration_s)) + row('cadence_s', 'Cadence', set.cadence_s + ' s') + row('max_step_s', 'Largest step', set.max_step_s + ' s')
     + row('backend', 'Backend', set.backend) + row('batch_size', 'Batch size', set.batch_size) + '</dl>';
-  if (!env) body += '<h4>Environment</h4><dl>' + row('', 'Not recorded', 'saved before libraries recorded their inputs') + '</dl>';
+  if (h.image) body += '<h4>Image</h4><dl>' + row('', 'Time', h.image.time_utc + ' UTC') + row('', 'Camera', h.image.camera) + row('', 'Distance', n(h.image.distance_m / 1000) + ' km') + row('', 'Phase angle', n(h.image.phase_deg) + '°') + '</dl>';
+  else if (!env) body += '<h4>Environment</h4><dl>' + row('', 'Not recorded', 'saved before libraries recorded their inputs') + '</dl>';
   else {
     body += '<h4>Environment</h4><dl>' + row('masses_kg', 'Masses', bodies.map((b, k) => b + ' ' + n(env.masses_kg[k]) + ' kg').join(', ')) + row('G', 'G', n(env.G) + ' m³/(kg s²)')
       + row('gravity', 'Gravity', env.gravity) + row('mutual_order', 'Mutual gravity order', env.mutual_order) + row('state', 'State', env.state) + row('period_h', 'Orbit period', env.period_h === null ? '' : n(env.period_h) + ' h')
@@ -1187,6 +1192,7 @@ function assemble(libs, title) {
     ['escape', 'Escape', 'Escape', CONST.outcomes.escape],
     ['in_orbit', durations.size === 1 ? 'In orbit at ' + duration([...durations][0]) : 'In orbit at the end', 'In orbit', CONST.outcomes.in_orbit],
     ['domain_exit', 'Entered a Brillouin sphere', 'Brillouin sphere', CONST.outcomes.domain_exit],
+    ['observed', 'Observed in the image', 'Observed', CONST.outcomes.observed],
     ['none', 'No run', 'No run', CONST.outcomes.none],
   ].filter(o => present.has(o[0])).map(([key, label, short, color]) => ({key, label, short, color}));
 
@@ -1208,6 +1214,7 @@ function assemble(libs, title) {
 // whether it is an input or an output (or a site's or a library's), its categories when it is not
 // a number (the outcome, the body hit, a column of words), and whether an input differs between
 // the models of a launch (perModel; then it has a column for each model, as outputs have).
+const SHOWN_IN_A_SCENE = key => SCENE && Q[key].kind === 'input';
 const SHOWN = new Set(['v1_cm_s', 'elevation_deg', 'azimuth_deg', 'diameter_cm', 'mass_g', 'area_to_mass_m2_kg', 'reflectivity', 'outcome', 'flight_time_h', 'v2_cm_s', 'impact_angle_deg', 'impact_distance_m', 'site', 'model']);
 const STANDARD = new Set(['name', 'x_m', 'y_m', 'z_m', 'vx_cm_s', 'vy_cm_s', 'vz_cm_s', 'v1_cm_s', 'elevation_deg', 'azimuth_deg', 'diameter_cm', 'mass_g', 'area_to_mass_m2_kg', 'reflectivity', 'outcome', 'impact_body', 'flight_time_h', 'v2_cm_s', 'impact_angle_deg', 'impact_distance_m', 'impact_latitude_deg', 'impact_longitude_deg', 'max_distance_m', 'final_energy_j_kg', 'semi_major_axis_m', 'eccentricity', 'inclination_deg', 'periapsis_m']);
 
@@ -1762,20 +1769,33 @@ const sample = (m, color) => modelMark(m, color, dashed(m));
 // ---- The camera -----------------------------------------------------------------------------
 // The camera looks at the point cam.c from the direction (cos e cos a, cos e sin a, sin e): a is
 // its azimuth about the frame's z axis and e its elevation above the x-y plane. The screen's
-// right is R = (-sin a, cos a, 0) and its up U = (-sin e cos a, -sin e sin a, cos e). zoom 1 fits
-// the bodies of the frame.
-const cam = {a: 0, e: 0, c: [0, 0, 0], z: 1};
+// right is R = (-sin a, cos a, 0) and its up U = (-sin e cos a, -sin e sin a, cos e), both turned
+// by the roll r about the line of sight: 0 but for the view of a real camera. zoom 1 fits the
+// bodies of the frame.
+// The view is orthographic, but for the scene of an image: then d is the distance from the camera
+// to cam.c [m], and a point z nearer to the camera than cam.c is drawn d / (d - z) times as large.
+const cam = {a: 0, e: 0, r: 0, c: [0, 0, 0], z: 1, d: 0};
+const nearer = z => cam.d ? cam.d / Math.max(cam.d - z, 1) : 1;
 let W = 1, H = 1, DPR = 1;
 function basis() {
   const ca = Math.cos(cam.a), sa = Math.sin(cam.a), ce = Math.cos(cam.e), se = Math.sin(cam.e);
-  return {R: [-sa, ca, 0], U: [-se * ca, -se * sa, ce], C: [ce * ca, ce * sa, se]};
+  const R = [-sa, ca, 0], U = [-se * ca, -se * sa, ce], cr = Math.cos(cam.r), sr = Math.sin(cam.r);
+  return {R: R.map((v, j) => cr * v + sr * U[j]), U: U.map((v, j) => cr * v - sr * R[j]), C: [ce * ca, ce * sa, se]};
 }
 const scale = (z = cam.z) => z * 0.5 * Math.min(W, H) / (1.15 * D.frames[S.frame].extent);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function homeView(key) {  // the launch site turned a little towards the viewer, seen from a little above
   const F = D.frames[key], site = CHAIN && S.pick === null ? siteAt(mainModel(), key, S.t, firstImpact()) : siteAt(mainModel(), key, S.t);
-  if (!site) return {a: -Math.PI / 4, e: Math.asin(1 / Math.sqrt(3)), c: F.centre.slice(), z: 1};
-  return {a: Math.atan2(site.up[1], site.up[0]) - 0.35, e: 0.38, c: F.centre.slice(), z: 1};
+  if (SCENE) return cameraView(key);
+  if (!site) return {a: -Math.PI / 4, e: Math.asin(1 / Math.sqrt(3)), r: 0, c: F.centre.slice(), z: 1};
+  return {a: Math.atan2(site.up[1], site.up[0]) - 0.35, e: 0.38, r: 0, c: F.centre.slice(), z: 1};
+}
+// The view of the camera that took the image of a scene: from its direction, with the top of the
+// image up, and the whole height of the image in the window.
+function cameraView(key) {
+  const image = SCENE.data.image, at = image.frames[key], C = at.from, a = Math.atan2(C[1], C[0]), e = Math.asin(clamp(C[2], -1, 1));
+  const R = [-Math.sin(a), Math.cos(a), 0], U = [-Math.sin(e) * Math.cos(a), -Math.sin(e) * Math.sin(a), Math.cos(e)];
+  return {a, e, r: Math.atan2(-dot(at.up, R), dot(at.up, U)), c: at.centre.slice(), z: 2 * 1.15 * D.frames[key].extent / image.height_m};
 }
 const mainModel = () => (shapesDrawn()[0] || [Math.max(0, M.length - 1)])[0];  // the model whose shapes are solid
 const VIEWS = {  // standard views: camera azimuth and elevation
@@ -1787,7 +1807,10 @@ const VIEWS = {  // standard views: camera azimuth and elevation
   left: ['Left, from −x', Math.PI, 0],
   right: ['Right, from +x', 0, 0],
 };
-function turn(dx, dy) { cam.a -= dx * 0.009; cam.e = clamp(cam.e + dy * 0.009, -Math.PI / 2, Math.PI / 2); }
+function turn(dx, dy) {  // about the axes of the view before its roll
+  [dx, dy] = [dx * Math.cos(cam.r) - dy * Math.sin(cam.r), dx * Math.sin(cam.r) + dy * Math.cos(cam.r)];
+  cam.a -= dx * 0.009; cam.e = clamp(cam.e + dy * 0.009, -Math.PI / 2, Math.PI / 2);
+}
 function move(dx, dy) {  // the scene follows the pointer: dx, dy in CSS pixels
   const {R, U} = basis(), k = DPR / scale();
   for (let j = 0; j < 3; j++) cam.c[j] += (-R[j] * dx + U[j] * dy) * k;
@@ -1801,13 +1824,13 @@ function zoomAt(f, x, y) {  // the point under (x, y) (device pixels) stays wher
 }
 let anim = null;
 function goTo(view, ms = 450) {  // turn, move and zoom smoothly to a view
-  const from = {a: cam.a, e: cam.e, c: cam.c.slice(), z: cam.z};
-  const da = Math.atan2(Math.sin(view.a - from.a), Math.cos(view.a - from.a)), t0 = performance.now();
+  const from = {a: cam.a, e: cam.e, r: cam.r, c: cam.c.slice(), z: cam.z};
+  const short = d => Math.atan2(Math.sin(d), Math.cos(d)), da = short(view.a - from.a), dr = short((view.r || 0) - from.r), t0 = performance.now();
   cancelAnimationFrame(anim);
   const step = now => {
     let k = Math.min(1, (now - t0) / ms);
     k = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    cam.a = from.a + da * k; cam.e = from.e + (view.e - from.e) * k; cam.z = from.z * Math.pow(view.z / from.z, k);
+    cam.a = from.a + da * k; cam.e = from.e + (view.e - from.e) * k; cam.r = from.r + dr * k; cam.z = from.z * Math.pow(view.z / from.z, k);
     for (let j = 0; j < 3; j++) cam.c[j] = from.c[j] + (view.c[j] - from.c[j]) * k;
     if (k < 1) { draw(true); anim = requestAnimationFrame(step); } else { anim = null; draw(); }
   };
@@ -1823,17 +1846,18 @@ function fitView(arrays, margin = 0.9) {  // fit flat [x, y, z, ...] arrays in t
   if (!isFinite(r0)) return;
   const dr = (r0 + r1) / 2 - dot(cam.c, R), du = (u0 + u1) / 2 - dot(cam.c, U);
   const s = margin * Math.min(W / Math.max(r1 - r0, 1e-3), H / Math.max(u1 - u0, 1e-3));
-  goTo({a: cam.a, e: cam.e, c: cam.c.map((v, j) => v + R[j] * dr + U[j] * du), z: clamp(s / scale(1), 0.03, 500)});
+  goTo({a: cam.a, e: cam.e, r: cam.r, c: cam.c.map((v, j) => v + R[j] * dr + U[j] * du), z: clamp(s / scale(1), 0.03, 500)});
 }
 function siteView() {  // looking straight down onto the launch site, north up
   const site = siteAt(mainModel(), S.frame, S.t);
-  if (!site) return {a: cam.a, e: cam.e, c: cam.c.slice(), z: cam.z};
+  if (!site) return {a: cam.a, e: cam.e, r: cam.r, c: cam.c.slice(), z: cam.z};
   const u = site.up;
   return {a: Math.atan2(u[1], u[0]), e: Math.asin(clamp(u[2], -1, 1)), c: site.point.slice(), z: 1.15 * D.frames[S.frame].extent / 150};
 }
 const frameWords = key => key === 'rotating' ? 'rotating frame' : D.frames[key].name;
 const showView = v => goTo({a: VIEWS[v][1], e: VIEWS[v][2], c: cam.c.slice(), z: cam.z});
 const TOOLS = {
+  camera: ['As the camera saw it', () => goTo(cameraView(S.frame))],
   site: ['Look down on the launch site', () => goTo(siteView())],
   body: ['Fit the body', () => fitView(bodyPoints(), 0.85)],
   all: ['Fit every trajectory drawn', () => fitView(runsToDraw().filter(x => x.mode !== 1).map(x => x.p.runs[x.m].path[S.frame]).concat(bodyPoints(true)))],
@@ -1861,6 +1885,7 @@ function cubeIcon(face) {
   return '<svg viewBox="0 0 24 24" style="fill:none">' + back + front + '</svg>';
 }
 const ICONS = {
+  camera: '<svg viewBox="0 0 20 20"><path d="M2.5 6.5h3.4l1.4-2h5.4l1.4 2h3.4v9.5h-15z"/><circle cx="10" cy="11" r="3"/></svg>',
   site: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><path d="M10 1.5v3.5M10 15v3.5M1.5 10H5M15 10h3.5"/></svg>',
   body: '<svg viewBox="0 0 20 20"><path d="M2.5 6.5v-4h4M13.5 2.5h4v4M17.5 13.5v4h-4M6.5 17.5h-4v-4"/><ellipse cx="10" cy="10" rx="4.5" ry="3.6"/></svg>',
   all: '<svg viewBox="0 0 20 20"><path d="M2.5 6.5v-4h4M13.5 2.5h4v4M17.5 13.5v4h-4M6.5 17.5h-4v-4"/><circle cx="10" cy="10" r="1.7"/><g fill="currentColor" stroke="none"><circle cx="6.3" cy="7.2" r="1"/><circle cx="13.8" cy="6.6" r="1"/><circle cx="14" cy="13.2" r="1"/><circle cx="6.6" cy="13.6" r="1"/></g></svg>',
@@ -1868,7 +1893,7 @@ const ICONS = {
   home: '<svg viewBox="0 0 20 20"><path d="M3 9.5 10 3.5l7 6M5 8v8.5h10V8"/></svg>',
 };
 function buildTools() {
-  const tools = Object.entries(TOOLS).filter(([k]) => k === 'thrown' ? CHAIN : k !== 'site' || SITES.some(s => s.lib.data.site));
+  const tools = Object.entries(TOOLS).filter(([k]) => k === 'thrown' ? CHAIN : k === 'camera' ? SCENE : k !== 'site' || SITES.some(s => s.lib.data.site));
   $('tools').innerHTML = Object.entries(VIEWS).map(([k, v]) => '<button data-view="' + k + '" data-tip="' + v[0] + '" aria-label="' + v[0] + '">' + cubeIcon(k) + '</button>').join('')
     + '<span class="sep"></span>' + tools.map(([k, v]) => '<button data-tool="' + k + '" data-tip="' + v[0] + '" aria-label="' + v[0] + '">' + ICONS[k] + '</button>').join('');
 }
@@ -1934,9 +1959,10 @@ function project(item, view, stride) {
   const {R, U, C, s, c} = view;
   const put = (j, x, y, z) => {
     x -= c[0]; y -= c[1]; z -= c[2];
-    X[j] = W / 2 + s * (x * R[0] + y * R[1] + z * R[2]);
-    Y[j] = H / 2 - s * (x * U[0] + y * U[1] + z * U[2]);
     Z[j] = x * C[0] + y * C[1] + z * C[2];
+    const k = s * nearer(Z[j]);
+    X[j] = W / 2 + k * (x * R[0] + y * R[1] + z * R[2]);
+    Y[j] = H / 2 - k * (x * U[0] + y * U[1] + z * U[2]);
   };
   index.forEach((k, j) => put(j, q[3 * k], q[3 * k + 1], q[3 * k + 2]));
   if (extra) put(count - 1, extra[0], extra[1], extra[2]);
@@ -1962,7 +1988,9 @@ function draw(fast = false) {
   // left of it. Solid shapes are grey (a little blue for the first model, a little warm for the
   // others); a see-through shape is a light veil of its model's colour with its outline (the
   // edges between triangles that face the camera and triangles that face away).
-  const L0 = [0, 1, 2].map(j => -0.35 * R[j] + 0.55 * U[j] + 0.76 * C[j]);
+  // The scene of an image is lit from where the Sun was, unless that is switched off.
+  const sunlit = SCENE && $('sunlight').checked;
+  const L0 = sunlit ? SCENE.data.image.frames[S.frame].sun : [0, 1, 2].map(j => -0.35 * R[j] + 0.55 * U[j] + 0.76 * C[j]);
   const tris = [];
   let dmin = Infinity, dmax = -Infinity, bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
   for (const [m, solid] of shapesDrawn()) for (const body of [0, 1]) {
@@ -1972,23 +2000,29 @@ function draw(fast = false) {
       let x = B[k], y = B[k + 1], z = B[k + 2];
       if (T) [x, y, z] = [r[0] * x + r[1] * y + r[2] * z + T.c[0], r[3] * x + r[4] * y + r[5] * z + T.c[1], r[6] * x + r[7] * y + r[8] * z + T.c[2]];
       x -= cam.c[0]; y -= cam.c[1]; z -= cam.c[2];
-      X[v] = W / 2 + view.s * (x * R[0] + y * R[1] + z * R[2]);
-      Y[v] = H / 2 - view.s * (x * U[0] + y * U[1] + z * U[2]);
       Z[v] = x * C[0] + y * C[1] + z * C[2];
+      const s = view.s * nearer(Z[v]);
+      X[v] = W / 2 + s * (x * R[0] + y * R[1] + z * R[2]);
+      Y[v] = H / 2 - s * (x * U[0] + y * U[1] + z * U[2]);
     }
     const facing = new Float32Array(count / 3);
     for (let f = 0; f < count / 3; f++) {
       let nx = N[3 * f], ny = N[3 * f + 1], nz = N[3 * f + 2];
       if (T) [nx, ny, nz] = [r[0] * nx + r[1] * ny + r[2] * nz, r[3] * nx + r[4] * ny + r[5] * nz, r[6] * nx + r[7] * ny + r[8] * nz];
       facing[f] = nx * C[0] + ny * C[1] + nz * C[2];
+      const v0 = 3 * f;
+      if (cam.d) {  // with perspective, what faces the camera is what is drawn the right way round
+        const area = (X[v0 + 1] - X[v0]) * (Y[v0 + 2] - Y[v0]) - (X[v0 + 2] - X[v0]) * (Y[v0 + 1] - Y[v0]);
+        facing[f] = area < 0 ? Math.max(facing[f], 1e-6) : Math.min(facing[f], 0);
+      }
       if (facing[f] <= 0) continue;
-      const v0 = 3 * f, xy = new Float32Array([X[v0], Y[v0], X[v0 + 1], Y[v0 + 1], X[v0 + 2], Y[v0 + 2]]), depth = new Float32Array([Z[v0], Z[v0 + 1], Z[v0 + 2]]);
+      const xy = new Float32Array([X[v0], Y[v0], X[v0 + 1], Y[v0 + 1], X[v0 + 2], Y[v0 + 2]]), depth = new Float32Array([Z[v0], Z[v0 + 1], Z[v0 + 2]]);
       for (let v = 0; v < 3; v++) {
         if (depth[v] < dmin) dmin = depth[v]; if (depth[v] > dmax) dmax = depth[v];
         if (xy[2 * v] < bx0) bx0 = xy[2 * v]; if (xy[2 * v] > bx1) bx1 = xy[2 * v];
         if (xy[2 * v + 1] < by0) by0 = xy[2 * v + 1]; if (xy[2 * v + 1] > by1) by1 = xy[2 * v + 1];
       }
-      const lit = Math.max(0, nx * L0[0] + ny * L0[1] + nz * L0[2]), g = Math.round(58 + 128 * lit + 30 * facing[f]);
+      const lit = Math.max(0, nx * L0[0] + ny * L0[1] + nz * L0[2]), g = sunlit ? Math.round(42 + 185 * Math.sqrt(lit)) : Math.round(58 + 128 * lit + 30 * facing[f]);
       const fill = !solid ? rgba(M[m].color, (0.06 + 0.1 * lit).toFixed(3)) : m === 0 ? 'rgb(' + (g - 3) + ',' + (g + 1) + ',' + (g + 10) + ')' : 'rgb(' + (g + 7) + ',' + (g + 3) + ',' + (g - 2) + ')';
       tris.push({kind: 0, d: (depth[0] + depth[1] + depth[2]) / 3, xy, depth, solid, fill});
     }
@@ -2178,7 +2212,8 @@ function legendItems() {  // what the key shows, for the page and for the saved 
     if (!CHAIN || M.length > 1) for (const m of shown) items.push({kind: 'run', m, color: MUTED, text: NAMES[m], body: body(m)});
   }
   if (SITES.some(site => site.lib.data.site)) items.push({kind: 'site', text: MANY && !CHAIN && sitesShown().length > 1 ? 'Launch sites' : 'Launch site'});
-  if (S.markers && CHAIN) items.push({kind: 'note', text: 'Disc: an impact that throws the next generation.'});
+  if (SCENE) { if (S.markers) items.push({kind: 'note', text: 'A line of sight each. The marker is not a measured place.'}); }
+  else if (S.markers && CHAIN) items.push({kind: 'note', text: 'Disc: an impact that throws the next generation.'});
   else if (S.markers) items.push({kind: 'note', text: 'Filled: after impact. Open: in flight at ' + (S.t >= T_END ? duration(T_END) : duration(S.t) + ' after ' + SINCE) + '.'});
   return items;
 }
@@ -2213,10 +2248,12 @@ function sitesWords() {  // " at 90° from Dimorphos", " at 4 sites", or nothing
 function pickedModel() {  // ' with <model>' when one model's run of the launch is picked
   return M.length > 1 && S.pickModels.size === 1 ? ' with ' + NAMES[[...S.pickModels][0]] : '';
 }
+const word = () => SCENE ? 'Point' : 'Launch';
+const things = () => CHAIN ? ' trajectories' : SCENE ? ' lines of sight' : ' launches';
 function panels() {
   const shown = listed(), alone = S.alone && (S.pick !== null || S.marked.size);
   $('status').textContent = (alone ? (S.pick !== null && !S.marked.size ? 'Launch ' + P[S.pick].name + pickedModel() + ' alone' + (MANY ? ' at ' + SITES[P[S.pick].site].label : '') : 'The launches marked, alone')
-    : (shown.length === P.length ? 'All ' + P.length : shown.length + ' of ' + P.length) + (CHAIN ? ' trajectories' : ' launches') + sitesWords()) + ', ' + frameWords(S.frame);
+    : (shown.length === P.length ? 'All ' + P.length : shown.length + ' of ' + P.length) + things() + sitesWords()) + ', ' + frameWords(S.frame);
   $('empty').hidden = shown.length > 0 || S.pick !== null;
   $('legend').innerHTML = legendHtml();
   paintTree();
@@ -2263,7 +2300,7 @@ function pick(i, m = null) {  // pick out the runs of launch i (only model m's, 
 // Constant: the slider runs on time itself, and each second of playing is S.rate simulated seconds.
 const constant = () => S.pace === 'constant';
 const toTime = v => v >= 1000 ? T_END : T_END * Math.pow(v / 1000, constant() ? 1 : 3);
-const toSlider = t => 1000 * Math.pow(Math.min(1, t / T_END), constant() ? 1 : 1 / 3);
+const toSlider = t => T_END === 0 ? 1000 : 1000 * Math.pow(Math.min(1, t / T_END), constant() ? 1 : 1 / 3);
 const PLAY = '<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12" stroke-width="2.6"/></svg>';
 let playing = null;
 function clock(seconds) {  // "30 h 05 min", and the seconds when the time scale is slow
@@ -2318,7 +2355,7 @@ function subtitle() {
   const when = S.t >= T_END ? '' : ', ' + duration(S.t) + ' after ' + SINCE;
   if (S.pick !== null && S.alone && !S.marked.size) return 'Launch ' + P[S.pick].name + pickedModel() + ' (' + launchText(P[S.pick]) + ')' + where + when;
   const n = listed().length;
-  return (n === P.length ? 'All ' + n : n + ' of ' + P.length) + (CHAIN ? ' trajectories' : ' launches') + sitesWords() + where + when;
+  return (n === P.length ? 'All ' + n : n + ' of ' + P.length) + things() + sitesWords() + where + when;
 }
 $('png').addEventListener('click', () => {
   const hovered = hover; hover = null; draw();
@@ -2494,7 +2531,7 @@ cv.addEventListener('pointerup', e => {
   if (lastClick && now - lastClick.time < 400 && Math.hypot(x - lastClick.x, y - lastClick.y) < 6) {
     const point = pointAt(x * DPR, y * DPR);
     if (S.pick !== lastClick.before[0]) pick(lastClick.before[0], lastClick.before[1]);
-    if (point) goTo({a: cam.a, e: cam.e, c: point, z: cam.z}, 380);
+    if (point) goTo({a: cam.a, e: cam.e, r: cam.r, c: point, z: cam.z}, 380);
     lastClick = null;
     return;
   }
@@ -2573,6 +2610,7 @@ $('frame').addEventListener('click', e => {
 });
 $('color').addEventListener('change', () => { S.color = $('color').value; colorRuns(); if (S.pick !== null) showCard(); draw(); });
 $('shape').addEventListener('change', () => { S.shape = $('shape').value; draw(); });
+$('sunlight').addEventListener('change', () => draw());
 $('lines').addEventListener('change', () => { S.lines = $('lines').checked; draw(); });
 $('markers').addEventListener('change', () => { S.markers = $('markers').checked; draw(); });
 $('alpha').addEventListener('input', () => { S.alpha = Number($('alpha').value) / 100; S.auto = false; $('auto').checked = false; queueDraw(); });
@@ -2631,7 +2669,7 @@ const isShown = key => SHOWN_COLS.has(key);
 
 // The columns of the table, as the rows are now (all: shown or not, for the CSV file).
 function tableColumns(all = false) {
-  const on = key => all || isShown(key), cols = [{id: 'name', key: 'name', head: 'Launch', l: true}];
+  const on = key => all || isShown(key), cols = [{id: 'name', key: 'name', head: word(), l: true}];
   const add = (key, m, g = false) => {
     const q = Q[key];
     cols.push({id: m === undefined ? key : key + '@' + m, key, m, l: !!(q.categories || q.text), g,
@@ -2710,7 +2748,7 @@ function renderTable() {
     for (const cell of $('table').querySelectorAll('thead tr:nth-child(2) th')) cell.style.top = first + 'px';
   }
   const runs = S.rows === 'run' && M.length > 1, total = runs ? P.reduce((n, p) => n + p.runs.filter(Boolean).length, 0) : P.length;
-  if (!CHAIN || S.lower !== 'chain') $('tcount').textContent = (ROWS.length === total ? 'All ' + total : ROWS.length + ' of ' + total) + (runs ? ' runs' : ' launches');
+  if (!CHAIN || S.lower !== 'chain') $('tcount').textContent = (ROWS.length === total ? 'All ' + total : ROWS.length + ' of ' + total) + (runs ? ' runs' : things());
   if (!ROWS.length) $('table').insertAdjacentHTML('beforeend', '<tbody><tr><td colspan="' + COLS.length + '" id="tempty" class="l">No ' + (runs ? 'run' : 'launch') + ' matches the filters.</td></tr></tbody>');
 }
 function rowHtml(row) {
@@ -2802,7 +2840,7 @@ $('rows').addEventListener('click', e => {
 // the libraries. What is ticked is kept in this browser for every page.
 const COLUMN_STORE = 'basco-viewer-columns';
 const fewValues = key => new Set(P.map(p => launchValue(p, key))).size <= 12;
-const usualColumn = key => SHOWN.has(key) || key.startsWith('lib:') || Q[key].kind === 'input' && !STANDARD.has(key) && fewValues(key);
+const usualColumn = key => SHOWN.has(key) || SHOWN_IN_A_SCENE(key) || key.startsWith('lib:') || Q[key].kind === 'input' && !STANDARD.has(key) && fewValues(key);
 function chooseColumns() {
   let kept = {on: [], off: []};
   try { kept = JSON.parse(localStorage.getItem(COLUMN_STORE)) || kept; } catch (error) { /* nothing kept */ }
@@ -2959,7 +2997,7 @@ const particleName = r => r.self.name + bounceText(r);
 const lmgc90 = L => (L.data.label.match(/LMGC90 run (\S+)/) || [])[1] || null;
 const runTitle = p => {  // of a launch, for its card and the tip
   const r = p.runs.find(Boolean);
-  return CHAIN && r ? 'Generation ' + r.gen + ': ' + particleName(r) : 'Launch ' + p.name;
+  return CHAIN && r ? 'Generation ' + r.gen + ': ' + particleName(r) : word() + ' ' + p.name;
 };
 function runFacts(r) {  // "3.1 → 2.9 cm/s, 1.2 h": v1, v2 and the time of flight
   const v1 = runValue(r, 'v1_cm_s'), v2 = impacts(r) ? runValue(r, 'v2_cm_s') : null, short = v => String(Number(v.toPrecision(2)));
@@ -4251,6 +4289,10 @@ function start(libs) {
   // One clock for all: a library that starts later (a chain run's) is shifted by its start.
   T0 = Math.min(...libs.map(startOf));
   T_END = Math.max(...libs.map(L => shift(L) + L.data.duration_s));
+  SCENE = libs.every(L => L.data.image) ? libs[0] : null;
+  $('timeline').hidden = T_END === 0; $('sunbox').hidden = !SCENE;  // a still has no time
+  $('whatlisted').textContent = word() === 'Point' ? 'Points' : 'Launches';
+  $('find').placeholder = word() === 'Point' ? 'Find a point by number' : 'Find a launch by name';
   SINCE = libs.some(L => shift(L) > 0) ? 'the first launch' : 'launch';
   $('tname').textContent = 'Time since ' + SINCE;
   for (const model of M) model.look = bodyLookKey(model.lib);
@@ -4274,6 +4316,7 @@ function start(libs) {
   buildFilterList(); buildFilters(); buildChanges(); buildGrid(); showRows();
   if (CHAIN) setTable(Math.round(0.36 * window.innerHeight));
   STORE = storeKey(libs); PL.x = PL.y = null; loadPlots();
+  cam.d = SCENE ? SCENE.data.image.distance_m : 0;
   resize(); Object.assign(cam, homeView(S.frame));
   showTab('view'); showChoice(); showTime();
   showLower();

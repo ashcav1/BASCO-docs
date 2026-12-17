@@ -1,11 +1,11 @@
 {
-  "source_revision": "2d4939186aaf943e42dba1f0653cf407f8a47662",
-  "source_hash": "1f6b765a928b0f1ffe7f4844305f250da284c3f1c0894d9a66c84e27e4d8da73",
-  "guide_chapters": 64,
-  "html_pages": 245,
-  "api_symbols": 2134,
-  "module_pages": 175,
-  "search_entries": 4104,
+  "source_revision": "e74e732563b109f3dec26dca21db152259097382",
+  "source_hash": "ffa3821d16b714a88a362404328a2ab22531d096bf75cb19fc7670a2953a3ce0",
+  "guide_chapters": 65,
+  "html_pages": 247,
+  "api_symbols": 2137,
+  "module_pages": 176,
+  "search_entries": 4125,
   "copied_figures": [
     "docs/assets/hera/consider-histories/hera_consider_gravity.png",
     "docs/assets/hera/consider-histories/hera_mass_history.png",
@@ -15,6 +15,7 @@
     "docs/assets/hera/paper_figures/figure3.png",
     "docs/assets/hera/paper_figures/figure5.png",
     "docs/assets/images/movie_frame_explained.png",
+    "docs/assets/images/scene_in_3d.png",
     "docs/assets/landing/closeups/didymos/surface-ellipsoid.png",
     "docs/assets/landing/closeups/didymos/surface-projection.png",
     "docs/assets/landing/closeups/dimorphos-encounter/target-only.png",
@@ -127,7 +128,7 @@
   "trajectory_viewer": {
     "file": "viewer.html",
     "libraries_inside": 0,
-    "bytes": 438689
+    "bytes": 442611
   },
   "scientific_runs": 0,
   "scope": "documentation/ only",
