@@ -21,7 +21,7 @@ The <code>ffmpeg</code> program for the movies (<code>brew install ffmpeg</code>
 this page is only about images. <a href="tutorial-library-in-the-camera.html">Tutorial 12</a> then puts a
 BASCO library into them.</p>
 <p>The images and the kernels are restricted, so no image or result is shown here.</p>
-<p><strong>The four scripts.</strong> Each does one thing, and is printed in full where it is used.</p>
+<p><strong>The five scripts.</strong> Each does one thing, and is printed in full where it is used.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -45,6 +45,11 @@ BASCO library into them.</p>
 <td><code>examples/images/3_zero_of_longitude.py</code></td>
 <td>lines up the shape model's longitudes with SPICE's</td>
 <td>a few minutes</td>
+</tr>
+<tr>
+<td><code>examples/images/3b_where_dimorphos_is.py</code></td>
+<td>corrects Dimorphos's orbit in the kernels</td>
+<td>about 2 s per image</td>
 </tr>
 <tr>
 <td><code>examples/images/4_movie.py</code></td>
@@ -232,7 +237,7 @@ ones of their own.</p>
 <li><strong>Images from each download.</strong> Every zip should have some. A zip with 0 new images is not
    printed: all it has is in another zip.</li>
 <li><strong>Exposure times.</strong> There are often two kinds. <em>Short</em> exposures show the surfaces well and
-   the sky hardly at all. <em>Long</em> ones overexpose the surfaces and show faint particles and stars.
+   the sky hardly at all. <em>Long</em> ones overexpose the surfaces and show faint particles.
    They belong in separate movies.</li>
 <li><strong>Empty skies.</strong> Some images have only zeros outside the bodies. They are fine for the
    surface, but <strong>cannot show a particle</strong>. Not seeing anything in them means nothing.</li>
@@ -462,6 +467,103 @@ model, the frame or the set of kernels. Then run step 4 once more: the hills sho
 <p>Which frame? Kernels often have more than one for a body. One turns at a constant rate, and one
 follows a measured or computed rotation (a <code>CK</code>). Use the same one everywhere, and never carry a
 longitude from one to the other without its angle.</p>
+<h3 id="where-dimorphos-really-is">Where Dimorphos really is</h3>
+<p>Now Didymos fits. Look at Dimorphos: its line may still be off, by more in some images than in others.
+That is not the pointing, which is the same for both bodies. It is Dimorphos's <strong>orbit in the kernels</strong>,
+which was predicted from older measurements. A few tens of metres are many pixels in a close image.
+The images can correct it:</p>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>examples/images/3b_where_dimorphos_is.py
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Correct Dimorphos&#39;s orbit in the kernels, from the images of an observation.</span>
+
+<span class="sd">Didymos is lined up in each image first. Then Dimorphos&#39;s own offset is measured, and one orbit</span>
+<span class="sd">correction (six numbers, Hill&#39;s equations) is fitted to the offsets of all images together.</span>
+
+<span class="sd">Run:  python examples/images/3b_where_dimorphos_is.py   (about 2 s per image)</span>
+<span class="sd">It writes results/images/&lt;NAME&gt;/dimorphos_orbit.json, which the next scripts use, and</span>
+<span class="sd">where_dimorphos_is.png, to see whether the fit is good.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hera_system</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hera</span>  <span class="c1"># data/hera_system.py: where the images and kernels are</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">basco</span><span class="w"> </span><span class="kn">import</span> <span class="n">images</span> <span class="k">as</span> <span class="n">bi</span>
+
+<span class="n">NAME</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">OBSERVATION</span>  <span class="c1"># or the name of another; the results go to results/images/NAME</span>
+<span class="n">DOWNLOADS</span> <span class="o">=</span> <span class="n">hera</span><span class="o">.</span><span class="n">DOWNLOADS</span><span class="p">[</span><span class="n">NAME</span><span class="p">]</span>  <span class="c1"># every zip of it</span>
+<span class="n">EXPOSURE_MS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># exposures that show the surfaces, not overexposed</span>
+<span class="n">LOWEST_MATCH</span> <span class="o">=</span> <span class="mf">0.8</span>  <span class="c1"># leave out offsets with a lower correlation</span>
+
+<span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/images&quot;</span><span class="p">)</span> <span class="o">/</span> <span class="n">NAME</span>
+
+<span class="n">frames</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">DOWNLOADS</span><span class="p">)</span>
+<span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span> <span class="k">if</span> <span class="n">EXPOSURE_MS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">1e3</span> <span class="o">*</span> <span class="n">f</span><span class="o">.</span><span class="n">exposure_s</span> <span class="o">&lt;=</span> <span class="n">EXPOSURE_MS</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">bi</span><span class="o">.</span><span class="n">load_kernels</span><span class="p">(</span><span class="n">hera</span><span class="o">.</span><span class="n">META_KERNEL</span><span class="p">)</span>
+<span class="n">camera</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">Camera</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">instrument</span><span class="p">)</span>
+<span class="n">didymos</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">BodyShape</span><span class="p">(</span><span class="s2">&quot;DIDYMOS&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">FULL_DIDYMOS</span><span class="p">,</span> <span class="s2">&quot;DIDYMOS_CK&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">DIDYMOS_TURN_DEG</span><span class="p">,</span>
+                       <span class="n">scale_to_m</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">FULL_SHAPES_SCALE_TO_M</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<span class="n">dimorphos</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">BodyShape</span><span class="p">(</span><span class="s2">&quot;DIMORPHOS&quot;</span><span class="p">,</span> <span class="n">hera</span><span class="o">.</span><span class="n">FULL_DIMORPHOS</span><span class="p">,</span> <span class="s2">&quot;DIMORPHOS_CK&quot;</span><span class="p">,</span>
+                         <span class="n">scale_to_m</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">FULL_SHAPES_SCALE_TO_M</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+
+<span class="c1"># ---- The offset of Dimorphos in every image that shows enough of it.</span>
+<span class="n">views</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">view</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">View</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">camera</span><span class="p">)</span>
+    <span class="n">bi</span><span class="o">.</span><span class="n">align</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="p">[</span><span class="n">didymos</span><span class="p">])</span>
+    <span class="n">offset</span><span class="p">,</span> <span class="n">match</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">offset_in_image</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">didymos</span><span class="p">,</span> <span class="n">dimorphos</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">match</span> <span class="o">&gt;</span> <span class="n">LOWEST_MATCH</span><span class="p">:</span>
+        <span class="n">views</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">view</span><span class="p">)</span>
+        <span class="n">offsets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">time_utc</span><span class="si">}</span><span class="s2">  off by </span><span class="si">{</span><span class="n">offset</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2"> pixels, correlation </span><span class="si">{</span><span class="n">match</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># ---- One correction for all of them.</span>
+<span class="n">correction</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">OrbitCorrection</span><span class="p">(</span><span class="s2">&quot;DIMORPHOS&quot;</span><span class="p">,</span> <span class="s2">&quot;DIDYMOS&quot;</span><span class="p">)</span>
+<span class="n">left</span> <span class="o">=</span> <span class="n">correction</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">views</span><span class="p">,</span> <span class="n">offsets</span><span class="p">)</span>
+<span class="n">correction</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;dimorphos_orbit.json&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">views</span><span class="p">)</span><span class="si">}</span><span class="s2"> images: </span><span class="si">{</span><span class="n">correction</span><span class="o">.</span><span class="n">before_px</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> pixels before, </span><span class="si">{</span><span class="n">correction</span><span class="o">.</span><span class="n">left_px</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> after&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;a, b, c, s, p, q (m):&quot;</span><span class="p">,</span> <span class="n">correction</span><span class="o">.</span><span class="n">numbers</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+<span class="c1"># ---- Before and after, in time.</span>
+<span class="n">hours</span> <span class="o">=</span> <span class="p">[(</span><span class="n">view</span><span class="o">.</span><span class="n">time_tdb</span> <span class="o">-</span> <span class="n">views</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">time_tdb</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3600</span> <span class="k">for</span> <span class="n">view</span> <span class="ow">in</span> <span class="n">views</span><span class="p">]</span>
+<span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="p">((</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">offsets</span><span class="p">,</span> <span class="s2">&quot;With the kernels&quot;</span><span class="p">),</span> <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">left</span><span class="p">,</span> <span class="s2">&quot;Corrected&quot;</span><span class="p">)):</span>
+    <span class="n">axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;column&quot;</span><span class="p">,</span> <span class="s2">&quot;row&quot;</span><span class="p">])</span>
+    <span class="n">axis</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;0.6&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+    <span class="n">axis</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">: Dimorphos in the image minus predicted&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;pixels&quot;</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;hours from the first image&quot;</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_ylim</span><span class="p">())</span>
+<span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;where_dimorphos_is.png&quot;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Why not simply move the line in each image?</strong> An image shows two directions and not the third, and
+says nothing when Dimorphos is in shadow, hidden or outside the frame. But an orbit that is a little
+wrong is wrong in a known way. With the angle <span class="math-inline"> u = n t </span> along the orbit, the difference from the true
+one is (Hill's equations, for a nearly circular orbit)</p>
+<pre class="math-source">\begin{aligned}
+\text{radial} &amp;= a + c\cos u + s\sin u\\
+\text{along}  &amp;= b - \tfrac32\,a\,u - 2c\sin u + 2s\cos u\\
+\text{normal} &amp;= p\cos u + q\sin u
+\end{aligned}</pre>
+<p>Six numbers describe it in every image at once: b is how far ahead it is, a a larger orbit, c and s
+the eccentricity, p and q the tilt of the plane. <code>OrbitCorrection.fit</code> finds them by least squares from
+all the offsets, and leaves out those that do not fit the rest.</p>
+<p><strong>Believe the result when</strong></p>
+<ul>
+<li>the lower half of <code>where_dimorphos_is.png</code> is clearly flatter than the upper half, and around 0;</li>
+<li>the images cover a good part of an orbit. With an hour of images the six numbers cannot be told apart;</li>
+<li>what is left is a few pixels. A pattern that repeats with the spin of Didymos comes from Didymos: its
+  longitudes, its pole, or the origin of its shape model.</li>
+</ul>
+<p>The correction is saved as <code>dimorphos_orbit.json</code>, and the next two scripts use it when it is there.
+It belongs to <strong>one set of kernels and one span of time</strong>: with other kernels <code>load</code> refuses it, and days
+later it is no longer right. Run the script again for each observation.</p>
 <h2 id="step-6-remove-the-sky">Step 6. Remove the sky</h2>
 <p>Particles are thousands of times fainter than the surface. Three things hide them: the glare
 around the bodies, the camera's horizontal stripes, and the noise. <code>signal_to_noise</code> takes away
@@ -485,19 +587,18 @@ the first two and measures the third:</p>
   pixels) is weakened. If you look for one, use larger blocks: <code>block_px=200</code>.</li>
 <li>Within a few pixels of the bright edge nothing can be seen. The margin there is black: no data,
   not an empty sky.</li>
-<li><code>detect</code> circles groups of pixels above a threshold. They can be particles, <strong>stars</strong>, lit
-  boulders on the dark side, or cosmic rays. Stars all move together from image to image; a
-  cosmic ray is in one image only.</li>
+<li><code>detect</code> finds groups of pixels above a threshold, in each image by itself. What such a point can
+  be, and how to tell, is in <a href="#the-circles">the circles</a> below.</li>
 </ul>
 <h2 id="step-7-make-the-movie">Step 7. Make the movie</h2>
 <div class="codehilite"><pre><span></span><code>python<span class="w"> </span>examples/images/4_movie.py
 </code></pre></div>
 
 <div class="codehilite"><pre><span></span><code><span class="sd">&quot;&quot;&quot;A movie of an observation with the sky removed: faint particles in units of the noise, the</span>
-<span class="sd">bodies by their own brightness, and on top, if wanted, the outlines and what was detected.</span>
+<span class="sd">bodies by their own brightness, and on top, each with its own switch, the outlines and circles.</span>
 
 <span class="sd">Run:  python examples/images/4_movie.py   (about 3 s per image)</span>
-<span class="sd">Then open results/images/&lt;NAME&gt;/movie.mp4.</span>
+<span class="sd">Then open results/images/&lt;NAME&gt;/&lt;MOVIE&gt;.</span>
 <span class="sd">&quot;&quot;&quot;</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -512,10 +613,13 @@ the first two and measures the third:</p>
 <span class="n">EXPOSURE_MS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># only exposures in this range, so that the images are alike</span>
 <span class="n">SKIP_EMPTY_SKY</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># leave out images whose sky is all zeros: nothing faint is in them</span>
 <span class="n">FRAMES_PER_SECOND</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">MOVIE</span> <span class="o">=</span> <span class="s2">&quot;movie.mp4&quot;</span>  <span class="c1"># another name keeps the last one</span>
 
 <span class="n">SKY_RANGE</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>  <span class="c1"># S/N shown as black and as white; lower the second for fainter things</span>
-<span class="n">THRESHOLD</span> <span class="o">=</span> <span class="mi">6</span>  <span class="c1"># circle what is above this S/N; None for no circles</span>
-<span class="n">OUTLINES</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># draw the outlines of the shape models</span>
+<span class="n">DIDYMOS_OUTLINE</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># orange: where SPICE and the shape model say Didymos is</span>
+<span class="n">DIMORPHOS_OUTLINE</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># blue: the same for Dimorphos</span>
+<span class="n">CIRCLES</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># cyan: points that stand out of the sky in this image</span>
+<span class="n">THRESHOLD</span> <span class="o">=</span> <span class="mi">6</span>  <span class="c1"># the S/N that a point needs to get a circle</span>
 <span class="n">STILLS</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># True also saves every frame of the movie as a PNG</span>
 
 <span class="n">OUTPUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;results/images&quot;</span><span class="p">)</span> <span class="o">/</span> <span class="n">NAME</span>
@@ -533,32 +637,40 @@ the first two and measures the third:</p>
                  <span class="n">scale_to_m</span><span class="o">=</span><span class="n">hera</span><span class="o">.</span><span class="n">FULL_SHAPES_SCALE_TO_M</span><span class="p">),</span>
 <span class="p">]</span>  <span class="c1"># fmt: skip</span>
 
+<span class="c1"># ---- Dimorphos&#39;s orbit as the images show it, if 3b_where_dimorphos_is.py was run.</span>
+<span class="n">corrections</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;dimorphos_orbit.json&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">corrections</span><span class="p">[</span><span class="s2">&quot;DIMORPHOS&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">OrbitCorrection</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;dimorphos_orbit.json&quot;</span><span class="p">)</span>
+
 <span class="c1"># ---- One frame of the movie per image.</span>
-<span class="k">with</span> <span class="n">bi</span><span class="o">.</span><span class="n">Movie</span><span class="p">(</span>
-    <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;movie.mp4&quot;</span><span class="p">,</span> <span class="n">FRAMES_PER_SECOND</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;stills&quot;</span> <span class="k">if</span> <span class="n">STILLS</span> <span class="k">else</span> <span class="kc">None</span>
-<span class="p">)</span> <span class="k">as</span> <span class="n">movie</span><span class="p">:</span>
+<span class="k">with</span> <span class="n">bi</span><span class="o">.</span><span class="n">Movie</span><span class="p">(</span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">MOVIE</span><span class="p">,</span> <span class="n">FRAMES_PER_SECOND</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">&quot;stills&quot;</span> <span class="k">if</span> <span class="n">STILLS</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span> <span class="k">as</span> <span class="n">movie</span><span class="p">:</span>
+    <span class="n">last</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
         <span class="n">image</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">data</span>
         <span class="n">bodies</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">bright_bodies</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>  <span class="c1"># leave the bodies out of the sky</span>
         <span class="k">if</span> <span class="n">SKIP_EMPTY_SKY</span> <span class="ow">and</span> <span class="n">bi</span><span class="o">.</span><span class="n">sky_is_empty</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">bodies</span><span class="p">):</span>
             <span class="k">continue</span>
         <span class="n">view</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">View</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">camera</span><span class="p">)</span>
+        <span class="n">view</span><span class="o">.</span><span class="n">corrections</span> <span class="o">=</span> <span class="n">corrections</span>
         <span class="n">match</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">align</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">shapes</span><span class="p">)</span>
         <span class="n">predicted</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">shapes</span><span class="p">)</span>
 
         <span class="n">snr</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">signal_to_noise</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">bodies</span><span class="p">)</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">time_utc</span><span class="si">}</span><span class="s2"> UTC   </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">frame</span><span class="o">.</span><span class="n">exposure_s</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms   &quot;</span>
+        <span class="n">minutes</span> <span class="o">=</span> <span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">time</span> <span class="o">-</span> <span class="n">last</span><span class="o">.</span><span class="n">time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">60</span>
+        <span class="n">last</span> <span class="o">=</span> <span class="n">frame</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">time_utc</span><span class="si">}</span><span class="s2"> UTC   (+</span><span class="si">{</span><span class="n">minutes</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> min)   </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">frame</span><span class="o">.</span><span class="n">exposure_s</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms   &quot;</span>
                 <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">distance_m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> km   phase </span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">phase_deg</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg&quot;</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
         <span class="n">axis</span> <span class="o">=</span> <span class="n">movie</span><span class="o">.</span><span class="n">new_frame</span><span class="p">(</span><span class="n">bi</span><span class="o">.</span><span class="n">picture</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">snr</span><span class="p">,</span> <span class="n">bodies</span><span class="p">,</span> <span class="n">SKY_RANGE</span><span class="p">),</span> <span class="n">text</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">OUTLINES</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">DIDYMOS_OUTLINE</span><span class="p">:</span>
             <span class="n">axis</span><span class="o">.</span><span class="n">contour</span><span class="p">(</span><span class="n">predicted</span><span class="o">.</span><span class="n">body</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="n">colors</span><span class="o">=</span><span class="s2">&quot;C1&quot;</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">DIMORPHOS_OUTLINE</span><span class="p">:</span>
             <span class="n">axis</span><span class="o">.</span><span class="n">contour</span><span class="p">(</span><span class="n">predicted</span><span class="o">.</span><span class="n">body</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="n">colors</span><span class="o">=</span><span class="s2">&quot;C0&quot;</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">THRESHOLD</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">CIRCLES</span><span class="p">:</span>
             <span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">snr</span><span class="p">,</span> <span class="n">THRESHOLD</span><span class="p">)</span>
             <span class="n">axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">&quot;cyan&quot;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">mew</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
         <span class="n">movie</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">time_utc</span><span class="si">}</span><span class="s2">  correlation </span><span class="si">{</span><span class="n">match</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, pointing </span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">shift</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">movie</span><span class="o">.</span><span class="n">count</span><span class="si">}</span><span class="s2"> frames in </span><span class="si">{</span><span class="n">OUTPUT</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">&#39;movie.mp4&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">movie</span><span class="o">.</span><span class="n">count</span><span class="si">}</span><span class="s2"> frames in </span><span class="si">{</span><span class="n">OUTPUT</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">MOVIE</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 </code></pre></div>
 
 <div class="table-scroll"><table>
@@ -582,41 +694,322 @@ the first two and measures the third:</p>
 <td><code>True</code> for particles; <code>False</code> to follow the surface in every image.</td>
 </tr>
 <tr>
+<td><code>FRAMES_PER_SECOND</code></td>
+<td>8 is comfortable. Use 2 or 3 to follow single particles.</td>
+</tr>
+<tr>
 <td><code>SKY_RANGE</code></td>
 <td>The S/N shown as black and as white. <code>(-1, 5)</code> for fainter things, <code>(-1, 30)</code> for long exposures with bright points.</td>
 </tr>
 <tr>
-<td><code>THRESHOLD</code></td>
-<td>6 gives few false points. 4 gives many. <code>None</code> draws no circles: look at the movie without them first.</td>
+<td><code>DIDYMOS_OUTLINE</code></td>
+<td>The orange line: <code>True</code> on, <code>False</code> off.</td>
 </tr>
 <tr>
-<td><code>OUTLINES</code></td>
-<td>Check them in the first movie, then turn them off.</td>
+<td><code>DIMORPHOS_OUTLINE</code></td>
+<td>The blue line: <code>True</code> on, <code>False</code> off.</td>
+</tr>
+<tr>
+<td><code>CIRCLES</code></td>
+<td>The cyan circles: <code>True</code> on, <code>False</code> off (as set).</td>
+</tr>
+<tr>
+<td><code>THRESHOLD</code></td>
+<td>The S/N a point needs for a circle. 6 gives few false points, 4 gives many.</td>
 </tr>
 <tr>
 <td><code>STILLS</code></td>
 <td><code>True</code> saves every frame as a PNG, for a slide or a closer look.</td>
 </tr>
+</tbody>
+</table></div>
+<p>For a clean movie set the three switches to <code>False</code>. Look at that one first: circles and lines lead
+the eye to what the program found, and away from what it missed.</p>
+<p><strong>To see faint material</strong>, let the surface overexpose and stretch the sky:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>For the surface and the shape</th>
+<th>For boulders and ejecta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EXPOSURE_MS</code></td>
+<td>The short exposures</td>
+<td>The <strong>long</strong> ones: more light from every particle</td>
+</tr>
+<tr>
+<td><code>SKY_RANGE</code></td>
+<td><code>(-1, 10)</code></td>
+<td><code>(-1, 5)</code> brings out the faintest, with more grain; <code>(-1, 20)</code> is calmer</td>
+</tr>
 <tr>
 <td><code>FRAMES_PER_SECOND</code></td>
-<td>8 is comfortable. Use 2 or 3 to follow single particles.</td>
+<td>8</td>
+<td>2 or 3</td>
+</tr>
+<tr>
+<td>Outlines</td>
+<td>On, to check the geometry</td>
+<td><code>False</code></td>
+</tr>
+<tr>
+<td><code>MOVIE</code></td>
+<td><code>"movie.mp4"</code></td>
+<td><code>"movie_long.mp4"</code></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Time does not run evenly in the movie.</strong> Each image is one frame, whether the next one was
-taken a minute or five hours later. Read the time at the bottom of the frame before you say that
-something appeared suddenly, and have the list of gaps from step 3 next to you.</p>
-<p>To keep a movie, give it another name: running the script again writes over <code>movie.mp4</code>.</p>
+<p>Nothing makes up for exposure time. The stretch only decides which greys show what is in the image.</p>
+<h2 id="how-to-read-a-frame">How to read a frame</h2>
+<p>This frame is invented, so that it can be shown here: two ellipsoids, a noisy sky, a streamer and a
+few loose particles. It went through the same functions as a real image.</p>
+<p><img alt="An invented movie frame with numbered arrows: the shadow of the small body on the large one, the dark side, the black margin, the orange outline, the blue outline, a circled particle, a lit boulder on the dark side and a streamer." src="assets/repository/docs/assets/images/movie_frame_explained.png" /></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>What you see</th>
+<th>What it is</th>
+<th>Real, or made by the processing?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A black oval on the lit surface</td>
+<td>The shadow of Dimorphos: an eclipse</td>
+<td>Real</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Part of the body is missing inside the outline</td>
+<td>The dark side: no sunlight falls there</td>
+<td>Real</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A thin black band around the lit surface</td>
+<td>The margin where the glare is too strong to look</td>
+<td><strong>Processing</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>The orange line</td>
+<td>Where SPICE and the shape model say Didymos is, dark side included</td>
+<td>Drawn on top</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The blue line</td>
+<td>The same for Dimorphos</td>
+<td>Drawn on top</td>
+</tr>
+<tr>
+<td>6</td>
+<td>A cyan circle in the sky</td>
+<td>A point that stands out of the noise</td>
+<td>Drawn on top</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A cyan circle inside the outline</td>
+<td>Often a boulder that reaches up into the sunlight</td>
+<td>Drawn on top</td>
+</tr>
+<tr>
+<td>8</td>
+<td>A row of circles at the edge</td>
+<td>Material close together, such as a streamer, found in pieces</td>
+<td>Drawn on top</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-there-is-black-around-the-bodies">Why there is black around the bodies</h3>
+<p>Each frame is <strong>two pictures in one</strong>, because no single grey scale can show both a sunlit surface and
+a particle thousands of times fainter.</p>
+<ul>
+<li><em>On the bodies</em> grey is the <strong>brightness</strong> in the image.</li>
+<li><em>In the sky</em> grey is the <strong>S/N</strong>: how far a pixel is above the background, in units of the noise.</li>
+</ul>
+<p>The line between the two is drawn by <code>bright_bodies</code>. It takes every large patch brighter than 1 % of
+the bright surface, and then adds 6 pixels all round (<code>grow_px</code>). In those 6 pixels the sky is glare:
+light from the surface, spread by the camera's optics, so steep that no smooth background fits it.
+What is left after removing it would be false points. So they are left out, and shown by their
+brightness, which next to the surface is black.</p>
+<p><strong>Black there means "not looked at", not "nothing there".</strong> A particle that has just left the surface
+is invisible until it is out of the band. One pixel is <code>pixel_m</code> metres, so the band hides the first
+<code>6 * view.pixel_m</code> metres of height, at the edge of the disc.</p>
+<p>There can also be a soft, dark haze just outside the band, above all along the dark side. The glare is
+removed in rings of equal distance from the lit surface, as if it were the same all round. It is
+stronger on the sunny side. On the dark side too much is taken away, and S/N there is too low.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>To change</th>
+<th>Do this</th>
+<th>The price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A narrower band</td>
+<td><code>bi.bright_bodies(image, grow_px=3)</code></td>
+<td>False points along the edge</td>
+</tr>
+<tr>
+<td>No glare removal</td>
+<td><code>bi.signal_to_noise(image, bodies, glare=False)</code></td>
+<td>A bright glow around the bodies</td>
+</tr>
+<tr>
+<td>No processing at all</td>
+<td>Show <code>bi.stretch(image, 0, high)</code>, as in step 8</td>
+<td>Either the surface or the particles, not both</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-dark-side-and-the-shadow">The dark side and the shadow</h3>
+<p>The lit part of the surface faces the Sun, not the camera. At a phase angle of 0° the camera sees all of
+it; at 90°, half. The rest of the body is there, and the orange line shows where, but it is black. A
+sunlit particle in front of the dark side <em>can</em> be seen, even better than in front of the bright side.</p>
+<p>The oval is different. When Dimorphos passes between the Sun and Didymos, its shadow crosses the lit
+surface. It moves from frame to frame, with a sharp edge, about the size of Dimorphos. The predicted
+image of step 4 does not have it: <code>predict</code> lights each facet by its own angle to the Sun, and leaves
+out shadows that one part or one body casts on another.</p>
+<p>To know when to expect one, compare Dimorphos's distance from the line that runs from Didymos to the
+Sun with the two radii:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">offset</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">towards</span><span class="p">(</span><span class="s2">&quot;DIMORPHOS&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">view</span><span class="o">.</span><span class="n">towards</span><span class="p">(</span><span class="s2">&quot;DIDYMOS&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># from Didymos [m]</span>
+<span class="n">sun</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">sun_from</span><span class="p">(</span><span class="s2">&quot;DIDYMOS&quot;</span><span class="p">)</span>
+<span class="n">toward_sun</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">@</span> <span class="n">sun</span>  <span class="c1"># above 0: Dimorphos is on the sunny side</span>
+<span class="n">off_the_line</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">offset</span> <span class="o">-</span> <span class="n">toward_sun</span> <span class="o">*</span> <span class="n">sun</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">toward_sun</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m toward the Sun, </span><span class="si">{</span><span class="n">off_the_line</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m off the line&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>If <code>toward_sun</code> is positive and <code>off_the_line</code> is below the sum of the radii, the shadow falls on
+Didymos. If it is negative, Dimorphos is in Didymos's shadow and goes dark itself.</p>
+<h3 id="the-orange-and-the-blue-line">The orange and the blue line</h3>
+<p>They are <strong>predictions</strong>, not something found in the image. For each image SPICE says where the camera
+and the body were and how they were turned; the shape model is drawn there; and the line is its edge,
+all round, the dark side included. Then <code>align</code> shifts <em>everything</em> by the same few pixels, to correct
+the camera's pointing.</p>
+<p>So they are a test of the geometry:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orange follows the lit edge</td>
+<td>Time, kernels, longitudes and pointing are right: you can trust where particles are drawn</td>
+</tr>
+<tr>
+<td>Orange is off in one frame only</td>
+<td><code>align</code> failed there: look at the correlation that the script prints</td>
+</tr>
+<tr>
+<td>Orange fits, blue is off by some pixels</td>
+<td>The kernels have Dimorphos's orbit slightly wrong. One shift per image corrects the pointing, not the orbit: run <code>3b_where_dimorphos_is.py</code> (<a href="#where-dimorphos-really-is">step 5</a>)</td>
+</tr>
+<tr>
+<td>Small bumps stick out of the line</td>
+<td>Boulders smaller than the shape model resolves</td>
+</tr>
+</tbody>
+</table></div>
+<p>A line that is off by <code>n</code> pixels means an error of about <code>n * view.pixel_m</code> metres, across the line of
+sight. After the correction a few pixels are normal.</p>
+<h3 id="the-circles">The circles</h3>
+<p>A circle says: <strong>in this image, this group of pixels is brighter than the sky by more than
+<code>THRESHOLD</code> times the noise.</strong> Nothing more. It is <em>not</em> a tracker. Each image is searched by itself, and
+a circle in one frame and a circle near it in the next need not be the same object. Nor does a circle say
+how large or how far away something is.</p>
+<p>A circled point can be:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>It is</th>
+<th>How to tell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A loose boulder or particle</td>
+<td>It is in the next images too, and moves in its own direction at a steady speed</td>
+</tr>
+<tr>
+<td>A piece of a streamer</td>
+<td>Many circles in a row, near the edge, for one or a few images</td>
+</tr>
+<tr>
+<td>A lit boulder on the dark side</td>
+<td>Inside the orange line, and it turns with the body</td>
+</tr>
+<tr>
+<td>A star</td>
+<td>All stars move together, by an amount you can work out (below). In very short exposures there are few, or none</td>
+</tr>
+<tr>
+<td>A cosmic ray</td>
+<td>In one image only</td>
+</tr>
+<tr>
+<td>A bad pixel</td>
+<td>At the same column and row in every image</td>
+</tr>
+<tr>
+<td>Noise</td>
+<td>Weak, near the threshold, in one image only</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where would a star go?</strong> Stars are so far away that only the turning of the camera moves them. SPICE
+knows that turning:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="n">bi</span><span class="o">.</span><span class="n">View</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">camera</span><span class="p">),</span> <span class="n">bi</span><span class="o">.</span><span class="n">View</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="n">camera</span><span class="p">)</span>
+<span class="n">axis</span> <span class="o">=</span> <span class="n">before</span><span class="o">.</span><span class="n">turn_to_camera</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>  <span class="c1"># what the camera pointed at, in J2000 axes</span>
+<span class="n">column</span><span class="p">,</span> <span class="n">row</span> <span class="o">=</span> <span class="n">camera</span><span class="o">.</span><span class="n">pixels</span><span class="p">(</span><span class="n">after</span><span class="o">.</span><span class="n">turn_to_camera</span> <span class="o">@</span> <span class="n">axis</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;stars move by&quot;</span><span class="p">,</span> <span class="n">column</span> <span class="o">-</span> <span class="n">camera</span><span class="o">.</span><span class="n">centre</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">row</span> <span class="o">-</span> <span class="n">camera</span><span class="o">.</span><span class="n">centre</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">&quot;pixels&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A point that moves otherwise is not a star. Its speed across the line of sight, if it is about as far away
+as Didymos, is</p>
+<pre class="math-source">v \approx \frac{\text{pixels moved} \times \texttt{pixel\_m}}{\text{time between the images}}.</pre>
+<p>That is only the part you can see: the motion toward or away from the camera is missing.</p>
+<h3 id="why-the-movie-seems-to-change-speed">Why the movie seems to change speed</h3>
+<p>The frame rate is constant: <code>FRAMES_PER_SECOND</code>. The <strong>images</strong> were not taken at a constant rate. Every
+image is one frame, so a step of one frame can be two minutes or five hours. Three things cause it:</p>
+<ul>
+<li>The camera was told to take bursts, and to wait in between.</li>
+<li><code>EXPOSURE_MS</code> and <code>SKIP_EMPTY_SKY</code> leave images out.</li>
+<li>The camera was used for something else, or a download is missing: the gaps of step 3.</li>
+</ul>
+<p>Every frame says how long after the last one it was taken, for example <code>(+17 min)</code>. Read it before you
+call something sudden, and before you compare speeds.</p>
+<p>To make time run evenly, hold each image for as long as it lasted. In <code>4_movie.py</code>, put this right after
+the line <code>last = frame</code>, indented as far as that line:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span> <span class="n">movie</span><span class="o">.</span><span class="n">count</span><span class="p">:</span>  <span class="c1"># hold the image before this one: one frame per 10 minutes</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">minutes</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">movie</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+</code></pre></div>
+
+<p><code>movie.add()</code> writes whatever is on the frame, so calling it again repeats it. The movie now stands still
+during a gap, as it should: nobody knows what happened then.</p>
+<p>Running the script again writes over the movie of the same name: change <code>MOVIE</code> to keep both.</p>
 <h2 id="step-8-look-twice-before-you-believe-it">Step 8. Look twice before you believe it</h2>
 <p>When something shows up in the sky:</p>
 <ol>
 <li><strong>Is it in more than one image?</strong> One image is not enough: cosmic rays do this.</li>
 <li><strong>Is it in the unprocessed image?</strong> The code below shows the plain values, stretched hard, with
    no sky removal.</li>
-<li><strong>Does it move with the stars?</strong> Then it is one.</li>
+<li><strong>Does it move as a star would?</strong> See <a href="#the-circles">the circles</a>.</li>
 <li><strong>Does it turn with the body?</strong> Then it may be a boulder that catches the light.</li>
 <li><strong>Does it hang on the edge of the margin around the bodies?</strong> The glare is hardest to remove
-   there. Run again with <code>grow_px=12</code> in <code>bright_bodies</code>.</li>
+   there. Run again with <code>grow_px=12</code> in <code>bright_bodies</code>: if it is gone, do not trust it.</li>
 <li><strong>Was it absent before, or was there no image, or an empty sky?</strong> Check <code>images.csv</code>.</li>
 </ol>
 <p>The plain values of image 30:</p>
@@ -715,7 +1108,17 @@ second image has an empty sky.</p>
 <p>No. More light was collected in the long one. S/N says how sure the detection is, not how bright
 the particle is.</p>
 </details>
+<details>
+<summary>6. There is a black band between the surface and the sky. Is there no material there?</summary>
+<p>Unknown. The glare is too steep there to look for anything, so the band is left out. The unprocessed
+image may show bright material, never faint material.</p>
+</details>
+<details>
+<summary>7. Orange fits well and blue is 10 pixels off. Is the pointing wrong?</summary>
+<p>No: one shift corrects both, and orange shows that it is right. Dimorphos is about 10 pixels, that is
+<code>10 * view.pixel_m</code> metres, away from where the kernels put it. <code>3b_where_dimorphos_is.py</code> corrects the orbit.</p>
+</details>
 <h2 id="next">Next</h2>
 <p><a href="tutorial-library-in-the-camera.html">Tutorial 12: your particles in the camera's images</a>: a
-BASCO library, given a date and drawn on these images.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-compare-with-catalogue.html"><span>← Previous</span>Tutorial 10: compare ejecta with the catalogue</a><a href="tutorial-library-in-the-camera.html"><span>Next →</span>Tutorial 12: your particles in the camera&#x27;s images</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/a39f63b795aac67100e8f6529e1cbf5eb89d8b29/src/basco/__init__.py">Source a39f63b</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#the-one-idea">The one idea</a><a class="toc-h2" href="#step-1-download-the-images-in-as-many-zips-as-it-takes">Step 1. Download the images, in as many zips as it takes</a><a class="toc-h2" href="#step-2-get-kernels-that-cover-the-dates">Step 2. Get kernels that cover the dates</a><a class="toc-h2" href="#step-3-check-what-you-downloaded">Step 3. Check what you downloaded</a><a class="toc-h2" href="#step-4-one-image-and-its-geometry">Step 4. One image and its geometry</a><a class="toc-h3" href="#the-time-of-the-image">The time of the image</a><a class="toc-h3" href="#the-distance-and-the-angles">The distance and the angles</a><a class="toc-h3" href="#from-a-point-to-a-pixel">From a point to a pixel</a><a class="toc-h3" href="#what-to-look-for-in-the-picture">What to look for in the picture</a><a class="toc-h3" href="#the-pointing-correction">The pointing correction</a><a class="toc-h2" href="#step-5-line-up-the-longitudes">Step 5. Line up the longitudes</a><a class="toc-h2" href="#step-6-remove-the-sky">Step 6. Remove the sky</a><a class="toc-h2" href="#step-7-make-the-movie">Step 7. Make the movie</a><a class="toc-h2" href="#step-8-look-twice-before-you-believe-it">Step 8. Look twice before you believe it</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#when-it-stops-with-an-error">When it stops with an error</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-images.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
+BASCO library, given a date and drawn on these images.</p><nav class="page-pager" aria-label="Adjacent pages"><a href="tutorial-compare-with-catalogue.html"><span>← Previous</span>Tutorial 10: compare ejecta with the catalogue</a><a href="tutorial-library-in-the-camera.html"><span>Next →</span>Tutorial 12: your particles in the camera&#x27;s images</a></nav><footer class="site-footer"><span>BASCO 0.1.0 · <a href="https://github.com/ashcav1/BASCO/blob/2d4939186aaf943e42dba1f0653cf407f8a47662/src/basco/__init__.py">Source 2d49391</a></span><span><a href="coverage.html">Validation records</a> · <a href="capabilities.html">Capabilities and limits</a></span></footer></main><aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-h2" href="#the-one-idea">The one idea</a><a class="toc-h2" href="#step-1-download-the-images-in-as-many-zips-as-it-takes">Step 1. Download the images, in as many zips as it takes</a><a class="toc-h2" href="#step-2-get-kernels-that-cover-the-dates">Step 2. Get kernels that cover the dates</a><a class="toc-h2" href="#step-3-check-what-you-downloaded">Step 3. Check what you downloaded</a><a class="toc-h2" href="#step-4-one-image-and-its-geometry">Step 4. One image and its geometry</a><a class="toc-h3" href="#the-time-of-the-image">The time of the image</a><a class="toc-h3" href="#the-distance-and-the-angles">The distance and the angles</a><a class="toc-h3" href="#from-a-point-to-a-pixel">From a point to a pixel</a><a class="toc-h3" href="#what-to-look-for-in-the-picture">What to look for in the picture</a><a class="toc-h3" href="#the-pointing-correction">The pointing correction</a><a class="toc-h2" href="#step-5-line-up-the-longitudes">Step 5. Line up the longitudes</a><a class="toc-h3" href="#where-dimorphos-really-is">Where Dimorphos really is</a><a class="toc-h2" href="#step-6-remove-the-sky">Step 6. Remove the sky</a><a class="toc-h2" href="#step-7-make-the-movie">Step 7. Make the movie</a><a class="toc-h2" href="#how-to-read-a-frame">How to read a frame</a><a class="toc-h3" href="#why-there-is-black-around-the-bodies">Why there is black around the bodies</a><a class="toc-h3" href="#the-dark-side-and-the-shadow">The dark side and the shadow</a><a class="toc-h3" href="#the-orange-and-the-blue-line">The orange and the blue line</a><a class="toc-h3" href="#the-circles">The circles</a><a class="toc-h3" href="#why-the-movie-seems-to-change-speed">Why the movie seems to change speed</a><a class="toc-h2" href="#step-8-look-twice-before-you-believe-it">Step 8. Look twice before you believe it</a><a class="toc-h2" href="#try-changing-this">Try changing this</a><a class="toc-h2" href="#when-it-stops-with-an-error">When it stops with an error</a><a class="toc-h2" href="#check-your-understanding">Check your understanding</a><a class="toc-h2" href="#next">Next</a><hr><div class="tools"><a href="#" data-top>↑ Back to top</a><a href="handbook.html">PDF handbook</a><a href="basco-handbook.pdf">Download PDF</a><a href="https://github.com/ashcav1/BASCO/blob/main/documentation/content/tutorial-images.md" target="_blank" rel="noopener">View source ↗</a></div></aside></div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search the BASCO manual"><form class="search-field" method="dialog"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks, functions, variables…" aria-label="Search the manual" autocomplete="off"><button type="button" data-search-close>Esc</button></form><div id="search-results" class="search-results" role="region" aria-label="Search results" aria-live="polite"></div><div class="search-hint">↑ ↓ to choose &nbsp; Enter to open &nbsp; Esc to close &nbsp; · &nbsp; Search works offline</div></dialog></body></html>
